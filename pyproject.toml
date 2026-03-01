@@ -74,6 +74,15 @@ testpaths = ["tests"]
 pythonpath = ["."]
 markers = [
     "integration: marks tests as integration tests (may require external services)",
+    "slow: marks tests as slow-running (simulation tests, deselect with '-m \"not slow\"')",
+]
+
+[tool.coverage.report]
+fail_under = 80
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "if TYPE_CHECKING:",
 ]
 
 [tool.ruff]

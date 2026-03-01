@@ -1,116 +1,79 @@
-#!/usr/bin/env python3
-"""Test script to verify Phase 1.1 setup."""
+"""Tests to verify Phase 1.1 visualization module setup."""
 
-import sys
 from pathlib import Path
 
+import pytest
 
-def test_js_modules():
-    """Test that all JS modules exist."""
-    js_root = Path("cogniarch/visualization/static/js")
+JS_ROOT = Path("cogniarch/visualization/static/js")
+TEMPLATES_ROOT = Path("cogniarch/visualization/templates")
 
-    expected_files = [
-        "app.js",
-        "core/colors.js",
-        "core/config.js",
-        "core/data-source.js",
-        "core/event-bus.js",
-        "core/network-graph.js",
-        "core/spatial-index.js",
-        "core/temporal-buffer.js",
-        "core/time-series-store.js",
-        "lenses/lens-base.js",
-        "lenses/physical-lens.js",
-        "panels/inspector-panel.js",
-        "panels/side-panel-manager.js",
-        "panels/timeline-panel.js",
-        "renderers/agent-renderer.js",
-        "renderers/canvas-compositor.js",
-        "renderers/grid-renderer.js",
-        "renderers/overlay-renderer.js",
-        "utils/export.js",
-    ]
+EXPECTED_JS_FILES = [
+    "app.js",
+    "core/colors.js",
+    "core/config.js",
+    "core/data-source.js",
+    "core/event-bus.js",
+    "core/network-graph.js",
+    "core/spatial-index.js",
+    "core/temporal-buffer.js",
+    "core/time-series-store.js",
+    "lenses/lens-base.js",
+    "lenses/physical-lens.js",
+    "panels/inspector-panel.js",
+    "panels/side-panel-manager.js",
+    "panels/timeline-panel.js",
+    "renderers/agent-renderer.js",
+    "renderers/canvas-compositor.js",
+    "renderers/grid-renderer.js",
+    "renderers/overlay-renderer.js",
+    "utils/export.js",
+]
 
-    missing = []
-    for file in expected_files:
-        path = js_root / file
-        if not path.exists():
-            missing.append(str(path))
-
-    if missing:
-        print(f"❌ Missing {len(missing)} JS modules:")
-        for m in missing:
-            print(f"   - {m}")
-        return False
-
-    print(f"✅ All {len(expected_files)} JS modules present")
-    return True
+EXPECTED_TEMPLATES = [
+    "live_new.html",
+    "dashboard_new.html",
+]
 
 
-def test_templates():
-    """Test that new templates exist."""
-    templates = Path("cogniarch/visualization/templates")
+class TestJSModules:
+    """Verify all JavaScript modules exist on disk."""
 
-    expected = ["live_new.html", "dashboard_new.html"]
-    missing = []
+    def test_js_root_exists(self):
+        assert JS_ROOT.is_dir(), f"JS root directory missing: {JS_ROOT}"
 
-    for template in expected:
-        path = templates / template
-        if not path.exists():
-            missing.append(str(path))
+    @pytest.mark.parametrize("js_file", EXPECTED_JS_FILES)
+    def test_js_module_exists(self, js_file: str):
+        path = JS_ROOT / js_file
+        assert path.exists(), f"Missing JS module: {path}"
 
-    if missing:
-        print(f"❌ Missing {len(missing)} templates:")
-        for m in missing:
-            print(f"   - {m}")
-        return False
-
-    print(f"✅ All {len(expected)} templates present")
-    return True
+    def test_all_js_modules_count(self):
+        """Verify no expected files are missing (bulk check)."""
+        missing = [f for f in EXPECTED_JS_FILES if not (JS_ROOT / f).exists()]
+        assert not missing, f"Missing {len(missing)} JS modules: {missing}"
 
 
-def test_python_imports():
-    """Test that Python modules import correctly."""
-    try:
-        # Test imports (no fastapi required)
+class TestTemplates:
+    """Verify visualization templates exist on disk."""
+
+    def test_templates_dir_exists(self):
+        assert TEMPLATES_ROOT.is_dir(), f"Templates directory missing: {TEMPLATES_ROOT}"
+
+    @pytest.mark.parametrize("template", EXPECTED_TEMPLATES)
+    def test_template_exists(self, template: str):
+        path = TEMPLATES_ROOT / template
+        assert path.exists(), f"Missing template: {path}"
+
+    def test_all_templates_count(self):
+        """Verify no expected templates are missing (bulk check)."""
+        missing = [t for t in EXPECTED_TEMPLATES if not (TEMPLATES_ROOT / t).exists()]
+        assert not missing, f"Missing {len(missing)} templates: {missing}"
+
+
+class TestPythonImports:
+    """Verify Python visualization modules import without errors."""
+
+    def test_dashboard_module_imports(self):
         import cogniarch.visualization.dashboard  # noqa: F401
+
+    def test_server_module_imports(self):
         import cogniarch.visualization.server  # noqa: F401
-
-        print("✅ Python modules import correctly")
-        return True
-    except ImportError as e:
-        print(f"❌ Python import failed: {e}")
-        return False
-
-
-def main():
-    """Run all tests."""
-    print("Testing Phase 1.1 Setup...\n")
-
-    tests = [
-        ("JS Modules", test_js_modules),
-        ("Templates", test_templates),
-        ("Python Imports", test_python_imports),
-    ]
-
-    results = []
-    for name, test_func in tests:
-        print(f"\n{name}:")
-        result = test_func()
-        results.append(result)
-
-    print("\n" + "=" * 50)
-    if all(results):
-        print("✅ All tests passed!")
-        print("\nNext steps:")
-        print("1. Run a live simulation to test WebSocket mode")
-        print("2. Generate a dashboard to test replay mode")
-        print("3. Verify Physical lens rendering matches existing behavior")
-        sys.exit(0)
-    else:
-        print("❌ Some tests failed")
-        sys.exit(1)
-
-
-if __name__ == "__main__":
-    main()
