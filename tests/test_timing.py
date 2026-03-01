@@ -1,6 +1,6 @@
 """Tests for performance timing instrumentation."""
 
-from src.metrics.timing import PerformanceMonitor, TickTiming
+from cogniarch.metrics.timing import PerformanceMonitor, TickTiming
 
 
 def test_tick_timing_creation():

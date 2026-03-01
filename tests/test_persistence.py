@@ -16,12 +16,12 @@ from pathlib import Path
 
 import pytest
 
-from src.agents.identity import AgentID, AgentProfile, PersonalityTraits
-from src.config import SimulationConfig
-from src.persistence.checkpoint import CheckpointManager
-from src.persistence.migration import SchemaMigration
-from src.persistence.serializer import StateSerializer
-from src.simulation.engine import SimulationEngine
+from cogniarch.agents.identity import AgentID, AgentProfile, PersonalityTraits
+from cogniarch.config import SimulationConfig
+from cogniarch.persistence.checkpoint import CheckpointManager
+from cogniarch.persistence.migration import SchemaMigration
+from cogniarch.persistence.serializer import StateSerializer
+from cogniarch.simulation.engine import SimulationEngine
 
 
 class TestStateSerializer:
@@ -391,11 +391,11 @@ class TestSchemaMigration:
         assert SchemaMigration.get_version(data_no_version) == 1
 
     def test_migrate_v1(self):
-        """Test migration from v1 to v2 adds new sections."""
+        """Test migration from v1 to current version adds new sections."""
         data = {"schema_version": 1, "other": "data"}
         migrated = SchemaMigration.migrate(data)
 
-        assert migrated["schema_version"] == 2
+        assert migrated["schema_version"] == 3
         assert migrated["other"] == "data"
         # New sections added by v1→v2 migration
         assert "mailboxes" in migrated

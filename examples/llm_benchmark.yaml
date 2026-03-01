@@ -1,0 +1,174 @@
+# LLM Agent Benchmark Experiment
+#
+# This experiment compares an LLM-powered agent against personality and
+# dual-process baselines across standard survival scenarios.
+#
+# Usage:
+#   python -m cogniarch.experiments.runner examples/llm_benchmark.yaml
+#
+# Prerequisites:
+#   1. Set environment variables for your LLM provider:
+#      export AUTOCOG_LLM_BASE_URL="http://localhost:11434"  # or your endpoint
+#      export AUTOCOG_LLM_MODEL="llama3.2"                   # or your model
+#      export AUTOCOG_LLM_API_KEY="sk-..."                   # if needed
+#
+#   2. Or use CLI flags:
+#      python -m cogniarch.experiments.runner examples/llm_benchmark.yaml \
+#        --llm --llm-url http://localhost:11434 --llm-model llama3.2
+
+name: llm_agent_benchmark
+version: "1.0"
+description: |
+  Benchmark LLM-powered decision-making against architecture baselines.
+  Tests survival, cooperation, and emergence capabilities in a small world.
+
+# Output configuration
+output_dir: data/experiments/llm_benchmark
+save_trajectories: false
+save_metrics: true
+
+# Base configuration (shared across all conditions)
+base_config:
+  world_width: 16
+  world_height: 16
+  max_ticks: 200
+  num_agents: 5
+
+  # Agent archetypes
+  agent_archetypes:
+    - diplomat      # LLM will use this archetype's personality traits
+    - gatherer
+    - explorer
+    - survivalist
+    - aggressor
+
+  # Resource settings (moderate scarcity for interesting decisions)
+  resource_regen_rate: 0.08
+  vision_radius: 5
+  communication_range: 8
+
+  # Disable other advanced features for clean comparison
+  theory_of_mind_enabled: false
+  evolution_enabled: false
+  cultural_transmission_enabled: false
+  metacognition_enabled: false
+  language_enabled: false
+  coalitions_enabled: false
+
+# Experimental conditions
+conditions:
+  # Condition 1: LLM agent (first agent uses LLM, others use personality)
+  - name: llm_agent
+    description: "One LLM-powered agent + 4 personality baselines"
+    config:
+      llm_strategy_enabled: true
+      llm_call_interval: 5       # Call LLM every 5 ticks
+      llm_prompt_version: v2_rich
+      default_architecture: reactive
+
+      # LLM config (from environment or CLI)
+      # llm_base_url: set via AUTOCOG_LLM_BASE_URL
+      # llm_model: set via AUTOCOG_LLM_MODEL
+      # llm_api_key: set via AUTOCOG_LLM_API_KEY
+
+  # Condition 2: Personality baseline (all agents use personality strategy)
+  - name: personality_baseline
+    description: "All agents use personality-driven decisions"
+    config:
+      llm_strategy_enabled: false
+      default_architecture: reactive
+
+  # Condition 3: Dual-process baseline (reactive + deliberative)
+  - name: dual_process_baseline
+    description: "All agents use dual-process architecture"
+    config:
+      llm_strategy_enabled: false
+      default_architecture: dual
+      metacognition_enabled: true
+      metacognition_switch_threshold: 0.35
+      metacognition_switch_patience: 5
+
+# Replication settings
+replicates: 5
+seeds:
+  - 42
+  - 1337
+  - 9999
+  - 12345
+  - 67890
+
+# Metrics to collect
+metrics:
+  # Survival metrics
+  - name: survival_rate
+    type: final
+    description: "Proportion of agents alive at end"
+
+  - name: avg_lifespan
+    type: final
+    description: "Average ticks survived across all agents"
+
+  # Social metrics
+  - name: cooperation_ratio
+    type: timeseries
+    description: "Ratio of cooperative actions (socialize, share) to total actions"
+
+  - name: trust_network_density
+    type: timeseries
+    description: "Density of trust relationships (if social memory enabled)"
+
+  # Decision metrics (LLM-specific)
+  - name: llm_decision_count
+    type: final
+    description: "Number of LLM decisions made (condition: llm_agent only)"
+    condition: llm_agent
+
+  - name: llm_avg_confidence
+    type: timeseries
+    description: "Average confidence in LLM decisions"
+    condition: llm_agent
+
+  # Emergence metrics
+  - name: emergence_event_count
+    type: final
+    description: "Total emergent events detected (clusters, territories, etc.)"
+
+  - name: cluster_formation_ticks
+    type: timeseries
+    description: "Ticks when agent clusters formed"
+
+  # Efficiency metrics
+  - name: avg_needs_satisfied
+    type: timeseries
+    description: "Average needs satisfaction across living agents"
+
+# Analysis configuration
+analysis:
+  statistical_tests:
+    - type: t_test
+      comparisons:
+        - [llm_agent, personality_baseline]
+        - [llm_agent, dual_process_baseline]
+      metrics:
+        - survival_rate
+        - cooperation_ratio
+        - avg_needs_satisfied
+
+  plots:
+    - type: survival_curve
+      title: "Survival Over Time by Condition"
+
+    - type: metric_comparison
+      metric: cooperation_ratio
+      title: "Cooperation Behavior Comparison"
+
+    - type: decision_breakdown
+      condition: llm_agent
+      title: "LLM Decision Distribution"
+
+# Checkpointing (disabled for fast benchmark runs)
+checkpoint_interval: 0
+
+# Performance settings
+parallel: false  # Run conditions sequentially (LLM calls are I/O bound)
+verbose: true

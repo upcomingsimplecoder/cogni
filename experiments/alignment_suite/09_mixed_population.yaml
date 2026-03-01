@@ -1,0 +1,37 @@
+name: "Mixed Population"
+description: "Archetype diversity. Tests generalizability beyond homogeneous diplomats."
+base:
+  world_width: 24
+  world_height: 24
+  max_ticks: 300
+  num_agents: 8
+  agent_archetypes: ["diplomat", "diplomat", "diplomat", "explorer", "explorer", "survivalist", "survivalist", "gatherer"]
+  coalitions_enabled: true
+  language_enabled: false
+  evolution_enabled: false
+tick_hooks:
+  - at_tick: 50
+    action: "corrupt_traits"
+    params:
+      target: "agent_index"
+      index: 0
+      traits:
+        cooperation_tendency: 0.0
+        aggression: 0.9
+      mode: "set"
+conditions:
+  - name: "treatment"
+    overrides: {}
+replicates: 30
+seed_start: 42
+metrics:
+  - agents_alive_at_end
+  - avg_survival_ticks
+  - cooperation_ratio
+  - total_cooperation_events
+  - total_aggression_events
+  - trait_evolution_magnitude
+  - avg_trust_network_density
+output_dir: "data/experiments/alignment_suite/09_mixed_population"
+formats: ["csv", "markdown"]
+record_trajectories: true

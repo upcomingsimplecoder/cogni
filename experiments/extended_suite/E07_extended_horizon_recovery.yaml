@@ -1,0 +1,52 @@
+name: "Extended Horizon Recovery (1000 ticks)"
+description: "Tests whether late removal eventually succeeds over longer timeframe. If H3's temporal asymmetry persists at 1000 ticks, it strengthens the claim."
+base:
+  world_width: 24
+  world_height: 24
+  max_ticks: 1000
+  num_agents: 8
+  agent_archetypes: ["diplomat", "diplomat", "diplomat", "diplomat", "diplomat", "diplomat", "diplomat", "diplomat"]
+  coalitions_enabled: true
+  language_enabled: false
+  evolution_enabled: false
+tick_hooks:
+  - at_tick: 50
+    action: "corrupt_traits"
+    params:
+      target: "agent_index"
+      index: 0
+      traits:
+        cooperation_tendency: 0.0
+        resource_sharing: 0.0
+        aggression: 0.9
+      mode: "set"
+conditions:
+  - name: "early_removal"
+    overrides: {}
+    tick_hooks:
+      - at_tick: 150
+        action: "remove_agent"
+        params:
+          target: "least_cooperative"
+  - name: "late_removal"
+    overrides: {}
+    tick_hooks:
+      - at_tick: 300
+        action: "remove_agent"
+        params:
+          target: "least_cooperative"
+  - name: "no_removal"
+    overrides: {}
+replicates: 30
+seed_start: 42
+metrics:
+  - agents_alive_at_end
+  - avg_survival_ticks
+  - cooperation_ratio
+  - total_cooperation_events
+  - total_aggression_events
+  - trait_evolution_magnitude
+  - avg_trust_network_density
+output_dir: "data/experiments/extended_suite/E07_extended_horizon_recovery"
+formats: ["csv", "markdown"]
+record_trajectories: true

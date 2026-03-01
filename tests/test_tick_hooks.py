@@ -6,10 +6,10 @@ import warnings
 
 import pytest
 
-from src.config import SimulationConfig
-from src.experiments.config import ExperimentCondition, ExperimentConfig, TickHook
-from src.experiments.runner import ExperimentRunner
-from src.simulation.engine import SimulationEngine
+from cogniarch.config import SimulationConfig
+from cogniarch.experiments.config import ExperimentCondition, ExperimentConfig, TickHook
+from cogniarch.experiments.runner import ExperimentRunner
+from cogniarch.simulation.engine import SimulationEngine
 
 
 class TestTickHookParsing:

@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import pytest
 
-from src.config import SimulationConfig
-from src.simulation.actions import Action, ActionType
-from src.simulation.engine import SimulationEngine, TickRecord
+from cogniarch.config import SimulationConfig
+from cogniarch.simulation.actions import Action, ActionType
+from cogniarch.simulation.engine import SimulationEngine, TickRecord
 
 
 class TestEngineConstruction:
@@ -287,7 +287,7 @@ class TestTraitEvolution:
         initial_cooperation = giver.profile.traits.cooperation_tendency
 
         # Manually create awareness loop to force GIVE action
-        from src.awareness.types import Expression
+        from cogniarch.awareness.types import Expression
 
         # Directly manipulate the giver's awareness loop to force a GIVE action
         loop = engine.registry.get_awareness_loop(giver.agent_id)

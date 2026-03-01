@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from src.cognition.prompts.templates import (
+from cogniarch.cognition.prompts.templates import (
     ARCHETYPE_PERSONAS,
     TRAIT_DESCRIPTIONS,
     _describe_trait,

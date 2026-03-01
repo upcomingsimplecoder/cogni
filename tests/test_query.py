@@ -12,8 +12,8 @@ pa = pytest.importorskip("pyarrow")
 @pytest.fixture
 def query_data(tmp_path):
     """Create Parquet data for query testing."""
-    from src.trajectory.parquet import ParquetExporter
-    from src.trajectory.schema import (
+    from cogniarch.trajectory.parquet import ParquetExporter
+    from cogniarch.trajectory.schema import (
         AgentSnapshot,
         EmergenceSnapshot,
         RunMetadata,
@@ -92,7 +92,7 @@ def query_data(tmp_path):
 
 def test_sql_basic_query(query_data):
     """Test basic SQL query over snapshots."""
-    from src.trajectory.query import TrajectoryQuery
+    from cogniarch.trajectory.query import TrajectoryQuery
 
     query = TrajectoryQuery(data_dir=str(query_data))
 
@@ -106,7 +106,7 @@ def test_sql_basic_query(query_data):
 
 def test_sql_filter_by_archetype(query_data):
     """Test filtering snapshots by archetype."""
-    from src.trajectory.query import TrajectoryQuery
+    from cogniarch.trajectory.query import TrajectoryQuery
 
     query = TrajectoryQuery(data_dir=str(query_data))
 
@@ -123,7 +123,7 @@ def test_sql_filter_by_archetype(query_data):
 
 def test_trait_evolution(query_data):
     """Test trait evolution time series for specific agent."""
-    from src.trajectory.query import TrajectoryQuery
+    from cogniarch.trajectory.query import TrajectoryQuery
 
     query = TrajectoryQuery(data_dir=str(query_data))
 
@@ -152,7 +152,7 @@ def test_trait_evolution(query_data):
 
 def test_action_distribution(query_data):
     """Test action distribution counts."""
-    from src.trajectory.query import TrajectoryQuery
+    from cogniarch.trajectory.query import TrajectoryQuery
 
     query = TrajectoryQuery(data_dir=str(query_data))
 
@@ -177,7 +177,7 @@ def test_action_distribution(query_data):
 
 def test_action_distribution_filtered(query_data):
     """Test action distribution filtered by archetype."""
-    from src.trajectory.query import TrajectoryQuery
+    from cogniarch.trajectory.query import TrajectoryQuery
 
     query = TrajectoryQuery(data_dir=str(query_data))
 
@@ -198,7 +198,7 @@ def test_action_distribution_filtered(query_data):
 
 def test_survival_curve(query_data):
     """Test survival curve for a run."""
-    from src.trajectory.query import TrajectoryQuery
+    from cogniarch.trajectory.query import TrajectoryQuery
 
     query = TrajectoryQuery(data_dir=str(query_data))
 
@@ -221,7 +221,7 @@ def test_survival_curve(query_data):
 
 def test_cross_run_comparison(query_data):
     """Test cross-run comparison grouped by archetype."""
-    from src.trajectory.query import TrajectoryQuery
+    from cogniarch.trajectory.query import TrajectoryQuery
 
     query = TrajectoryQuery(data_dir=str(query_data))
 
@@ -251,7 +251,7 @@ def test_cross_run_comparison(query_data):
 
 def test_no_parquet_data_error(tmp_path):
     """Test error handling when no Parquet files exist."""
-    from src.trajectory.query import TrajectoryQuery
+    from cogniarch.trajectory.query import TrajectoryQuery
 
     # Create empty directory
     empty_dir = tmp_path / "empty"
@@ -268,7 +268,7 @@ def test_no_parquet_data_error(tmp_path):
 
 def test_trait_evolution_no_run_filter(query_data):
     """Test trait evolution across all runs for an agent ID."""
-    from src.trajectory.query import TrajectoryQuery
+    from cogniarch.trajectory.query import TrajectoryQuery
 
     query = TrajectoryQuery(data_dir=str(query_data))
 
@@ -288,7 +288,7 @@ def test_trait_evolution_no_run_filter(query_data):
 
 def test_action_distribution_with_run_filter(query_data):
     """Test action distribution filtered by run ID."""
-    from src.trajectory.query import TrajectoryQuery
+    from cogniarch.trajectory.query import TrajectoryQuery
 
     query = TrajectoryQuery(data_dir=str(query_data))
 

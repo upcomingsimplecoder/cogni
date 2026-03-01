@@ -7,7 +7,7 @@ from pathlib import Path
 
 def test_js_modules():
     """Test that all JS modules exist."""
-    js_root = Path("src/visualization/static/js")
+    js_root = Path("cogniarch/visualization/static/js")
 
     expected_files = [
         "app.js",
@@ -49,7 +49,7 @@ def test_js_modules():
 
 def test_templates():
     """Test that new templates exist."""
-    templates = Path("src/visualization/templates")
+    templates = Path("cogniarch/visualization/templates")
 
     expected = ["live_new.html", "dashboard_new.html"]
     missing = []
@@ -73,8 +73,8 @@ def test_python_imports():
     """Test that Python modules import correctly."""
     try:
         # Test imports (no fastapi required)
-        import src.visualization.dashboard  # noqa: F401
-        import src.visualization.server  # noqa: F401
+        import cogniarch.visualization.dashboard  # noqa: F401
+        import cogniarch.visualization.server  # noqa: F401
 
         print("✅ Python modules import correctly")
         return True

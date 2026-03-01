@@ -12,13 +12,13 @@ Tests Plan 12: Genetic/Cultural Evolution including:
 
 from __future__ import annotations
 
-from src.agents.identity import AgentID, AgentProfile, PersonalityTraits
-from src.evolution.culture import CulturalNorm, CulturalTransmission, NormDetector
-from src.evolution.genetics import GeneticSystem
-from src.evolution.lineage import LineageTracker
-from src.evolution.population import PopulationManager
-from src.evolution.reproduction import ReproductionSystem
-from src.simulation.entities import Agent, AgentNeeds
+from cogniarch.agents.identity import AgentID, AgentProfile, PersonalityTraits
+from cogniarch.evolution.culture import CulturalNorm, CulturalTransmission, NormDetector
+from cogniarch.evolution.genetics import GeneticSystem
+from cogniarch.evolution.lineage import LineageTracker
+from cogniarch.evolution.population import PopulationManager
+from cogniarch.evolution.reproduction import ReproductionSystem
+from cogniarch.simulation.entities import Agent, AgentNeeds
 
 
 class TestGeneticSystem:

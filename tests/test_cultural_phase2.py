@@ -20,18 +20,18 @@ import random
 
 import pytest
 
-from src.awareness.types import Intention, Reflection
-from src.evolution.cultural_metrics import CulturalEvolutionAnalyzer
-from src.evolution.cultural_transmission import (
+from cogniarch.awareness.types import Intention, Reflection
+from cogniarch.evolution.cultural_metrics import CulturalEvolutionAnalyzer
+from cogniarch.evolution.cultural_transmission import (
     CulturalTransmissionEngine,
 )
-from src.evolution.observation import (
+from cogniarch.evolution.observation import (
     BehaviorObservation,
     ContextTag,
     ObservationMemory,
 )
-from src.evolution.repertoire import BehavioralRepertoire, CulturalVariant
-from src.evolution.transmission_biases import (
+from cogniarch.evolution.repertoire import BehavioralRepertoire, CulturalVariant
+from cogniarch.evolution.transmission_biases import (
     LearningStyle,
     TransmissionWeights,
     anti_conformity_bias,
@@ -41,7 +41,7 @@ from src.evolution.transmission_biases import (
     prestige_bias,
     prestige_score,
 )
-from src.simulation.actions import Action, ActionType
+from cogniarch.simulation.actions import Action, ActionType
 from tests.helpers import (
     MockActionResult,
     MockAgent,
@@ -1121,7 +1121,7 @@ class TestCulturallyModulatedStrategy:
 
     def test_fallback_empty_repertoire(self):
         """Should fall back to inner strategy if no adopted variant."""
-        from src.cognition.strategies.cultural_strategy import CulturallyModulatedStrategy
+        from cogniarch.cognition.strategies.cultural_strategy import CulturallyModulatedStrategy
 
         inner = MockStrategy()
         rep = BehavioralRepertoire()
@@ -1140,7 +1140,7 @@ class TestCulturallyModulatedStrategy:
 
     def test_override_with_adopted_variant(self):
         """Should use adopted variant when available."""
-        from src.cognition.strategies.cultural_strategy import CulturallyModulatedStrategy
+        from cogniarch.cognition.strategies.cultural_strategy import CulturallyModulatedStrategy
 
         inner = MockStrategy()
         rep = BehavioralRepertoire()
@@ -1160,7 +1160,7 @@ class TestCulturallyModulatedStrategy:
 
     def test_override_probability_zero(self):
         """override_probability=0 should always use inner strategy."""
-        from src.cognition.strategies.cultural_strategy import CulturallyModulatedStrategy
+        from cogniarch.cognition.strategies.cultural_strategy import CulturallyModulatedStrategy
 
         inner = MockStrategy()
         rep = BehavioralRepertoire()
@@ -1180,7 +1180,7 @@ class TestCulturallyModulatedStrategy:
 
     def test_satisfies_protocol(self):
         """Strategy should have form_intention and express methods."""
-        from src.cognition.strategies.cultural_strategy import CulturallyModulatedStrategy
+        from cogniarch.cognition.strategies.cultural_strategy import CulturallyModulatedStrategy
 
         inner = MockStrategy()
         rep = BehavioralRepertoire()
@@ -1191,7 +1191,7 @@ class TestCulturallyModulatedStrategy:
 
     def test_cultural_intention_prefix(self):
         """Cultural intention should have 'cultural_' prefix."""
-        from src.cognition.strategies.cultural_strategy import CulturallyModulatedStrategy
+        from cogniarch.cognition.strategies.cultural_strategy import CulturallyModulatedStrategy
 
         inner = MockStrategy()
         rep = BehavioralRepertoire()
@@ -1211,7 +1211,7 @@ class TestCulturallyModulatedStrategy:
 
     def test_express_gather_action(self):
         """Express should map cultural_gather to GATHER action."""
-        from src.cognition.strategies.cultural_strategy import CulturallyModulatedStrategy
+        from cogniarch.cognition.strategies.cultural_strategy import CulturallyModulatedStrategy
 
         inner = MockStrategy()
         rep = BehavioralRepertoire()
@@ -1235,7 +1235,7 @@ class TestCulturallyModulatedStrategy:
 
     def test_express_rest_action(self):
         """Express should map cultural_rest to REST action."""
-        from src.cognition.strategies.cultural_strategy import CulturallyModulatedStrategy
+        from cogniarch.cognition.strategies.cultural_strategy import CulturallyModulatedStrategy
 
         inner = MockStrategy()
         rep = BehavioralRepertoire()
@@ -1255,7 +1255,7 @@ class TestCulturallyModulatedStrategy:
 
     def test_express_invalid_fallback(self):
         """Express with invalid action type should fall back to inner."""
-        from src.cognition.strategies.cultural_strategy import CulturallyModulatedStrategy
+        from cogniarch.cognition.strategies.cultural_strategy import CulturallyModulatedStrategy
 
         inner = MockStrategy()
         rep = BehavioralRepertoire()

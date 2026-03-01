@@ -8,8 +8,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from src.awareness.types import Expression, Intention
-from src.simulation.actions import Action, ActionType
+from cogniarch.awareness.types import Expression, Intention
+from cogniarch.simulation.actions import Action, ActionType
 
 # ============================================================================
 # Mock Types for Sensation / Agent / Engine

@@ -8,7 +8,7 @@ import pytest
 
 duckdb = pytest.importorskip("duckdb")
 
-from src.trajectory.catalog import RunCatalog  # noqa: E402
+from cogniarch.trajectory.catalog import RunCatalog  # noqa: E402
 
 
 def create_fake_run(

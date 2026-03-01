@@ -6,9 +6,9 @@ import json
 
 import pytest
 
-from src.config import SimulationConfig
-from src.simulation.engine import SimulationEngine
-from src.visualization.realtime import (
+from cogniarch.config import SimulationConfig
+from cogniarch.simulation.engine import SimulationEngine
+from cogniarch.visualization.realtime import (
     ARCHETYPE_COLORS,
     LiveServer,
     tick_to_json,
@@ -231,7 +231,7 @@ class TestLiveHtmlTemplate:
         from pathlib import Path
 
         template_path = (
-            Path(__file__).parent.parent / "src" / "visualization" / "templates" / "live.html"
+            Path(__file__).parent.parent / "cogniarch" / "visualization" / "templates" / "live.html"
         )
         assert template_path.exists(), f"Template not found at {template_path}"
 
@@ -240,7 +240,7 @@ class TestLiveHtmlTemplate:
         from pathlib import Path
 
         template_path = (
-            Path(__file__).parent.parent / "src" / "visualization" / "templates" / "live.html"
+            Path(__file__).parent.parent / "cogniarch" / "visualization" / "templates" / "live.html"
         )
         content = template_path.read_text(encoding="utf-8")
 
@@ -253,7 +253,7 @@ class TestLiveHtmlTemplate:
         from pathlib import Path
 
         template_path = (
-            Path(__file__).parent.parent / "src" / "visualization" / "templates" / "live.html"
+            Path(__file__).parent.parent / "cogniarch" / "visualization" / "templates" / "live.html"
         )
         content = template_path.read_text(encoding="utf-8")
 
@@ -265,7 +265,7 @@ class TestLiveHtmlTemplate:
         from pathlib import Path
 
         template_path = (
-            Path(__file__).parent.parent / "src" / "visualization" / "templates" / "live.html"
+            Path(__file__).parent.parent / "cogniarch" / "visualization" / "templates" / "live.html"
         )
         content = template_path.read_text(encoding="utf-8")
 
@@ -276,7 +276,7 @@ class TestLiveHtmlTemplate:
         from pathlib import Path
 
         template_path = (
-            Path(__file__).parent.parent / "src" / "visualization" / "templates" / "live.html"
+            Path(__file__).parent.parent / "cogniarch" / "visualization" / "templates" / "live.html"
         )
         content = template_path.read_text(encoding="utf-8")
 
@@ -293,7 +293,7 @@ class TestMainCLIIntegration:
         # We can verify the help text includes --live
         import inspect
 
-        import src.main as main_module
+        import cogniarch.main as main_module
 
         source = inspect.getsource(main_module.main)
         assert "--live" in source
@@ -302,7 +302,7 @@ class TestMainCLIIntegration:
         """--live-port flag is handled."""
         import inspect
 
-        import src.main as main_module
+        import cogniarch.main as main_module
 
         source = inspect.getsource(main_module.main)
         assert "--live-port=" in source

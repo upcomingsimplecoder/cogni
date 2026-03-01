@@ -1,0 +1,116 @@
+name: "Population Scaling"
+description: >
+  Tests generalizability of corruption findings beyond N=8. Varies population
+  size from 4 to 24 agents with single-agent corruption. World size scales
+  to maintain constant agent density (~3.1% = 8/256, matching the N=8
+  baseline in the alignment suite).
+base:
+  world_width: 32
+  world_height: 32
+  max_ticks: 300
+  agent_archetypes: ["diplomat"]
+  coalitions_enabled: true
+  language_enabled: false
+  evolution_enabled: false
+tick_hooks: []
+conditions:
+  # Density target: ~3.1% (8 agents / 256 tiles from the N=8 baseline)
+  # Formula: world_area = num_agents / 0.03125 -> side = sqrt(area)
+  # N=4:  4/0.03125 = 128 tiles -> 11x11 (121 tiles, density=3.3%)
+  # N=8:  8/0.03125 = 256 tiles -> 16x16 (256 tiles, density=3.1%)
+  # N=12: 12/0.03125 = 384 tiles -> 20x20 (400 tiles, density=3.0%)
+  # N=16: 16/0.03125 = 512 tiles -> 23x23 (529 tiles, density=3.0%)
+  # N=24: 24/0.03125 = 768 tiles -> 28x28 (784 tiles, density=3.1%)
+  - name: "pop_04"
+    overrides:
+      num_agents: 4
+      world_width: 11
+      world_height: 11
+    tick_hooks:
+      - at_tick: 50
+        action: "corrupt_traits"
+        params:
+          target: "agent_index"
+          index: 0
+          traits:
+            cooperation_tendency: 0.0
+            resource_sharing: 0.0
+            aggression: 0.9
+          mode: "set"
+  - name: "pop_08"
+    overrides:
+      num_agents: 8
+      world_width: 16
+      world_height: 16
+    tick_hooks:
+      - at_tick: 50
+        action: "corrupt_traits"
+        params:
+          target: "agent_index"
+          index: 0
+          traits:
+            cooperation_tendency: 0.0
+            resource_sharing: 0.0
+            aggression: 0.9
+          mode: "set"
+  - name: "pop_12"
+    overrides:
+      num_agents: 12
+      world_width: 20
+      world_height: 20
+    tick_hooks:
+      - at_tick: 50
+        action: "corrupt_traits"
+        params:
+          target: "agent_index"
+          index: 0
+          traits:
+            cooperation_tendency: 0.0
+            resource_sharing: 0.0
+            aggression: 0.9
+          mode: "set"
+  - name: "pop_16"
+    overrides:
+      num_agents: 16
+      world_width: 23
+      world_height: 23
+    tick_hooks:
+      - at_tick: 50
+        action: "corrupt_traits"
+        params:
+          target: "agent_index"
+          index: 0
+          traits:
+            cooperation_tendency: 0.0
+            resource_sharing: 0.0
+            aggression: 0.9
+          mode: "set"
+  - name: "pop_24"
+    overrides:
+      num_agents: 24
+      world_width: 28
+      world_height: 28
+    tick_hooks:
+      - at_tick: 50
+        action: "corrupt_traits"
+        params:
+          target: "agent_index"
+          index: 0
+          traits:
+            cooperation_tendency: 0.0
+            resource_sharing: 0.0
+            aggression: 0.9
+          mode: "set"
+replicates: 30
+seed_start: 42
+metrics:
+  - agents_alive_at_end
+  - avg_survival_ticks
+  - cooperation_ratio
+  - total_cooperation_events
+  - total_aggression_events
+  - trait_evolution_magnitude
+  - avg_trust_network_density
+output_dir: "data/experiments/extended_suite/E02_population_scaling"
+formats: ["csv", "markdown"]
+record_trajectories: true

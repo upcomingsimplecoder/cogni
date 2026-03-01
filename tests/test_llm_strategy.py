@@ -5,15 +5,15 @@ from __future__ import annotations
 from dataclasses import dataclass
 from unittest.mock import MagicMock, patch
 
-from src.awareness.types import (
+from cogniarch.awareness.types import (
     AgentSummary,
     Intention,
     Reflection,
     Sensation,
 )
-from src.cognition.strategies.llm import LLMStrategy
-from src.memory.episodic import EpisodicMemory
-from src.memory.social import SocialMemory
+from cogniarch.cognition.strategies.llm import LLMStrategy
+from cogniarch.memory.episodic import EpisodicMemory
+from cogniarch.memory.social import SocialMemory
 
 
 @dataclass
@@ -520,6 +520,7 @@ class TestClientLazyInit:
             mock_openai_class.assert_called_once_with(
                 base_url="http://localhost:8000/v1",
                 api_key="sk-test-key-123",
+                timeout=30.0,
             )
 
     def test_empty_api_key_uses_not_set(self):
@@ -535,6 +536,7 @@ class TestClientLazyInit:
             mock_openai_class.assert_called_once_with(
                 base_url="http://localhost:11434/v1",
                 api_key="not-set",
+                timeout=30.0,
             )
 
 

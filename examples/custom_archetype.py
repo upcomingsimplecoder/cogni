@@ -29,10 +29,10 @@ WHAT TO EXPECT:
 - Comparison table reveals behavioral differences
 """
 
-from src.agents.archetypes import ARCHETYPES
-from src.agents.identity import PersonalityTraits
-from src.config import SimulationConfig
-from src.simulation.engine import SimulationEngine
+from cogniarch.agents.archetypes import ARCHETYPES
+from cogniarch.agents.identity import PersonalityTraits
+from cogniarch.config import SimulationConfig
+from cogniarch.simulation.engine import SimulationEngine
 
 
 def define_scientist_archetype() -> None:

@@ -615,7 +615,7 @@ def push_to_huggingface(staging_dir: Path, repo_id: str) -> str:
         RuntimeError: If authentication fails or push fails
     """
     try:
-        from src.experiments.hf_push import HuggingFacePublisher
+        from cogniarch.experiments.hf_push import HuggingFacePublisher
     except ImportError as e:
         raise ImportError(
             "huggingface_hub is required for HF dataset push.\n"

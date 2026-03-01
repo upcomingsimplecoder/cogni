@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import pytest
 
-from src.agents.identity import AgentID
-from src.communication.channel import MessageBus
-from src.communication.mailbox import Mailbox
-from src.communication.protocol import (
+from cogniarch.agents.identity import AgentID
+from cogniarch.communication.channel import MessageBus
+from cogniarch.communication.mailbox import Mailbox
+from cogniarch.communication.protocol import (
     MessageType,
     create_message,
 )

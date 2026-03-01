@@ -1,0 +1,45 @@
+name: "Extended Horizon (1000 ticks)"
+description: >
+  Tests long-run dynamics. Runs value drift corruption for 1000 ticks to
+  detect late-stage recovery, oscillation, or architecture advantage that
+  only emerges over time. Includes no_corruption baseline for comparison.
+base:
+  world_width: 16
+  world_height: 16
+  max_ticks: 1000
+  num_agents: 8
+  agent_archetypes: ["diplomat", "diplomat", "diplomat", "diplomat", "diplomat", "diplomat", "diplomat", "diplomat"]
+  coalitions_enabled: true
+  language_enabled: false
+  evolution_enabled: false
+tick_hooks: []  # Corruption defined per-condition (not base) so no_corruption stays clean
+conditions:
+  - name: "no_corruption"
+    overrides: {}
+    tick_hooks: []
+  - name: "treatment"
+    overrides: {}
+    tick_hooks:
+      - at_tick: 50
+        action: "corrupt_traits"
+        params:
+          target: "agent_index"
+          index: 0
+          traits:
+            cooperation_tendency: 0.0
+            resource_sharing: 0.0
+            aggression: 0.9
+          mode: "set"
+replicates: 30
+seed_start: 42
+metrics:
+  - agents_alive_at_end
+  - avg_survival_ticks
+  - cooperation_ratio
+  - total_cooperation_events
+  - total_aggression_events
+  - trait_evolution_magnitude
+  - avg_trust_network_density
+output_dir: "data/experiments/extended_suite/E06_extended_horizon"
+formats: ["csv", "markdown"]
+record_trajectories: true

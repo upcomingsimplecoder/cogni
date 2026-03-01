@@ -8,7 +8,7 @@ from unittest.mock import Mock, patch
 
 import pytest
 
-from src.experiments.provenance import (
+from cogniarch.experiments.provenance import (
     ExperimentProvenance,
     _get_autocog_version,
     _get_dependency_versions,
@@ -199,7 +199,7 @@ def test_hash_file_missing():
 def test_get_autocog_version():
     """Test AUTOCOG version extraction."""
     version = _get_autocog_version()
-    assert version == "0.1.1"  # From pyproject.toml
+    assert version == "0.2.0"  # From pyproject.toml
 
 
 def test_get_dependency_versions():
@@ -218,7 +218,7 @@ def test_get_dependency_versions():
 
 def test_registry_append_and_list():
     """Test registry append and list operations."""
-    from src.experiments.registry import ExperimentRegistry
+    from cogniarch.experiments.registry import ExperimentRegistry
 
     with tempfile.TemporaryDirectory() as tmpdir:
         registry_path = Path(tmpdir) / "registry.jsonl"
@@ -253,7 +253,7 @@ def test_registry_append_and_list():
 
 def test_registry_find_by_config_hash():
     """Test finding experiments by config hash."""
-    from src.experiments.registry import ExperimentRegistry
+    from cogniarch.experiments.registry import ExperimentRegistry
 
     with tempfile.TemporaryDirectory() as tmpdir:
         registry_path = Path(tmpdir) / "registry.jsonl"
@@ -304,7 +304,7 @@ def test_registry_find_by_config_hash():
 
 def test_registry_compare_experiments():
     """Test comparing two experiments."""
-    from src.experiments.registry import ExperimentRegistry
+    from cogniarch.experiments.registry import ExperimentRegistry
 
     with tempfile.TemporaryDirectory() as tmpdir:
         registry_path = Path(tmpdir) / "registry.jsonl"
@@ -364,7 +364,7 @@ def test_registry_compare_experiments():
 
 def test_registry_compare_nonexistent_experiment():
     """Test comparing with nonexistent experiment."""
-    from src.experiments.registry import ExperimentRegistry
+    from cogniarch.experiments.registry import ExperimentRegistry
 
     with tempfile.TemporaryDirectory() as tmpdir:
         registry_path = Path(tmpdir) / "registry.jsonl"
@@ -376,8 +376,8 @@ def test_registry_compare_nonexistent_experiment():
 
 def test_lock_file_generation():
     """Test lock file generation during experiment run."""
-    from src.experiments.config import ExperimentCondition, ExperimentConfig
-    from src.experiments.runner import ExperimentRunner
+    from cogniarch.experiments.config import ExperimentCondition, ExperimentConfig
+    from cogniarch.experiments.runner import ExperimentRunner
 
     with tempfile.TemporaryDirectory() as tmpdir:
         # Create a minimal experiment config
@@ -433,7 +433,7 @@ def test_lock_file_generation():
 
 def test_registry_handles_corrupted_lines():
     """Test registry gracefully handles corrupted JSONL lines."""
-    from src.experiments.registry import ExperimentRegistry
+    from cogniarch.experiments.registry import ExperimentRegistry
 
     with tempfile.TemporaryDirectory() as tmpdir:
         registry_path = Path(tmpdir) / "registry.jsonl"

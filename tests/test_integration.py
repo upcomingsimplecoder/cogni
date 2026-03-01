@@ -13,11 +13,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from src.config import SimulationConfig
-from src.persistence.checkpoint import CheckpointManager
-from src.simulation.engine import SimulationEngine
-from src.trajectory.loader import TrajectoryLoader
-from src.trajectory.recorder import TrajectoryRecorder
+from cogniarch.config import SimulationConfig
+from cogniarch.persistence.checkpoint import CheckpointManager
+from cogniarch.simulation.engine import SimulationEngine
+from cogniarch.trajectory.loader import TrajectoryLoader
+from cogniarch.trajectory.recorder import TrajectoryRecorder
 
 
 class TestEngineWithTrajectoryRecording:

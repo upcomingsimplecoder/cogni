@@ -4,15 +4,15 @@ from __future__ import annotations
 
 import pytest
 
-from src.agents.identity import AgentID, AgentProfile, PersonalityTraits
-from src.agents.registry import AgentRegistry
-from src.communication.channel import MessageBus
-from src.config import SimulationConfig
-from src.memory.episodic import EpisodicMemory
-from src.memory.social import SocialMemory
-from src.simulation.engine import SimulationEngine
-from src.simulation.entities import Agent
-from src.simulation.world import TileType, World
+from cogniarch.agents.identity import AgentID, AgentProfile, PersonalityTraits
+from cogniarch.agents.registry import AgentRegistry
+from cogniarch.communication.channel import MessageBus
+from cogniarch.config import SimulationConfig
+from cogniarch.memory.episodic import EpisodicMemory
+from cogniarch.memory.social import SocialMemory
+from cogniarch.simulation.engine import SimulationEngine
+from cogniarch.simulation.entities import Agent
+from cogniarch.simulation.world import TileType, World
 
 
 @pytest.fixture
@@ -117,7 +117,7 @@ def spawn_test_agent(
     traits: PersonalityTraits | None = None,
 ) -> Agent:
     """Spawn a test agent on the engine with full awareness loop + memory."""
-    from src.agents.archetypes import find_valid_spawn, spawn_archetype
+    from cogniarch.agents.archetypes import find_valid_spawn, spawn_archetype
 
     if x is None or y is None:
         x, y = find_valid_spawn(engine.world)

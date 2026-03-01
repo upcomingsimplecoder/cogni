@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 # Add src to path
-sys.path.insert(0, str(Path(__file__).parent / "src"))
+sys.path.insert(0, str(Path(__file__).parent / "cogniarch"))
 
 print("Testing imports...")
 
@@ -18,7 +18,7 @@ except Exception as e:
 
 # Test 2: Import trajectory recorder
 try:
-    from src.trajectory.schema import AgentSnapshot
+    from cogniarch.trajectory.schema import AgentSnapshot
 
     print("✓ trajectory recorder imports successfully")
 except Exception as e:
@@ -27,7 +27,7 @@ except Exception as e:
 
 # Test 3: Import language engine with new method
 try:
-    from src.communication.language_engine import LanguageEngine
+    from cogniarch.communication.language_engine import LanguageEngine
 
     # Check that pairwise_similarity method exists
     if hasattr(LanguageEngine, "pairwise_similarity"):

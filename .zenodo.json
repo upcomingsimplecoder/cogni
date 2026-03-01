@@ -1,0 +1,11 @@
+{
+  "title": "cogniarch: Pluggable Cognitive Architecture Framework for Multi-Agent Simulation",
+  "upload_type": "software",
+  "description": "Framework for multi-agent cognitive architecture simulation and alignment research. Features pluggable SRIE pipeline, 7 cognitive architectures, 7 decision strategies, and validated across 56,000+ simulation runs.",
+  "creators": [
+    {"name": "Nagarajan, Jeyasri"}
+  ],
+  "license": "MIT",
+  "keywords": ["cognitive-architecture", "multi-agent", "simulation", "alignment", "SRIE"],
+  "access_right": "open"
+}

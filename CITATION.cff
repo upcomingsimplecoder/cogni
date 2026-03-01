@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+title: "cogniarch: Pluggable Cognitive Architecture Framework for Multi-Agent Simulation"
+message: "If you use this software, please cite it as below."
+type: software
+authors:
+  - family-names: Nagarajan
+    given-names: Jeyasri
+version: 0.2.0
+license: MIT
+repository-code: "https://github.com/upcomingsimplecoder/cogni"
+keywords:
+  - cognitive-architecture
+  - multi-agent-simulation
+  - alignment-research
+  - SRIE-pipeline
+date-released: "2026-02-27"

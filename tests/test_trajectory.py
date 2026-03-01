@@ -13,12 +13,12 @@ from __future__ import annotations
 import csv
 import json
 
-from src.config import SimulationConfig
-from src.simulation.engine import SimulationEngine
-from src.trajectory.exporter import TrajectoryExporter
-from src.trajectory.loader import TrajectoryLoader
-from src.trajectory.recorder import TrajectoryRecorder
-from src.trajectory.schema import (
+from cogniarch.config import SimulationConfig
+from cogniarch.simulation.engine import SimulationEngine
+from cogniarch.trajectory.exporter import TrajectoryExporter
+from cogniarch.trajectory.loader import TrajectoryLoader
+from cogniarch.trajectory.recorder import TrajectoryRecorder
+from cogniarch.trajectory.schema import (
     AgentSnapshot,
     EmergenceSnapshot,
     RunMetadata,

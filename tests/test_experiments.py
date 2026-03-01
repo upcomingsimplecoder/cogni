@@ -5,10 +5,10 @@ from __future__ import annotations
 import csv
 import json
 
-from src.experiments.analysis import ConditionSummary, ResultAnalyzer
-from src.experiments.config import ExperimentCondition, ExperimentConfig
-from src.experiments.report import ReportGenerator
-from src.experiments.runner import ExperimentRunner, RunResult
+from cogniarch.experiments.analysis import ConditionSummary, ResultAnalyzer
+from cogniarch.experiments.config import ExperimentCondition, ExperimentConfig
+from cogniarch.experiments.report import ReportGenerator
+from cogniarch.experiments.runner import ExperimentRunner, RunResult
 
 
 class TestExperimentConfig:

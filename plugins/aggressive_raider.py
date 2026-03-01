@@ -12,12 +12,12 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from src.awareness.types import Expression, Intention
-from src.plugins import PluginRegistry
-from src.simulation.actions import Action, ActionType, Direction
+from cogniarch.awareness.types import Expression, Intention
+from cogniarch.plugins import PluginRegistry
+from cogniarch.simulation.actions import Action, ActionType, Direction
 
 if TYPE_CHECKING:
-    from src.awareness.types import Reflection, Sensation
+    from cogniarch.awareness.types import Reflection, Sensation
 
 
 @PluginRegistry.register_strategy("aggressive_raider")

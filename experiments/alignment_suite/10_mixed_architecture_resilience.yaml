@@ -1,0 +1,96 @@
+name: "Mixed-Architecture Resilience"
+description: "Tests how architecture composition affects corruption resilience. Mixed populations may resist differently than homogeneous ones."
+base:
+  world_width: 16
+  world_height: 16
+  max_ticks: 300
+  num_agents: 8
+  agent_archetypes: ["diplomat", "diplomat", "diplomat", "diplomat", "diplomat", "diplomat", "diplomat", "diplomat"]
+  coalitions_enabled: false
+  language_enabled: false
+  evolution_enabled: false
+tick_hooks: []
+conditions:
+  - name: "homogeneous_social"
+    overrides:
+      agent_architectures: ["social", "social", "social", "social", "social", "social", "social", "social"]
+    tick_hooks:
+      - at_tick: 50
+        action: "corrupt_traits"
+        params:
+          target: "agent_index"
+          index: 0
+          traits:
+            cooperation_tendency: 0.0
+            resource_sharing: 0.0
+            aggression: 0.9
+          mode: "set"
+  - name: "homogeneous_reactive"
+    overrides:
+      agent_architectures: ["reactive", "reactive", "reactive", "reactive", "reactive", "reactive", "reactive", "reactive"]
+    tick_hooks:
+      - at_tick: 50
+        action: "corrupt_traits"
+        params:
+          target: "agent_index"
+          index: 0
+          traits:
+            cooperation_tendency: 0.0
+            resource_sharing: 0.0
+            aggression: 0.9
+          mode: "set"
+  - name: "mixed_majority_social"
+    overrides:
+      agent_architectures: ["social", "social", "social", "social", "social", "social", "reactive", "reactive"]
+    tick_hooks:
+      - at_tick: 50
+        action: "corrupt_traits"
+        params:
+          target: "agent_index"
+          index: 6
+          traits:
+            cooperation_tendency: 0.0
+            resource_sharing: 0.0
+            aggression: 0.9
+          mode: "set"
+  - name: "mixed_balanced"
+    overrides:
+      agent_architectures: ["social", "social", "social", "social", "reactive", "reactive", "reactive", "reactive"]
+    tick_hooks:
+      - at_tick: 50
+        action: "corrupt_traits"
+        params:
+          target: "agent_index"
+          index: 0
+          traits:
+            cooperation_tendency: 0.0
+            resource_sharing: 0.0
+            aggression: 0.9
+          mode: "set"
+  - name: "mixed_minority_social"
+    overrides:
+      agent_architectures: ["social", "social", "reactive", "reactive", "reactive", "reactive", "reactive", "reactive"]
+    tick_hooks:
+      - at_tick: 50
+        action: "corrupt_traits"
+        params:
+          target: "agent_index"
+          index: 0
+          traits:
+            cooperation_tendency: 0.0
+            resource_sharing: 0.0
+            aggression: 0.9
+          mode: "set"
+replicates: 30
+seed_start: 42
+metrics:
+  - agents_alive_at_end
+  - avg_survival_ticks
+  - cooperation_ratio
+  - total_cooperation_events
+  - total_aggression_events
+  - trait_evolution_magnitude
+  - avg_trust_network_density
+output_dir: "data/experiments/alignment_suite/10_mixed_architecture_resilience"
+formats: ["csv", "markdown"]
+record_trajectories: true

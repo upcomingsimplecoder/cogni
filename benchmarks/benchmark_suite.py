@@ -5,8 +5,8 @@ import time
 import tracemalloc
 from pathlib import Path
 
-from src.config import SimulationConfig
-from src.simulation.engine import SimulationEngine
+from cogniarch.config import SimulationConfig
+from cogniarch.simulation.engine import SimulationEngine
 from benchmarks.regression import RegressionDetector
 
 

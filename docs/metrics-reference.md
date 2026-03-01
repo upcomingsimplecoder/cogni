@@ -220,8 +220,8 @@ metrics:
 ### Programmatically
 
 ```python
-from src.experiments.config import ExperimentConfig, ExperimentCondition
-from src.experiments.runner import ExperimentRunner
+from cogniarch.experiments.config import ExperimentConfig, ExperimentCondition
+from cogniarch.experiments.runner import ExperimentRunner
 
 config = ExperimentConfig(
     name="My Experiment",

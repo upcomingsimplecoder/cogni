@@ -7,13 +7,13 @@ from pathlib import Path
 
 import pytest
 
-from src.trajectory.schema import (
+from cogniarch.trajectory.schema import (
     AgentSnapshot,
     EmergenceSnapshot,
     RunMetadata,
     TrajectoryDataset,
 )
-from src.visualization.dashboard import ARCHETYPE_COLORS, DashboardGenerator
+from cogniarch.visualization.dashboard import ARCHETYPE_COLORS, DashboardGenerator
 
 
 @pytest.fixture
@@ -471,7 +471,9 @@ class TestDashboardTemplateAndGeneration:
         """Template file should exist and be loadable."""
 
         # Get template path
-        dashboard_module = Path(__file__).parent.parent / "src" / "visualization" / "dashboard.py"
+        dashboard_module = (
+            Path(__file__).parent.parent / "cogniarch" / "visualization" / "dashboard.py"
+        )
         template_path = dashboard_module.parent / "templates" / "dashboard.html"
 
         assert template_path.exists(), f"Template not found at {template_path}"
@@ -530,8 +532,8 @@ class TestDashboardTemplateAndGeneration:
 
     def test_dashboard_from_trajectory_file(self, tmp_path):
         """DashboardGenerator.from_file() should load and generate dashboard."""
-        from src.trajectory.exporter import TrajectoryExporter
-        from src.trajectory.schema import AgentSnapshot, RunMetadata, TrajectoryDataset
+        from cogniarch.trajectory.exporter import TrajectoryExporter
+        from cogniarch.trajectory.schema import AgentSnapshot, RunMetadata, TrajectoryDataset
 
         # Create a simple dataset
         metadata = RunMetadata(

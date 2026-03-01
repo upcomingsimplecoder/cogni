@@ -4,16 +4,16 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from src.awareness.types import (
+from cogniarch.awareness.types import (
     AgentSummary,
     InteractionOutcome,
     Reflection,
     Sensation,
     TileSummary,
 )
-from src.cognition.prompts.context import ContextBuilder
-from src.memory.episodic import EpisodicMemory
-from src.memory.social import SocialMemory
+from cogniarch.cognition.prompts.context import ContextBuilder
+from cogniarch.memory.episodic import EpisodicMemory
+from cogniarch.memory.social import SocialMemory
 
 
 @dataclass

@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import pytest
 
-from src.agents.identity import AgentID, AgentProfile, PersonalityTraits
-from src.simulation.engine import SimulationEngine
-from src.simulation.world import TileType
+from cogniarch.agents.identity import AgentID, AgentProfile, PersonalityTraits
+from cogniarch.simulation.engine import SimulationEngine
+from cogniarch.simulation.world import TileType
 
 
 def find_non_water(world) -> tuple[int, int]:
