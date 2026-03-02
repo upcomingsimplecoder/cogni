@@ -85,10 +85,20 @@ def find_valid_spawn(world: Any, rng: random.Random | None = None) -> tuple[int,
     from cogniarch.simulation.world import TileType
 
     _rng = rng or random.Random()
+    # Buffer of 5 tiles from edges, but clamp for small worlds
+    buf = 5
+    x_lo = min(buf, world.width - 1)
+    x_hi = max(0, world.width - 1 - buf)
+    y_lo = min(buf, world.height - 1)
+    y_hi = max(0, world.height - 1 - buf)
+    if x_lo > x_hi:
+        x_lo, x_hi = 0, world.width - 1
+    if y_lo > y_hi:
+        y_lo, y_hi = 0, world.height - 1
     attempts = 0
     while attempts < 1000:
-        x = _rng.randint(5, world.width - 6)
-        y = _rng.randint(5, world.height - 6)
+        x = _rng.randint(x_lo, x_hi)
+        y = _rng.randint(y_lo, y_hi)
         tile = world.get_tile(x, y)
         if tile is not None and tile.type != TileType.WATER:
             return (x, y)
