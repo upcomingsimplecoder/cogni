@@ -17,7 +17,6 @@ from fastapi.testclient import TestClient
 
 from cogniarch.api.app import app
 
-
 # ========== Fixtures ==========
 
 
@@ -279,7 +278,6 @@ def test_test_connection_long_error_truncated(client):
 # ========== Run Single Agent Endpoint ==========
 
 
-@pytest.mark.xfail(reason="Known bug: AgentNeeds.copy() at llm_endpoint.py:268 - dataclass has no copy() method")
 def test_run_single_agent_minimal_request(client, mock_openai_client):
     """Test POST /llm/run-single-agent with minimal valid request."""
     with patch("openai.OpenAI") as mock_openai_class:
@@ -298,7 +296,6 @@ def test_run_single_agent_minimal_request(client, mock_openai_client):
     assert response.status_code in (200, 500)
 
 
-@pytest.mark.xfail(reason="Known bug: AgentNeeds.copy() at llm_endpoint.py:268 - dataclass has no copy() method")
 def test_run_single_agent_with_all_parameters(client, mock_openai_client):
     """Test POST /llm/run-single-agent with all optional parameters."""
     with patch("openai.OpenAI") as mock_openai_class:
@@ -415,13 +412,8 @@ def test_run_single_agent_missing_model(client):
 
 
 @pytest.mark.integration
-@pytest.mark.xfail(reason="Known bug: AgentNeeds.copy() at llm_endpoint.py:268 - dataclass has no copy() method")
 def test_run_single_agent_end_to_end(client, mock_openai_client):
-    """Integration test: run minimal single-agent simulation.
-
-    Note: Currently returns 500 due to AgentNeeds.copy() bug in llm_endpoint.py:268.
-    Test validates request handling works, not simulation success.
-    """
+    """Integration test: run minimal single-agent simulation."""
     with patch("openai.OpenAI") as mock_openai_class:
         # Mock LLM responses with simple action commands
         mock_response = MagicMock()

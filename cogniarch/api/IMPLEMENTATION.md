@@ -214,9 +214,9 @@ Registry ← Provenance ← Analyzer ← Results → Pydantic Model → API Resp
 ## Future Enhancements
 
 Documented in README:
-- [ ] Authentication/authorization
-- [ ] Rate limiting
-- [ ] WebSocket for real-time progress
+- [x] Authentication/authorization (`APIKeyMiddleware` — set `AUTOCOG_API_KEY`)
+- [x] Rate limiting (`RateLimitMiddleware` — configurable via `AUTOCOG_RATE_LIMIT_RPM`)
+- [x] WebSocket for real-time progress (live visualization server)
 - [ ] Persistent job queue (Celery/RQ)
 - [ ] Result caching
 - [ ] Batch submission

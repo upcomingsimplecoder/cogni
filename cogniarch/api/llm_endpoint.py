@@ -8,6 +8,7 @@ Mount this router in your FastAPI app:
     app.include_router(llm_router, prefix="/llm", tags=["llm"])
 """
 
+import dataclasses
 import logging
 import time
 from typing import Literal
@@ -265,7 +266,7 @@ def run_single_agent(request: SingleAgentRequest) -> SingleAgentResponse:
                 type="LLM" if is_llm else "Personality",
                 survived=agent.alive,
                 ticks_alive=agent.ticks_alive,
-                final_needs=agent.needs.copy() if hasattr(agent, "needs") else {},
+                final_needs=dataclasses.asdict(agent.needs) if hasattr(agent, "needs") else {},
             )
         )
 
@@ -469,8 +470,7 @@ def _run_scenario_simulation(
         while not engine.is_over():
             engine.step_all()
 
-            if awareness_loop and awareness_loop.last_intention:
-                if engine.state.tick % 5 == 0:
+            if awareness_loop and awareness_loop.last_intention and engine.state.tick % 5 == 0:
                     llm_decisions += 1
                     goal = awareness_loop.last_intention.primary_goal
                     total_actions += 1
@@ -542,8 +542,12 @@ def _compute_baseline_comparisons(
             for scenario in scenarios:
                 default_ws, default_na = scenario_defaults[scenario]
                 override = scenario_overrides.get(scenario)
-                world_size = override.world_size if (override and override.world_size) else default_ws
-                num_agents = override.num_agents if (override and override.num_agents) else default_na
+                world_size = (
+                    override.world_size if (override and override.world_size) else default_ws
+                )
+                num_agents = (
+                    override.num_agents if (override and override.num_agents) else default_na
+                )
 
                 score = run_fn(
                     scenario=scenario,

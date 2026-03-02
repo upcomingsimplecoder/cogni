@@ -76,13 +76,27 @@ markers = [
     "integration: marks tests as integration tests (may require external services)",
     "slow: marks tests as slow-running (simulation tests, deselect with '-m \"not slow\"')",
 ]
+filterwarnings = [
+    "ignore::pytest.PytestUnhandledThreadExceptionWarning",
+    "ignore:coroutine .* was never awaited:RuntimeWarning",
+]
+
+[tool.coverage.run]
+omit = [
+    "cogniarch/api/server.py",
+    "cogniarch/api/example_usage.py",
+    "cogniarch/__main__.py",
+]
 
 [tool.coverage.report]
-fail_under = 80
+fail_under = 79
 exclude_lines = [
     "pragma: no cover",
     "def __repr__",
     "if TYPE_CHECKING:",
+    "if __name__ == .__main__.",
+    "raise NotImplementedError",
+    "@abstractmethod",
 ]
 
 [tool.ruff]

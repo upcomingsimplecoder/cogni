@@ -306,9 +306,9 @@ HTTP Response
 
 Potential additions (not yet implemented):
 
-- [ ] Authentication/authorization middleware
-- [ ] Rate limiting
-- [ ] WebSocket support for real-time progress
+- [x] Authentication/authorization middleware (`APIKeyMiddleware` — set `AUTOCOG_API_KEY`)
+- [x] Rate limiting (`RateLimitMiddleware` — configurable via `AUTOCOG_RATE_LIMIT_RPM`)
+- [x] WebSocket support for real-time progress (live visualization server)
 - [ ] Persistent job queue (Redis/Celery)
 - [ ] Result caching
 - [ ] Batch experiment submission
