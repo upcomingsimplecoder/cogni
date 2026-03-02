@@ -3,6 +3,8 @@
  * Unified data interface - handles both WebSocket (live) and embedded JSON (dashboard).
  */
 
+import { Logger } from '../utils/logger.js';
+
 export class DataSource {
   /**
    * @param {string} mode - 'live' or 'dashboard'
@@ -15,6 +17,7 @@ export class DataSource {
     this._ws = null;
     this._tickCallbacks = [];
     this._connectionCallbacks = [];
+    this._reconnectAttempts = 0;
   }
 
   /**
@@ -53,7 +56,9 @@ export class DataSource {
       this._ws = new WebSocket(wsUrl);
 
       this._ws.onopen = () => {
-        console.log('WebSocket connected');
+        Logger.debug('WebSocket connected');
+        this._reconnectAttempts = 0;
+        this._updateConnectionBanner('connected');
         this._notifyConnection(true);
         resolve();
       };
@@ -64,21 +69,25 @@ export class DataSource {
           this._currentTick = data.tick;
           this._notifyTick(data);
         } catch (error) {
-          console.error('Failed to parse WebSocket message:', error);
+          Logger.error('Failed to parse WebSocket message:', error);
         }
       };
 
       this._ws.onerror = (error) => {
-        console.error('WebSocket error:', error);
+        Logger.error('WebSocket error:', error);
         this._notifyConnection(false);
         reject(error);
       };
 
       this._ws.onclose = () => {
-        console.log('WebSocket disconnected');
+        Logger.debug('WebSocket disconnected');
         this._notifyConnection(false);
-        // Auto-reconnect after 2s
-        setTimeout(() => this._connectWebSocket(), 2000);
+        this._updateConnectionBanner('reconnecting');
+        // Exponential backoff: 2s, 4s, 8s, 16s, max 30s
+        const delay = Math.min(2000 * Math.pow(2, this._reconnectAttempts || 0), 30000);
+        this._reconnectAttempts = (this._reconnectAttempts || 0) + 1;
+        Logger.debug(`Reconnecting in ${delay / 1000}s (attempt ${this._reconnectAttempts})`);
+        setTimeout(() => this._connectWebSocket(), delay);
       };
     });
   }
@@ -211,7 +220,7 @@ export class DataSource {
       try {
         callback(tickData);
       } catch (error) {
-        console.error('Error in tick callback:', error);
+        Logger.error('Error in tick callback:', error);
       }
     }
   }
@@ -225,8 +234,44 @@ export class DataSource {
       try {
         callback(connected);
       } catch (error) {
-        console.error('Error in connection callback:', error);
+        Logger.error('Error in connection callback:', error);
       }
+    }
+  }
+
+  /**
+   * Update connection status banner in DOM.
+   * @param {'connected'|'reconnecting'|'disconnected'} status
+   */
+  _updateConnectionBanner(status) {
+    let banner = document.getElementById('connection-status');
+    if (!banner) {
+      banner = document.createElement('div');
+      banner.id = 'connection-status';
+      banner.style.cssText = `
+        position: fixed; top: 0; left: 0; right: 0; z-index: 10001;
+        padding: 6px 16px; text-align: center; font-size: 13px; font-weight: 500;
+        transition: all 0.3s ease;
+      `;
+      document.body.prepend(banner);
+    }
+
+    const styles = {
+      connected: { bg: '#22c55e', text: 'Connected', color: '#fff' },
+      reconnecting: { bg: '#eab308', text: `Reconnecting... (attempt ${this._reconnectAttempts || 1})`, color: '#000' },
+      disconnected: { bg: '#ef4444', text: 'Disconnected', color: '#fff' },
+    };
+
+    const s = styles[status] || styles.disconnected;
+    banner.style.backgroundColor = s.bg;
+    banner.style.color = s.color;
+    banner.textContent = s.text;
+
+    if (status === 'connected') {
+      banner.style.display = 'block';
+      setTimeout(() => { banner.style.display = 'none'; }, 2000);
+    } else {
+      banner.style.display = 'block';
     }
   }
 

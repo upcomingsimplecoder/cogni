@@ -391,6 +391,138 @@ class TestCheckpointManager:
             assert len(checkpoints) <= 3
 
 
+class TestRoundTripValidation:
+    """Comprehensive round-trip validation — verifies all critical fields survive
+    serialize → deserialize cycle without data corruption."""
+
+    def test_roundtrip_preserves_alive_and_dead_agents(self, engine):
+        """Both alive and dead agents are preserved through round-trip."""
+        serializer = StateSerializer()
+
+        alive_agent = spawn_test_agent(engine, "survivor", "survivalist", 5, 5)
+        dead_agent = spawn_test_agent(engine, "fallen", "explorer", 8, 8)
+
+        # Kill an agent
+        engine.registry.kill(dead_agent.agent_id, cause="starvation")
+
+        data = serializer.serialize(engine)
+        restored = serializer.deserialize(data)
+
+        # Verify alive agent survived
+        restored_living = {a.profile.name for a in restored.registry.living_agents()}
+        assert "survivor" in restored_living
+        assert "fallen" not in restored_living
+
+        # Verify dead agent recorded
+        assert "dead" in data["agents"]
+        assert len(data["agents"]["dead"]) >= 1
+        dead_names = [a["name"] for a in data["agents"]["dead"]]
+        assert "fallen" in dead_names
+
+    def test_roundtrip_all_critical_fields_single_agent(self, engine):
+        """All critical agent fields survive round-trip for a single agent."""
+        from tests.conftest import find_non_water_pos
+
+        serializer = StateSerializer()
+        x, y = find_non_water_pos(engine.world)
+
+        agent = spawn_test_agent(engine, "roundtrip_test", "survivalist", x, y)
+        agent.needs.hunger = 23.7
+        agent.needs.thirst = 88.1
+        agent.needs.energy = 55.3
+        agent.needs.health = 72.4
+        agent.inventory = {"stone": 2, "berries": 10}
+
+        data = serializer.serialize(engine)
+        restored = serializer.deserialize(data)
+
+        # Find restored agent
+        restored_agent = None
+        for a in restored.registry.living_agents():
+            if a.profile.name == "roundtrip_test":
+                restored_agent = a
+                break
+
+        assert restored_agent is not None, "Agent not found after round-trip"
+
+        # Position
+        assert restored_agent.x == x
+        assert restored_agent.y == y
+
+        # Needs
+        assert restored_agent.needs.hunger == pytest.approx(23.7)
+        assert restored_agent.needs.thirst == pytest.approx(88.1)
+        assert restored_agent.needs.energy == pytest.approx(55.3)
+        assert restored_agent.needs.health == pytest.approx(72.4)
+
+        # Alive
+        assert restored_agent.alive is True
+
+        # Inventory
+        assert restored_agent.inventory == {"stone": 2, "berries": 10}
+
+        # Identity
+        assert restored_agent.profile.name == "roundtrip_test"
+        assert restored_agent.profile.archetype == "survivalist"
+
+    def test_roundtrip_json_serialization_fidelity(self, engine):
+        """Data survives dict → JSON string → dict → deserialize without loss."""
+        serializer = StateSerializer()
+        agent = spawn_test_agent(engine, "json_test", "diplomat", 3, 3)
+        agent.needs.hunger = 50.0
+        agent.inventory = {"berries": 7}
+
+        # Run a tick to populate SRIE cache
+        loop = engine.registry.get_awareness_loop(agent.agent_id)
+        loop.tick(engine)
+
+        engine.state.tick = 99
+
+        # Serialize → JSON string → parse back → deserialize
+        data = serializer.serialize(engine)
+        json_str = json.dumps(data)
+        parsed_data = json.loads(json_str)
+        restored = serializer.deserialize(parsed_data)
+
+        assert restored.state.tick == 99
+
+        # Verify agent survived JSON round-trip
+        for a in restored.registry.living_agents():
+            if a.profile.name == "json_test":
+                assert a.needs.hunger == pytest.approx(50.0)
+                assert a.inventory == {"berries": 7}
+                break
+        else:
+            pytest.fail("Agent 'json_test' not found after JSON round-trip")
+
+    def test_roundtrip_simulation_continues_without_error(self, config):
+        """Restored engine can continue simulation without errors or crashes."""
+        engine1 = SimulationEngine(config)
+
+        # Run for 15 ticks to build up state
+        for _ in range(15):
+            engine1.step()
+
+        tick_before = engine1.state.tick
+        living_before = len(list(engine1.registry.living_agents()))
+
+        # Round-trip
+        serializer = StateSerializer()
+        data = serializer.serialize(engine1)
+        engine2 = serializer.deserialize(data)
+
+        assert engine2.state.tick == tick_before
+
+        # Continue for 10 more ticks — should not raise
+        for _ in range(10):
+            engine2.step()
+
+        assert engine2.state.tick == tick_before + 10
+        # Agent count can change (deaths), but shouldn't crash
+        restored_living = len(list(engine2.registry.living_agents()))
+        assert restored_living >= 0  # Sanity — no negative counts
+
+
 class TestSchemaVersioning:
     """Test schema version validation."""
 

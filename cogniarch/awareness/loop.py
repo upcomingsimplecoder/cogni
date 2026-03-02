@@ -16,6 +16,7 @@ if TYPE_CHECKING:
     from cogniarch.awareness.sensation import SensationModule
     from cogniarch.cognition.strategies.base import DecisionStrategy
     from cogniarch.simulation.entities import Agent
+    from cogniarch.simulation.engine import SimulationEngine
 
 
 class AwarenessLoop:
@@ -80,7 +81,7 @@ class AwarenessLoop:
         self._last_reflection: Reflection | None = None
         self._last_intention: Intention | None = None
 
-    def tick(self, engine: Any) -> Expression:
+    def tick(self, engine: SimulationEngine) -> Expression:
         """Run one full SRIE cycle. Returns the agent's action + optional message.
 
         1. Sense: Build Sensation from world state

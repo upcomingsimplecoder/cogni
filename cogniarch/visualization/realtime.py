@@ -60,11 +60,12 @@ class LiveServer:
         server.stop()
     """
 
-    def __init__(self, port: int = 8001, open_browser: bool = False):
+    def __init__(self, port: int = 8001, host: str = "127.0.0.1", open_browser: bool = False):
         """Initialize the live server.
 
         Args:
             port: Port to serve on (default: 8001)
+            host: Host to bind to (default: 127.0.0.1)
             open_browser: Whether to open browser automatically (default: False)
 
         Raises:
@@ -77,6 +78,7 @@ class LiveServer:
             )
 
         self.port = port
+        self.host = host
         self.open_browser = open_browser
         self._clients: list[WebSocket] = []
         self._server_thread: threading.Thread | None = None
@@ -114,8 +116,10 @@ class LiveServer:
                     await websocket.receive_text()
             except WebSocketDisconnect:
                 pass
+            except (ConnectionResetError, ConnectionAbortedError, OSError) as e:
+                logger.debug("WebSocket connection lost: %s", e)
             except Exception as e:
-                logger.warning(f"WebSocket error: {e}")
+                logger.error("Unexpected WebSocket error: %s", e, exc_info=True)
             finally:
                 if websocket in self._clients:
                     self._clients.remove(websocket)
@@ -220,7 +224,7 @@ class LiveServer:
 
             config = uvicorn.Config(
                 self.app,
-                host="127.0.0.1",
+                host=self.host,
                 port=self.port,
                 log_level="warning",
                 loop="asyncio",

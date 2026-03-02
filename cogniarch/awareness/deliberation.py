@@ -8,6 +8,7 @@ from cogniarch.awareness.types import Reflection, Sensation
 
 if TYPE_CHECKING:
     from cogniarch.simulation.entities import Agent
+    from cogniarch.agents.registry import AgentRegistry
 
 
 class NullDeliberation:
@@ -39,7 +40,7 @@ class ThresholdDeliberation:
         self,
         threat_threshold: float = 0.7,
         critical_need_threshold: float = 20.0,
-        registry: Any = None,
+        registry: AgentRegistry | None = None,
     ):
         self.threat_threshold = threat_threshold
         self.critical_need_threshold = critical_need_threshold
@@ -143,7 +144,7 @@ class ConsensusDeliberation:
     Used by the 'social' cognitive architecture.
     """
 
-    def __init__(self, social_threshold: float = 0.5, registry: Any = None):
+    def __init__(self, social_threshold: float = 0.5, registry: AgentRegistry | None = None):
         self.social_threshold = social_threshold
         self.registry = registry
 

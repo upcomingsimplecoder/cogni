@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
+import hmac
 import logging
 import os
 import tempfile
-import time
 import threading
+import time
 from collections import defaultdict
 from pathlib import Path
+from urllib.parse import urlparse
 
 import yaml
 from fastapi import FastAPI, HTTPException
@@ -47,10 +49,33 @@ setup_logging()
 logger = logging.getLogger(__name__)
 
 # Environment configuration
-_CORS_ORIGINS = os.environ.get(
-    "AUTOCOG_CORS_ORIGINS",
-    "http://localhost:3000,http://localhost:8001,http://127.0.0.1:3000,http://127.0.0.1:8001"
-).split(",")
+def _validate_cors_origins(raw: str) -> list[str]:
+    """Parse and validate CORS origin URLs."""
+    origins = [o.strip() for o in raw.split(",") if o.strip()]
+    validated = []
+    for origin in origins:
+        parsed = urlparse(origin)
+        if not parsed.scheme or not parsed.netloc:
+            logger.warning("Invalid CORS origin skipped: %s", origin)
+            continue
+        validated.append(origin)
+    if not validated:
+        logger.warning("No valid CORS origins found, using localhost defaults")
+        validated = [
+            "http://localhost:3000",
+            "http://localhost:8001",
+            "http://127.0.0.1:3000",
+            "http://127.0.0.1:8001",
+        ]
+    return validated
+
+
+_CORS_ORIGINS = _validate_cors_origins(
+    os.environ.get(
+        "AUTOCOG_CORS_ORIGINS",
+        "http://localhost:3000,http://localhost:8001,http://127.0.0.1:3000,http://127.0.0.1:8001",
+    )
+)
 
 _API_KEY = os.environ.get("AUTOCOG_API_KEY", "")
 
@@ -107,12 +132,12 @@ class APIKeyMiddleware(BaseHTTPMiddleware):
         auth_header = request.headers.get("Authorization", "")
         if auth_header.startswith("Bearer "):
             provided_key = auth_header[7:]  # Remove "Bearer " prefix
-            if provided_key == _API_KEY:
+            if hmac.compare_digest(provided_key, _API_KEY):
                 return await call_next(request)
 
         # Check X-API-Key: <key>
         api_key_header = request.headers.get("X-API-Key", "")
-        if api_key_header == _API_KEY:
+        if hmac.compare_digest(api_key_header, _API_KEY):
             return await call_next(request)
 
         # Auth failed
@@ -163,8 +188,18 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
 
         with self._lock:
             timestamps = self._requests[client_ip]
-            # Prune old entries
+            # Prune old entries for this IP
             self._requests[client_ip] = [t for t in timestamps if t > window_start]
+
+            # Periodic global cleanup: prune stale IPs
+            if len(self._requests) > 10_000:
+                stale_ips = [
+                    ip for ip, ts in self._requests.items()
+                    if not ts or ts[-1] <= window_start
+                ]
+                for ip in stale_ips:
+                    del self._requests[ip]
+
             if len(self._requests[client_ip]) >= self._rpm:
                 return True
             self._requests[client_ip].append(now)
@@ -293,9 +328,11 @@ async def run_experiment(request: ExperimentRequest):
             provenance=provenance,
         )
 
+    except (ValueError, KeyError) as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
     except Exception as e:
-        logger.error(f"Experiment failed: {e}")
-        raise HTTPException(status_code=500, detail=str(e)) from e
+        logger.error("Experiment failed: %s", e, exc_info=True)
+        raise HTTPException(status_code=500, detail="Internal server error") from e
     finally:
         _experiment_semaphore.release()
 
@@ -321,9 +358,11 @@ async def run_experiment_async(request: ExperimentRequest):
             progress={"total_runs": 0, "completed_runs": 0},
         )
 
+    except (ValueError, KeyError) as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
     except Exception as e:
-        logger.error(f"Failed to submit experiment: {e}")
-        raise HTTPException(status_code=500, detail=str(e)) from e
+        logger.error("Failed to submit experiment: %s", e, exc_info=True)
+        raise HTTPException(status_code=500, detail="Internal server error") from e
 
 
 @app.post("/experiments/run-yaml", response_model=ExperimentResponse, tags=["Experiments"])
@@ -437,8 +476,11 @@ async def run_experiment_from_yaml(request: YamlExperimentRequest):
             # Clean up temp file
             Path(yaml_path).unlink(missing_ok=True)
 
+    except (ValueError, KeyError) as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e)) from e
+        logger.error("YAML experiment failed: %s", e, exc_info=True)
+        raise HTTPException(status_code=500, detail="Internal server error") from e
 
 
 # ========== Experiment Status & Results ==========
@@ -561,8 +603,11 @@ async def list_experiments():
 
         return ExperimentListResponse(experiments=entries)
 
+    except (ValueError, KeyError) as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e)) from e
+        logger.error("Failed to list experiments: %s", e, exc_info=True)
+        raise HTTPException(status_code=500, detail="Internal server error") from e
 
 
 @app.get("/experiments/{experiment_id}", response_model=RegistryEntryModel, tags=["Registry"])
@@ -587,8 +632,11 @@ async def get_experiment_from_registry(experiment_id: str):
 
     except HTTPException:
         raise
+    except (ValueError, KeyError) as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e)) from e
+        logger.error("Failed to get experiment from registry: %s", e, exc_info=True)
+        raise HTTPException(status_code=500, detail="Internal server error") from e
 
 
 # ========== Analysis ==========
@@ -647,5 +695,8 @@ async def analyze_results(request: AnalysisRequest):
             comparisons=comparison_models,
         )
 
+    except (ValueError, KeyError) as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e)) from e
+        logger.error("Analysis failed: %s", e, exc_info=True)
+        raise HTTPException(status_code=500, detail="Internal server error") from e

@@ -9,7 +9,12 @@ from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
+    from cogniarch.agents.identity import AgentID
+    from cogniarch.communication.mailbox import Mailbox
+    from cogniarch.memory.episodic import EpisodicMemory
+    from cogniarch.memory.social import SocialMemory
     from cogniarch.simulation.engine import SimulationEngine
+    from cogniarch.simulation.entities import Agent
 
 
 class StateSerializer:
@@ -267,7 +272,7 @@ class StateSerializer:
                 row.append(tile)
             engine.world.tiles.append(row)
 
-    def _serialize_agent(self, agent: Any) -> dict:
+    def _serialize_agent(self, agent: Agent) -> dict:
         """Serialize a single agent."""
         agent_data = {
             "agent_id": str(agent.agent_id),
@@ -296,7 +301,7 @@ class StateSerializer:
 
         return agent_data
 
-    def _extract_thresholds(self, agent: Any) -> Any:
+    def _extract_thresholds(self, agent: Agent) -> Any:
         """Extract DecisionThresholds from an agent's awareness loop strategy.
 
         Walks through strategy wrappers to find PersonalityStrategy's thresholds.
@@ -409,7 +414,7 @@ class StateSerializer:
             if found_agent_id:
                 engine.registry._death_causes[found_agent_id] = cause
 
-    def _serialize_episodic_memory(self, episodic: Any) -> dict:
+    def _serialize_episodic_memory(self, episodic: EpisodicMemory) -> dict:
         """Serialize episodic memory."""
         episodes = []
         for episode in episodic._episodes:
@@ -443,7 +448,7 @@ class StateSerializer:
             "interactions": interactions,
         }
 
-    def _serialize_social_memory(self, social: Any) -> dict:
+    def _serialize_social_memory(self, social: SocialMemory) -> dict:
         """Serialize social memory."""
         relationships = {}
         for agent_id, rel in social._relationships.items():
@@ -464,7 +469,7 @@ class StateSerializer:
 
         for agent_id_str, memory_data in memories_data.items():
             # Find the agent
-            agent_id: Any = None
+            agent_id: AgentID | None = None
             for aid in list(engine.registry._agents.keys()) + list(engine.registry._dead.keys()):
                 if str(aid) == agent_id_str:
                     agent_id = aid
@@ -566,7 +571,7 @@ class StateSerializer:
             loop = build_awareness_loop(agent, architecture_name, thresholds=thresholds)
             engine.registry.register_awareness_loop(agent.agent_id, loop)
 
-    def _serialize_mailbox(self, mailbox: Any) -> dict:
+    def _serialize_mailbox(self, mailbox: Mailbox) -> dict:
         """Serialize a single mailbox's history."""
         records = []
         for record in mailbox._history:

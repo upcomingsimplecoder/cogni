@@ -129,3 +129,29 @@ def spawn_test_agent(
         x=x,
         y=y,
     )
+
+
+@pytest.fixture
+def config_all_features() -> SimulationConfig:
+    """Config with all optional features enabled for integration testing."""
+    return SimulationConfig(
+        world_width=16,
+        world_height=16,
+        seed=42,
+        max_ticks=50,
+        num_agents=4,
+        agent_archetypes=["gatherer", "explorer", "diplomat", "survivalist"],
+        theory_of_mind_enabled=True,
+        evolution_enabled=True,
+        coalitions_enabled=True,
+        metacognition_enabled=True,
+        language_enabled=True,
+    )
+
+
+@pytest.fixture
+def engine_all_features(config_all_features: SimulationConfig) -> SimulationEngine:
+    """Engine with all optional features enabled."""
+    engine = SimulationEngine(config_all_features)
+    engine.setup_multi_agent()
+    return engine

@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from cogniarch.agents.evolution import TraitEvolution
+from cogniarch.agents.identity import AgentID, AgentProfile
 from cogniarch.agents.registry import AgentRegistry
 from cogniarch.communication.channel import MessageBus
 from cogniarch.communication.protocol import MessageType
@@ -18,7 +19,6 @@ from cogniarch.config import SimulationConfig
 from cogniarch.emergence.detector import EmergenceDetector
 from cogniarch.emergence.metrics import MetricsCollector
 from cogniarch.simulation.actions import Action, ActionResult, ActionType, execute_action
-from cogniarch.agents.identity import AgentProfile
 from cogniarch.simulation.entities import Agent
 from cogniarch.simulation.world import World
 
@@ -27,14 +27,14 @@ from cogniarch.simulation.world import World
 class AgentTickRecord:
     """Record of one agent's state change in a tick."""
 
-    agent_id: Any  # AgentID
+    agent_id: AgentID
     action: Action | None
     result: ActionResult | None
     needs_before: dict[str, float]
     needs_after: dict[str, float]
     position: tuple[int, int]
-    messages_sent: list[Any] = field(default_factory=list)
-    messages_received: list[Any] = field(default_factory=list)
+    messages_sent: list = field(default_factory=list)
+    messages_received: list = field(default_factory=list)
     internal_monologue: str = ""
 
 
@@ -44,7 +44,7 @@ class TickRecord:
 
     tick: int
     agent_records: list[AgentTickRecord] = field(default_factory=list)
-    emergent_events: list[Any] = field(default_factory=list)
+    emergent_events: list = field(default_factory=list)
 
     # Backward compatibility properties
     @property
@@ -345,6 +345,12 @@ class SimulationEngine:
 
         Creates a single agent at the world center without awareness loop.
         """
+        import warnings
+        warnings.warn(
+            "setup_legacy_mode() is deprecated. Use setup_multi_agent() instead.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
         from cogniarch.agents.identity import AgentID, AgentProfile, PersonalityTraits
 
         profile = AgentProfile(

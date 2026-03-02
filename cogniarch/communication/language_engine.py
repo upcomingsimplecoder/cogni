@@ -30,6 +30,7 @@ from cogniarch.communication.language import (
 
 if TYPE_CHECKING:
     from cogniarch.simulation.engine import AgentTickRecord, SimulationEngine
+    from cogniarch.simulation.entities import Agent
 
 
 # --- Context-to-meaning mapping ---
@@ -218,7 +219,7 @@ class LanguageEngine:
 
         # Step 4: Evolution — decay and convention tracking
         for aid in list(self._lexicons.keys()):
-            living_agent: Any = None
+            living_agent: Agent | None = None
             for a in living:
                 if str(a.agent_id) == aid:
                     living_agent = a
@@ -238,8 +239,8 @@ class LanguageEngine:
         self,
         agent_id: str,
         tick: int,
-        engine: Any,
-        agent: Any,
+        engine: SimulationEngine,
+        agent: Agent,
     ) -> None:
         """Probabilistically create new symbols for contexts the agent lacks words for.
 
@@ -291,9 +292,9 @@ class LanguageEngine:
         self,
         agent_id: str,
         tick: int,
-        engine: Any,
-        agent: Any,
-        record: Any,
+        engine: SimulationEngine,
+        agent: Agent,
+        record: AgentTickRecord,
     ) -> None:
         """Attempt symbol-based communication with nearby agents.
 
@@ -602,7 +603,7 @@ class LanguageEngine:
         for key in dead_keys:
             del self._conventions[key]
 
-    def _build_snapshot(self, tick: int, engine: Any) -> LanguageSnapshot:
+    def _build_snapshot(self, tick: int, engine: SimulationEngine) -> LanguageSnapshot:
         """Build a snapshot of the language state for analysis."""
         # Vocabulary stats
         total_vocab = sum(lex.vocabulary_size() for lex in self._lexicons.values())

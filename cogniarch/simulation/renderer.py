@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import io
 import sys
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from rich.console import Console
 
 if TYPE_CHECKING:
-    from cogniarch.simulation.engine import SimulationEngine
+    from cogniarch.simulation.engine import SimulationEngine, TickRecord
+    from cogniarch.simulation.entities import Agent
 
 from cogniarch.simulation.world import TileType
 
@@ -77,7 +78,7 @@ class Renderer:
 
         return "\n".join(parts)
 
-    def render_multi_frame(self, engine: SimulationEngine, tick_record: Any = None) -> str:
+    def render_multi_frame(self, engine: SimulationEngine, tick_record: TickRecord | None = None) -> str:
         """Render a multi-agent frame with agent summary, thoughts, and messages."""
         parts = []
 
@@ -206,7 +207,7 @@ class Renderer:
             return ""
         return self._render_needs_bars(agent)
 
-    def _render_needs_bars(self, agent: Any) -> str:
+    def _render_needs_bars(self, agent: Agent) -> str:
         """Render need bars for one agent."""
         needs = agent.needs
         bars = []
@@ -261,7 +262,7 @@ class Renderer:
 
         return "\n".join(lines)
 
-    def _render_agent_detail(self, engine: SimulationEngine, agent: Any) -> str:
+    def _render_agent_detail(self, engine: SimulationEngine, agent: Agent) -> str:
         """Detailed view of one agent."""
         lines = []
         name = agent.profile.name if agent.profile else "agent"
@@ -284,7 +285,7 @@ class Renderer:
 
         return "\n".join(lines)
 
-    def _render_thoughts(self, engine: SimulationEngine, agent: Any) -> str:
+    def _render_thoughts(self, engine: SimulationEngine, agent: Agent) -> str:
         """Show the agent's internal monologue from awareness loop."""
         loop = engine.registry.get_awareness_loop(agent.agent_id)
         if not loop:
@@ -307,7 +308,7 @@ class Renderer:
             lines.append(f"  [{msg.message_type.value}] {sender}: {msg.content}")
         return "\n".join(lines)
 
-    def _render_emergent_events(self, tick_record: Any) -> str:
+    def _render_emergent_events(self, tick_record: TickRecord) -> str:
         """Show emergent events from this tick."""
         lines = ["  === Emergent Events ==="]
         for event_str in tick_record.emergent_events[:3]:
@@ -316,7 +317,7 @@ class Renderer:
 
     # --- Lifecycle ---
 
-    def _get_followed_agent(self, engine: SimulationEngine) -> Any | None:
+    def _get_followed_agent(self, engine: SimulationEngine) -> Agent | None:
         """Get the agent we're currently following."""
         agents = engine.agents
         if not agents:
@@ -329,7 +330,7 @@ class Renderer:
         self.console.clear()
         self.console.print(self.render_frame(engine))
 
-    def print_multi_frame(self, engine: SimulationEngine, tick_record: Any = None) -> None:
+    def print_multi_frame(self, engine: SimulationEngine, tick_record: TickRecord | None = None) -> None:
         """Clear and print multi-agent frame."""
         self.console.clear()
         self.console.print(self.render_multi_frame(engine, tick_record))

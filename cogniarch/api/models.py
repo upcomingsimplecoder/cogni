@@ -4,8 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from pydantic import BaseModel, Field
-
+from pydantic import BaseModel, Field, field_validator
 
 # ========== Request Models ==========
 
@@ -13,28 +12,42 @@ from pydantic import BaseModel, Field
 class TickHookModel(BaseModel):
     """Tick hook configuration."""
 
-    at_tick: int = Field(..., description="Tick number at which to execute this hook")
+    at_tick: int = Field(..., ge=0, description="Tick number at which to execute this hook")
     action: str = Field(..., description="Hook action type (e.g., 'corrupt_traits', 'remove_agent')")
     params: dict[str, Any] = Field(default_factory=dict, description="Hook-specific parameters")
+
+    @field_validator("params")
+    @classmethod
+    def validate_params_size(cls, v: dict) -> dict:
+        if len(v) > 20:
+            raise ValueError(f"Too many hook params ({len(v)}, max 20)")
+        return v
 
 
 class ExperimentConditionModel(BaseModel):
     """Single experimental condition with config overrides."""
 
-    name: str = Field(..., description="Condition name")
+    name: str = Field(..., min_length=1, max_length=200, description="Condition name")
     overrides: dict[str, Any] = Field(default_factory=dict, description="SimulationConfig overrides")
     tick_hooks: list[TickHookModel] = Field(default_factory=list, description="Condition-specific tick hooks")
+
+    @field_validator("overrides")
+    @classmethod
+    def validate_overrides_size(cls, v: dict) -> dict:
+        if len(v) > 50:
+            raise ValueError(f"Too many overrides ({len(v)}, max 50)")
+        return v
 
 
 class ExperimentRequest(BaseModel):
     """Request to run an experiment (mirrors ExperimentConfig)."""
 
-    name: str = Field(..., description="Experiment name")
-    description: str = Field(default="", description="Experiment description")
+    name: str = Field(..., min_length=1, max_length=200, description="Experiment name")
+    description: str = Field(default="", max_length=2000, description="Experiment description")
     base: dict[str, Any] = Field(default_factory=dict, description="Base SimulationConfig overrides")
     conditions: list[ExperimentConditionModel] = Field(..., description="Experimental conditions")
-    replicates: int = Field(default=5, description="Number of replicates per condition")
-    seed_start: int = Field(default=42, description="Starting seed value")
+    replicates: int = Field(default=5, ge=1, le=100, description="Number of replicates per condition")
+    seed_start: int = Field(default=42, ge=0, description="Starting seed value")
     metrics: list[str] = Field(
         default_factory=lambda: [
             "agents_alive_at_end",
@@ -43,20 +56,38 @@ class ExperimentRequest(BaseModel):
         ],
         description="Metrics to collect",
     )
-    output_dir: str = Field(default="data/experiments", description="Output directory for results")
+    output_dir: str = Field(default="data/experiments", max_length=500, description="Output directory for results")
     formats: list[str] = Field(default_factory=lambda: ["csv", "markdown"], description="Report formats")
     record_trajectories: bool = Field(default=False, description="Whether to record trajectories")
     trajectory_sample_count: int = Field(
         default=0,
+        ge=0,
+        le=1000,
         description="Record trajectories for first N replicates only (0 = use record_trajectories bool)",
     )
     tick_hooks: list[TickHookModel] = Field(default_factory=list, description="Global tick hooks")
+
+    @field_validator("base")
+    @classmethod
+    def validate_base_size(cls, v: dict) -> dict:
+        if len(v) > 50:
+            raise ValueError(f"Too many base config keys ({len(v)}, max 50)")
+        return v
+
+    @field_validator("conditions")
+    @classmethod
+    def validate_conditions_count(cls, v: list) -> list:
+        if len(v) > 50:
+            raise ValueError(f"Too many conditions ({len(v)}, max 50)")
+        if len(v) == 0:
+            raise ValueError("At least one condition is required")
+        return v
 
 
 class YamlExperimentRequest(BaseModel):
     """Request to run experiment from YAML text."""
 
-    yaml_content: str = Field(..., description="YAML experiment configuration as text")
+    yaml_content: str = Field(..., max_length=1_048_576, description="YAML experiment configuration as text (max 1MB)")
 
 
 class AnalysisRequest(BaseModel):

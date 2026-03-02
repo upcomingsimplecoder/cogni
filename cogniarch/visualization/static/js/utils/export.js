@@ -3,6 +3,8 @@
  * Screenshot and JSON export utilities.
  */
 
+import { Logger } from './logger.js';
+
 /**
  * Capture canvas as image and copy to clipboard (if supported).
  * Falls back to download if clipboard API not available.
@@ -17,10 +19,10 @@ export async function screenshot(canvas) {
           await navigator.clipboard.write([
             new ClipboardItem({ 'image/png': blob })
           ]);
-          console.log('Screenshot copied to clipboard');
+          Logger.debug('Screenshot copied to clipboard');
           showNotification('Screenshot copied to clipboard!');
         } catch (err) {
-          console.warn('Clipboard write failed, downloading instead:', err);
+          Logger.warn('Clipboard write failed, downloading instead:', err);
           downloadBlob(blob, 'autocog-screenshot.png');
         }
       });
@@ -30,7 +32,7 @@ export async function screenshot(canvas) {
       downloadDataUrl(dataUrl, 'autocog-screenshot.png');
     }
   } catch (error) {
-    console.error('Screenshot failed:', error);
+    Logger.error('Screenshot failed:', error);
     showNotification('Screenshot failed', 'error');
   }
 }
@@ -42,7 +44,7 @@ export async function screenshot(canvas) {
 export function exportJSON(renderCtx) {
   const tickData = renderCtx.temporalBuffer?.getCurrentTick();
   if (!tickData) {
-    console.warn('No data to export');
+    Logger.warn('No data to export');
     return;
   }
 

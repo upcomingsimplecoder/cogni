@@ -22,6 +22,7 @@ import { SidePanelManager } from './panels/side-panel-manager.js';
 import { TimelinePanel } from './panels/timeline-panel.js';
 import { screenshot, exportJSON } from './utils/export.js';
 import { HelpOverlay, GuidedTour } from './panels/help-overlay.js';
+import { Logger } from './utils/logger.js';
 
 export class AutocogApp {
   constructor() {
@@ -55,12 +56,12 @@ export class AutocogApp {
    * Initialize the application.
    */
   async init() {
-    console.log('Initializing AUTOCOG visualization...');
+    Logger.debug('Initializing AUTOCOG visualization...');
 
     // Auto-detect mode
     this.dataSource = DataSource.autoDetect();
     this.mode = this.dataSource.mode;
-    console.log(`Mode: ${this.mode}`);
+    Logger.debug('Mode:', this.mode);
 
     // Initialize data source
     await this.dataSource.initialize();
@@ -127,7 +128,7 @@ export class AutocogApp {
     // Show guided tour for first-time visitors
     GuidedTour.maybeShow(document.body);
 
-    console.log('Initialization complete');
+    Logger.debug('Initialization complete');
   }
 
   /**
@@ -212,7 +213,7 @@ export class AutocogApp {
   switchLens(lensName) {
     const newLens = this.lenses.get(lensName);
     if (!newLens) {
-      console.warn(`Lens "${lensName}" not found`);
+      Logger.warn(`Lens "${lensName}" not found`);
       return;
     }
 
@@ -253,7 +254,7 @@ export class AutocogApp {
     // Re-render
     this._render();
 
-    console.log(`Switched to ${lensName} lens`);
+    Logger.debug(`Switched to ${lensName} lens`);
   }
 
   /**
@@ -585,9 +586,21 @@ export class AutocogApp {
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', () => {
     window.autocogApp = new AutocogApp();
-    window.autocogApp.init().catch(err => console.error('Init failed:', err));
+    window.autocogApp.init().catch(err => {
+      Logger.error('Init failed:', err);
+      const banner = document.createElement('div');
+      banner.style.cssText = 'position:fixed;top:0;left:0;right:0;background:#ef4444;color:#fff;padding:12px;text-align:center;z-index:10001;';
+      banner.textContent = `Initialization failed: ${err.message}. Check browser console for details.`;
+      document.body.prepend(banner);
+    });
   });
 } else {
   window.autocogApp = new AutocogApp();
-  window.autocogApp.init().catch(err => console.error('Init failed:', err));
+  window.autocogApp.init().catch(err => {
+    Logger.error('Init failed:', err);
+    const banner = document.createElement('div');
+    banner.style.cssText = 'position:fixed;top:0;left:0;right:0;background:#ef4444;color:#fff;padding:12px;text-align:center;z-index:10001;';
+    banner.textContent = `Initialization failed: ${err.message}. Check browser console for details.`;
+    document.body.prepend(banner);
+  });
 }

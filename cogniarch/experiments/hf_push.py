@@ -118,7 +118,15 @@ class HuggingFacePublisher:
                 api.create_repo(repo_id=self.repo_id, repo_type="dataset", exist_ok=True)
                 print(f"[OK] Repository created/verified: {self.repo_id}")
             except Exception as e:
-                print(f"[WARN] Repository creation failed (may already exist): {e}")
+                err_msg = str(e).lower()
+                if "already exists" in err_msg or "409" in err_msg:
+                    print(f"[OK] Repository already exists: {self.repo_id}")
+                else:
+                    print(f"[WARN] Repository creation failed: {e}")
+                    import logging
+                    logging.getLogger(__name__).warning(
+                        "HF repo creation failed: %s", e, exc_info=True
+                    )
 
             # Upload directory contents
             api.upload_folder(

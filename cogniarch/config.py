@@ -82,6 +82,12 @@ class SimulationConfig(BaseSettings):
     checkpoint_dir: str = "data/checkpoints"
     checkpoint_max: int = 10
 
+    # Server binding
+    api_host: str = "127.0.0.1"
+    api_port: int = Field(default=8000, ge=1, le=65535)
+    live_host: str = "127.0.0.1"
+    live_port: int = Field(default=8001, ge=1, le=65535)
+
     # Theory of Mind
     theory_of_mind_enabled: bool = False
 

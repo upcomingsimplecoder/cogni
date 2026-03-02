@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from cogniarch.awareness.types import AgentSummary, Sensation, TileSummary
 
 if TYPE_CHECKING:
+    from cogniarch.simulation.engine import SimulationEngine
     from cogniarch.simulation.entities import Agent
 
 
@@ -16,7 +17,7 @@ class SensationModule:
     This is the agent's 'eyes and ears' — what it can perceive each tick.
     """
 
-    def perceive(self, agent: Agent, engine: Any) -> Sensation:
+    def perceive(self, agent: Agent, engine: SimulationEngine) -> Sensation:
         """Build a Sensation snapshot for this agent.
 
         Perceives:
@@ -49,7 +50,7 @@ class SensationModule:
             else {},
         )
 
-    def _scan_tiles(self, agent: Agent, engine: Any) -> list[TileSummary]:
+    def _scan_tiles(self, agent: Agent, engine: SimulationEngine) -> list[TileSummary]:
         """Get visible tile summaries within vision radius."""
         raw_tiles = engine.world.get_tiles_in_radius(agent.x, agent.y, engine.config.vision_radius)
         summaries = []
@@ -66,7 +67,7 @@ class SensationModule:
         return summaries
 
     def _scan_agents(
-        self, agent: Agent, engine: Any, tiles: list[TileSummary]
+        self, agent: Agent, engine: SimulationEngine, tiles: list[TileSummary]
     ) -> list[AgentSummary]:
         """Identify visible agents and assess them."""
         visible = []
@@ -112,10 +113,10 @@ class SensationModule:
             return "injured"
         return "critical"
 
-    def _drain_messages(self, agent: Agent, engine: Any) -> list[Any]:
+    def _drain_messages(self, agent: Agent, engine: SimulationEngine) -> list:
         """Get incoming messages for this agent from the message bus."""
         if hasattr(engine, "message_bus"):
             mailbox = engine.message_bus.get_or_create_mailbox(agent.agent_id)
-            result: list[Any] = mailbox.drain_inbox()
+            result: list = mailbox.drain_inbox()
             return result
         return []

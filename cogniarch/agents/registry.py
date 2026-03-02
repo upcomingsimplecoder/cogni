@@ -8,7 +8,7 @@ from cogniarch.agents.identity import AgentID, AgentProfile
 from cogniarch.simulation.entities import Agent
 
 if TYPE_CHECKING:
-    pass
+    from cogniarch.simulation.engine import SimulationEngine
 
 
 class AgentRegistry:
@@ -17,7 +17,7 @@ class AgentRegistry:
     Single source of truth for all agents in the simulation.
     """
 
-    def __init__(self, engine: Any):
+    def __init__(self, engine: SimulationEngine):
         self._engine = engine
         self._agents: dict[AgentID, Agent] = {}
         self._dead: dict[AgentID, Agent] = {}

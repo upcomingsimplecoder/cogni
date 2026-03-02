@@ -241,7 +241,7 @@ def test_run_experiment_sync_server_error(client, sample_experiment_request, mon
 
     response = client.post("/experiments/run", json=sample_experiment_request)
     assert response.status_code == 500
-    assert "Internal error" in response.json()["detail"]
+    assert response.json()["detail"] == "Internal server error"
 
 
 # ========== Run Experiment (Async) Tests ==========
@@ -275,7 +275,8 @@ def test_run_experiment_async_server_error(client, sample_experiment_request, mo
     monkeypatch.setattr(api_app, "runner_service", mock_service)
 
     response = client.post("/experiments/run-async", json=sample_experiment_request)
-    assert response.status_code == 500
+    # ValueError is now caught as a client error (400) by the new handler
+    assert response.status_code == 400
     assert "Bad config" in response.json()["detail"]
 
 
@@ -527,7 +528,7 @@ def test_list_experiments_server_error(client, monkeypatch):
 
     response = client.get("/experiments")
     assert response.status_code == 500
-    assert "Registry corrupted" in response.json()["detail"]
+    assert response.json()["detail"] == "Internal server error"
 
 
 # ========== Get Experiment from Registry Tests ==========
@@ -672,7 +673,7 @@ def test_analyze_results_server_error(client, monkeypatch):
 
     response = client.post("/experiments/analyze", json=request_data)
     assert response.status_code == 500
-    assert "Analysis failed" in response.json()["detail"]
+    assert response.json()["detail"] == "Internal server error"
 
 
 # ========== LLM Endpoints Tests ==========

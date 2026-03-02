@@ -3,6 +3,8 @@
  * Simple pub/sub event bus for cross-component communication.
  */
 
+import { Logger } from '../utils/logger.js';
+
 export class EventBus {
   constructor() {
     this._listeners = new Map();
@@ -52,7 +54,7 @@ export class EventBus {
       try {
         callback(data);
       } catch (error) {
-        console.error(`Error in event handler for "${event}":`, error);
+        Logger.error(`Error in event handler for "${event}":`, error);
       }
     }
   }
