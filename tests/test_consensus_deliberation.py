@@ -1,14 +1,11 @@
 """Tests for ConsensusDeliberation social memory integration."""
 from __future__ import annotations
 
-import pytest
-
 from cogniarch.awareness.deliberation import ConsensusDeliberation
 from cogniarch.awareness.reflection import ReflectionModule
 from cogniarch.awareness.sensation import SensationModule
-from cogniarch.awareness.types import Reflection, Sensation
+from cogniarch.awareness.types import Reflection
 from cogniarch.config import SimulationConfig
-from cogniarch.memory.social import SocialMemory
 from cogniarch.simulation.engine import SimulationEngine
 from tests.conftest import spawn_test_agent
 
@@ -46,7 +43,8 @@ class TestConsensusWithSocialMemory:
 
         # Threat should be reduced by known ally
         if len(sensation.visible_agents) > 0:
-            assert refined.threat_level <= base_threat + 0.05  # Allow small increase from group complexity
+            # Allow small increase from group complexity
+            assert refined.threat_level <= base_threat + 0.05
 
     def test_known_enemy_increases_threat(self):
         """Visible agent with low trust increases threat."""

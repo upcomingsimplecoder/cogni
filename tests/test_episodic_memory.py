@@ -4,8 +4,8 @@ Tests episode recording, retrieval, success rate calculation,
 location-based queries, interaction tracking, and rolling window behavior.
 """
 
-from cogniarch.memory.episodic import EpisodicMemory, Episode, InteractionOutcome
 from cogniarch.agents.identity import AgentID
+from cogniarch.memory.episodic import EpisodicMemory, InteractionOutcome
 
 
 class TestEpisodeRecording:

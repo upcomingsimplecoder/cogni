@@ -181,7 +181,7 @@ class ResultAnalyzer:
             # Sort by |effect_size| descending (strongest effects first)
             indexed.sort(key=lambda x: abs(x[1]["effect_size"]), reverse=True)
 
-            for rank, (orig_idx, comp) in enumerate(indexed):
+            for rank, (_orig_idx, comp) in enumerate(indexed):
                 holm_alpha = alpha / (n - rank)
                 comp["adjusted_alpha"] = holm_alpha
                 comp["significant"] = abs(comp["effect_size"]) >= self._min_d_for_alpha(holm_alpha)

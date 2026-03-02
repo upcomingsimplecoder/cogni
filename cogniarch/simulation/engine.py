@@ -546,7 +546,11 @@ class SimulationEngine:
 
         for agent in self.registry.living_agents():
             loop = self.registry.get_awareness_loop(agent.agent_id)
-            if loop and loop._deliberation and isinstance(loop._deliberation, ConsensusDeliberation):
+            if (
+                loop
+                and loop._deliberation
+                and isinstance(loop._deliberation, ConsensusDeliberation)
+            ):
                 loop._deliberation.registry = self.registry
 
         # Record initial agents as lineage roots
@@ -638,7 +642,9 @@ class SimulationEngine:
 
         for agent, expr in expressions:
             # Execute the action
-            result = execute_action(expr.action, agent, self.world, registry=self.registry, config=self.config)
+            result = execute_action(
+                expr.action, agent, self.world, registry=self.registry, config=self.config
+            )
 
             # Apply needs delta from action
             if result and result.needs_delta:
@@ -993,7 +999,9 @@ class SimulationEngine:
         # Execute action
         result = None
         if action is not None:
-            result = execute_action(action, agent, self.world, registry=self.registry, config=self.config)
+            result = execute_action(
+                action, agent, self.world, registry=self.registry, config=self.config
+            )
             if result.needs_delta:
                 for need, delta in result.needs_delta.items():
                     current = getattr(agent.needs, need)

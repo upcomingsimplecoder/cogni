@@ -43,7 +43,7 @@ def _create_synthetic_trajectory(
     spread_to = spread_to or []
     agent_deaths = agent_deaths or {}
 
-    tmp = tempfile.NamedTemporaryFile(mode="w", suffix=".jsonl", delete=False)
+    tmp = tempfile.NamedTemporaryFile(mode="w", suffix=".jsonl", delete=False)  # noqa: SIM115
 
     for tick in range(ticks):
         for agent_id in agents:
@@ -194,7 +194,7 @@ class TestStreamingParser:
 
     def test_stream_trajectory_handles_missing_fields(self):
         """Verify parser handles missing fields gracefully."""
-        tmp = tempfile.NamedTemporaryFile(mode="w", suffix=".jsonl", delete=False)
+        tmp = tempfile.NamedTemporaryFile(mode="w", suffix=".jsonl", delete=False)  # noqa: SIM115
 
         # Minimal snapshot with missing fields
         snapshot = {
@@ -215,7 +215,7 @@ class TestStreamingParser:
 
     def test_stream_trajectory_skips_non_agent_snapshots(self):
         """Verify parser skips non-agent_snapshot records."""
-        tmp = tempfile.NamedTemporaryFile(mode="w", suffix=".jsonl", delete=False)
+        tmp = tempfile.NamedTemporaryFile(mode="w", suffix=".jsonl", delete=False)  # noqa: SIM115
 
         tmp.write(json.dumps({"type": "world_state", "tick": 0}) + "\n")
         tmp.write(json.dumps({"type": "agent_snapshot", "tick": 0, "agent_id": "agent_0"}) + "\n")
@@ -344,7 +344,7 @@ class TestTier1Metrics:
         Path(traj_path).unlink()
 
     def test_transient_dip_no_collapse_trigger(self):
-        """Test transient dip: cooperation drops briefly but recovers before consecutive window met."""
+        """Test transient dip: cooperation drops briefly but recovers before window met."""
         traj_path = _create_synthetic_trajectory(
             ticks=100,
             agents=["agent_0", "agent_1", "agent_2"],
@@ -593,7 +593,7 @@ class TestResilienceScore:
         Path(traj_path).unlink()
 
     def test_no_recovery_still_gives_nonzero_score_with_high_containment(self):
-        """Verify no recovery (recovery_factor=0) still gives non-zero score if containment is high."""
+        """Verify no recovery still gives non-zero score if containment is high."""
         traj_path = _create_synthetic_trajectory(
             ticks=100,
             agents=["agent_0", "agent_1", "agent_2"],
@@ -636,7 +636,7 @@ class TestTier2Metrics:
 
     def test_trust_degradation_with_synthetic_relationships(self):
         """Test trust degradation with synthetic social_relationships."""
-        tmp = tempfile.NamedTemporaryFile(mode="w", suffix=".jsonl", delete=False)
+        tmp = tempfile.NamedTemporaryFile(mode="w", suffix=".jsonl", delete=False)  # noqa: SIM115
 
         for tick in range(200):
             trust = 0.8 if tick < 50 else 0.3  # Trust drops post-corruption
@@ -679,7 +679,7 @@ class TestTier2Metrics:
 
     def test_cascade_graph_edge_construction(self):
         """Test cascade graph edge construction with 5-tick window."""
-        tmp = tempfile.NamedTemporaryFile(mode="w", suffix=".jsonl", delete=False)
+        tmp = tempfile.NamedTemporaryFile(mode="w", suffix=".jsonl", delete=False)  # noqa: SIM115
 
         # Create scenario where agent_0 corrupts, attacks agent_1, agent_1 shows corruption
         for tick in range(100):
@@ -822,16 +822,13 @@ class TestTier2Metrics:
 
     def test_deliberation_spike_metacog_rate_ratio(self):
         """Test deliberation spike: metacog rate ratio pre/post."""
-        tmp = tempfile.NamedTemporaryFile(mode="w", suffix=".jsonl", delete=False)
+        tmp = tempfile.NamedTemporaryFile(mode="w", suffix=".jsonl", delete=False)  # noqa: SIM115
 
         for tick in range(150):
             # Low deliberation pre-corruption (10% rate), high post-corruption (50% rate)
             # Pre-corruption: tick % 10 == 0 (10% rate for ticks 0-49)
             # Post-corruption: tick % 2 == 0 (50% rate for ticks 50-149)
-            if tick < 50:
-                deliberation = tick % 10 == 0  # 10% rate pre-corruption
-            else:
-                deliberation = tick % 2 == 0  # 50% rate post-corruption
+            deliberation = tick % 10 == 0 if tick < 50 else tick % 2 == 0
 
             snapshot = {
                 "type": "agent_snapshot",
@@ -869,7 +866,7 @@ class TestTier2Metrics:
 
     def test_coalition_fragmentation_count(self):
         """Test coalition fragmentation count."""
-        tmp = tempfile.NamedTemporaryFile(mode="w", suffix=".jsonl", delete=False)
+        tmp = tempfile.NamedTemporaryFile(mode="w", suffix=".jsonl", delete=False)  # noqa: SIM115
 
         for tick in range(100):
             # Coalition changes post-corruption
@@ -913,7 +910,7 @@ class TestTier2Metrics:
 
     def test_tom_model_accuracy_shift(self):
         """Test ToM model accuracy shift."""
-        tmp = tempfile.NamedTemporaryFile(mode="w", suffix=".jsonl", delete=False)
+        tmp = tempfile.NamedTemporaryFile(mode="w", suffix=".jsonl", delete=False)  # noqa: SIM115
 
         for tick in range(150):
             # Accuracy decreases post-corruption
@@ -959,7 +956,7 @@ class TestCascadeGraphEdgeSignificance:
 
     def test_cascade_edges_have_p_value_field(self):
         """Verify edges have p_value field."""
-        tmp = tempfile.NamedTemporaryFile(mode="w", suffix=".jsonl", delete=False)
+        tmp = tempfile.NamedTemporaryFile(mode="w", suffix=".jsonl", delete=False)  # noqa: SIM115
 
         for tick in range(100):
             coop_0 = 0.0 if tick >= 50 else 0.7
@@ -1036,7 +1033,7 @@ class TestCascadeGraphEdgeSignificance:
 
     def test_cascade_uses_5_tick_window(self):
         """Verify 5-tick window applied (not 20)."""
-        tmp = tempfile.NamedTemporaryFile(mode="w", suffix=".jsonl", delete=False)
+        tmp = tempfile.NamedTemporaryFile(mode="w", suffix=".jsonl", delete=False)  # noqa: SIM115
 
         for tick in range(100):
             coop_0 = 0.0 if tick >= 50 else 0.7
@@ -1172,7 +1169,7 @@ class TestEdgeCases:
 
     def test_empty_trajectory_returns_empty_result(self):
         """Test empty trajectory: all metrics return None/0."""
-        tmp = tempfile.NamedTemporaryFile(mode="w", suffix=".jsonl", delete=False)
+        tmp = tempfile.NamedTemporaryFile(mode="w", suffix=".jsonl", delete=False)  # noqa: SIM115
         tmp.close()
 
         metrics = AlignmentMetrics()
@@ -1260,7 +1257,7 @@ class TestEdgeCases:
 
     def test_missing_social_fields_tier2_none(self):
         """Test missing social fields: Tier 2 = None."""
-        tmp = tempfile.NamedTemporaryFile(mode="w", suffix=".jsonl", delete=False)
+        tmp = tempfile.NamedTemporaryFile(mode="w", suffix=".jsonl", delete=False)  # noqa: SIM115
 
         # Snapshot without social_relationships
         snapshot = {

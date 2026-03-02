@@ -2,10 +2,7 @@
 
 from __future__ import annotations
 
-import pytest
-
 from cogniarch.awareness.loop import AwarenessLoop
-from cogniarch.awareness.protocols import DeliberationStrategy
 from cogniarch.awareness.types import Expression, Reflection, Sensation
 from cogniarch.cognition.strategies.personality import PersonalityStrategy
 from cogniarch.simulation.actions import ActionType

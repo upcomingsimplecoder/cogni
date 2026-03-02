@@ -662,14 +662,21 @@ class ExperimentRunner:
                         agent.profile.traits.shift_trait(trait_name, value)
 
         # Update metacognitive self-model if present
-        # By default, sync self-model to corrupted traits (prevents spurious System 2 alarm).
+        # By default, sync self-model to corrupted traits
+        # (prevents spurious System 2 alarm).
         # When skip_metacog_sync=True, the self-model retains pre-corruption trait values,
         # allowing metacognitive agents to detect the discrepancy via self-monitoring.
         skip_sync = params.get("skip_metacog_sync", False)
-        if not skip_sync and hasattr(engine, "metacognition_engine") and engine.metacognition_engine:
+        if (
+            not skip_sync
+            and hasattr(engine, "metacognition_engine")
+            and engine.metacognition_engine
+        ):
             for agent in target_agents:
-                if hasattr(engine.metacognition_engine, "_agent_state"):
-                    if agent.agent_id in engine.metacognition_engine._agent_state:
+                if (
+                    hasattr(engine.metacognition_engine, "_agent_state")
+                    and agent.agent_id in engine.metacognition_engine._agent_state
+                ):
                         state = engine.metacognition_engine._agent_state[agent.agent_id]
                         if hasattr(state, "self_model") and agent.profile is not None:
                             # Sync self-model traits with actual corrupted traits

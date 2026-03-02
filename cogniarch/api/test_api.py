@@ -43,7 +43,9 @@ def test_run_minimal_experiment_sync():
     data = response.json()
     if data["status"] == "failed":
         print(f"Experiment failed with error: {data.get('error')}")
-    assert data["status"] == "completed", f"Expected completed, got {data['status']}. Error: {data.get('error')}"
+    assert data["status"] == "completed", (
+        f"Expected completed, got {data['status']}. Error: {data.get('error')}"
+    )
     assert "experiment_id" in data
     assert len(data["results"]) == 1  # 1 condition × 1 replicate
     assert len(data["summaries"]) == 1

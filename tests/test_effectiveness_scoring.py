@@ -2,15 +2,11 @@
 
 from __future__ import annotations
 
-import pytest
-
 from cogniarch.agents.evolution import TraitNudgeRecord
 from cogniarch.config import SimulationConfig
 from cogniarch.effectiveness.scoring import (
-    ClassifierAccuracyRecord,
     EffectivenessEngine,
     NudgeEffectivenessScore,
-    RouterQualityRecord,
 )
 from cogniarch.simulation.engine import SimulationEngine
 

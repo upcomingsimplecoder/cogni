@@ -6,8 +6,6 @@ when their config flags are enabled.
 """
 from __future__ import annotations
 
-import pytest
-
 from cogniarch.config import SimulationConfig
 from cogniarch.simulation.engine import SimulationEngine
 

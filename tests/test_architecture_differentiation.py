@@ -126,7 +126,8 @@ class TestBehavioralDifferentiation:
             spread = max(values) - min(values)
             # At least some difference should emerge (relaxed threshold for unit test speed)
             assert spread > 0.01, (
-                f"All architectures produced nearly identical cooperation ratios: {arch_coop_ratios}"
+                f"All architectures produced nearly identical cooperation ratios: "
+                f"{arch_coop_ratios}"
             )
 
     def test_at_least_3_distinct_goal_patterns(self):
@@ -150,8 +151,8 @@ class TestBehavioralDifferentiation:
             loop = build_awareness_loop(agent, arch_name)
 
             goals = []
-            for tick in range(20):
-                result = loop.tick(engine)
+            for _tick in range(20):
+                loop.tick(engine)
                 if loop.last_intention:
                     goals.append(loop.last_intention.primary_goal)
 

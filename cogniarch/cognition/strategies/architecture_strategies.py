@@ -849,7 +849,7 @@ class DualProcessStrategy(PersonalityStrategy):
         # System 2 mode: multi-factor utility scoring
         risk_tol = traits.get("risk_tolerance", 0.5)
         urgency_threshold = 30 - (risk_tol * 20)
-        effective_urgency = urgency_threshold - reflection.urgency_modifier * 20
+        urgency_threshold - reflection.urgency_modifier * 20
 
         # Compute candidate scores
         scores: dict[str, float] = {}
@@ -897,10 +897,7 @@ class DualProcessStrategy(PersonalityStrategy):
         # Add past-success weight
         for goal, base_score in list(scores.items()):
             outcomes = self._action_outcomes.get(goal, [])
-            if outcomes:
-                success_rate = sum(1 for o in outcomes if o) / len(outcomes)
-            else:
-                success_rate = 0.5
+            success_rate = sum(1 for o in outcomes if o) / len(outcomes) if outcomes else 0.5
             scores[goal] = base_score + (0.3 * success_rate)
 
         # Pick highest-scoring action
@@ -915,7 +912,7 @@ class DualProcessStrategy(PersonalityStrategy):
             return intention
 
         best_goal = max(scores, key=scores.get)  # type: ignore
-        best_score = scores[best_goal]
+        scores[best_goal]
 
         # Generate intention based on best goal
         if best_goal == "flee":

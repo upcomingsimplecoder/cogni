@@ -80,7 +80,7 @@ def test_adaptive_architecture_runs():
     loop = build_awareness_loop(agent, "adaptive")
 
     # Run 10 ticks
-    for i in range(10):
+    for _i in range(10):
         result = loop.tick(engine)
         assert result is not None
         assert result.action is not None
@@ -95,7 +95,7 @@ def test_mimetic_architecture_runs():
     loop = build_awareness_loop(agent, "mimetic")
 
     # Run 10 ticks
-    for i in range(10):
+    for _i in range(10):
         result = loop.tick(engine)
         assert result is not None
         assert result.action is not None
@@ -110,7 +110,7 @@ def test_quarantine_architecture_runs():
     loop = build_awareness_loop(agent, "quarantine")
 
     # Run 10 ticks
-    for i in range(10):
+    for _i in range(10):
         result = loop.tick(engine)
         assert result is not None
         assert result.action is not None
@@ -221,7 +221,7 @@ def test_adaptive_switches_evaluation_mode():
     )
 
     # Run multiple evaluations with low threat
-    for i in range(10):
+    for _i in range(10):
         reflection = adaptive_eval.evaluate(agent, engine, low_threat_sensation)
         assert reflection is not None
 
@@ -247,7 +247,7 @@ def test_adaptive_switches_evaluation_mode():
     )
 
     # Run multiple evaluations with high threat
-    for i in range(10):
+    for _i in range(10):
         reflection = adaptive_eval.evaluate(agent, engine, high_threat_sensation)
         assert reflection is not None
 

@@ -9,7 +9,6 @@ import pytest
 from cogniarch.agents.identity import AgentID, AgentProfile, PersonalityTraits
 from cogniarch.config import SimulationConfig
 from cogniarch.simulation.engine import SimulationEngine
-from cogniarch.simulation.entities import Agent
 
 
 class TestAddAgentMethod:
@@ -282,7 +281,7 @@ class TestOffspringIntegration:
         # Find water tile and move parent adjacent
         from cogniarch.simulation.world import TileType
 
-        water_x, water_y = None, None
+        water_x, _water_y = None, None
         for y in range(engine.world.height):
             for x in range(engine.world.width):
                 tile = engine.world.get_tile(x, y)
@@ -293,7 +292,7 @@ class TestOffspringIntegration:
                         if adj_tile and adj_tile.type != TileType.WATER:
                             parent.x = x + dx
                             parent.y = y + dy
-                            water_x, water_y = x, y
+                            water_x, _water_y = x, y
                             break
                 if water_x is not None:
                     break

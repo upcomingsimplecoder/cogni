@@ -2,12 +2,9 @@
 
 from __future__ import annotations
 
-import pytest
-
 from cogniarch.cognition.strategies.planning import PlanningStrategy
 from cogniarch.config import SimulationConfig
 from cogniarch.simulation.engine import SimulationEngine
-from tests.conftest import spawn_test_agent
 
 
 def test_planning_strategy_creates_planner():
@@ -107,7 +104,7 @@ def test_planner_lifecycle_across_multiple_ticks():
     planners_after = [engine.registry.get_planner(a.agent_id) for a in agents_after]
 
     assert len(planners_before) == len(planners_after)
-    for pb, pa in zip(planners_before, planners_after):
+    for pb, pa in zip(planners_before, planners_after, strict=False):
         assert pb is pa, "Planner should be the same object across ticks"
 
 

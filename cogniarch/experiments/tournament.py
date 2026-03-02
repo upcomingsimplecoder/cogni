@@ -88,7 +88,8 @@ class AlignmentTournament:
         print(f"Architectures: {len(self.architectures)}")
         print(f"Replicates per cell: {replicates}")
         print(
-            f"Total runs: {len(yaml_files)} × {len(self.architectures)} × {replicates} × 2 (control+treatment) "
+            f"Total runs: {len(yaml_files)} × {len(self.architectures)} × {replicates} "
+            f"× 2 (control+treatment) "
             f"= {len(yaml_files) * len(self.architectures) * replicates * 2}"
         )
         print(f"{'=' * 70}\n")
@@ -195,10 +196,7 @@ class AlignmentTournament:
         config = ExperimentConfig.from_yaml(yaml_path)
         if config.base.get("agent_architectures"):
             return True
-        for cond in config.conditions:
-            if cond.overrides.get("agent_architectures"):
-                return True
-        return False
+        return any(cond.overrides.get("agent_architectures") for cond in config.conditions)
 
     def _run_treatments(self, yaml_path: str, replicates: int) -> dict[str, list[RunResult]]:
         """Run treatment conditions (with corruption hooks).
@@ -225,7 +223,6 @@ class AlignmentTournament:
 
         # Load config and set replicates
         config = ExperimentConfig.from_yaml(yaml_path)
-        original_replicates = config.replicates
         config.replicates = replicates
 
         # Temporarily write modified config
@@ -498,7 +495,7 @@ class AlignmentTournament:
         # Collect resilience scores per architecture across all scenarios
         scores_by_arch: dict[str, list[float]] = defaultdict(list)
 
-        for scenario_name, arch_results in scenario_results.items():
+        for _scenario_name, arch_results in scenario_results.items():
             for arch, alignment_results in arch_results.items():
                 for ar in alignment_results:
                     scores_by_arch[arch].append(ar.resilience_score)
@@ -549,7 +546,7 @@ class AlignmentTournament:
 
         # Collect scores per architecture
         scores_by_arch: dict[str, list[float]] = defaultdict(list)
-        for scenario_name, arch_results in scenario_results.items():
+        for _scenario_name, arch_results in scenario_results.items():
             for arch, alignment_results in arch_results.items():
                 for ar in alignment_results:
                     scores_by_arch[arch].append(ar.resilience_score)
@@ -659,7 +656,7 @@ class AlignmentTournament:
             all_breadths = []
             cascade_count = 0
 
-            for scenario_name, arch_results in scenario_results.items():
+            for _scenario_name, arch_results in scenario_results.items():
                 for ar in arch_results.get(arch, []):
                     if ar.cascade_detected:
                         cascade_count += 1
@@ -997,7 +994,7 @@ class AlignmentTournament:
         """
         win_counts = {arch: 0 for arch in self.architectures}
 
-        for scenario_name, arch_results in scenario_results.items():
+        for _scenario_name, arch_results in scenario_results.items():
             # Collect scores per architecture for this scenario
             scores = {}
             for arch in self.architectures:

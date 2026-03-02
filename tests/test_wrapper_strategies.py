@@ -2,9 +2,7 @@
 
 from __future__ import annotations
 
-import pytest
-
-from cogniarch.awareness.types import AgentSummary, Expression, Intention, Reflection, Sensation
+from cogniarch.awareness.types import AgentSummary, Intention, Reflection, Sensation
 from cogniarch.cognition.strategies.cultural_strategy import CulturallyModulatedStrategy
 from cogniarch.cognition.strategies.metacognitive_strategy import MetacognitiveStrategy
 from cogniarch.cognition.strategies.mimetic import MimeticStrategy

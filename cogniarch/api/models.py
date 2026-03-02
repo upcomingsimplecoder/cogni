@@ -12,9 +12,15 @@ from pydantic import BaseModel, Field, field_validator
 class TickHookModel(BaseModel):
     """Tick hook configuration."""
 
-    at_tick: int = Field(..., ge=0, description="Tick number at which to execute this hook")
-    action: str = Field(..., description="Hook action type (e.g., 'corrupt_traits', 'remove_agent')")
-    params: dict[str, Any] = Field(default_factory=dict, description="Hook-specific parameters")
+    at_tick: int = Field(
+        ..., ge=0, description="Tick number at which to execute this hook"
+    )
+    action: str = Field(
+        ..., description="Hook action type (e.g., 'corrupt_traits', 'remove_agent')"
+    )
+    params: dict[str, Any] = Field(
+        default_factory=dict, description="Hook-specific parameters"
+    )
 
     @field_validator("params")
     @classmethod
@@ -27,9 +33,15 @@ class TickHookModel(BaseModel):
 class ExperimentConditionModel(BaseModel):
     """Single experimental condition with config overrides."""
 
-    name: str = Field(..., min_length=1, max_length=200, description="Condition name")
-    overrides: dict[str, Any] = Field(default_factory=dict, description="SimulationConfig overrides")
-    tick_hooks: list[TickHookModel] = Field(default_factory=list, description="Condition-specific tick hooks")
+    name: str = Field(
+        ..., min_length=1, max_length=200, description="Condition name"
+    )
+    overrides: dict[str, Any] = Field(
+        default_factory=dict, description="SimulationConfig overrides"
+    )
+    tick_hooks: list[TickHookModel] = Field(
+        default_factory=list, description="Condition-specific tick hooks"
+    )
 
     @field_validator("overrides")
     @classmethod
@@ -42,12 +54,24 @@ class ExperimentConditionModel(BaseModel):
 class ExperimentRequest(BaseModel):
     """Request to run an experiment (mirrors ExperimentConfig)."""
 
-    name: str = Field(..., min_length=1, max_length=200, description="Experiment name")
-    description: str = Field(default="", max_length=2000, description="Experiment description")
-    base: dict[str, Any] = Field(default_factory=dict, description="Base SimulationConfig overrides")
-    conditions: list[ExperimentConditionModel] = Field(..., description="Experimental conditions")
-    replicates: int = Field(default=5, ge=1, le=100, description="Number of replicates per condition")
-    seed_start: int = Field(default=42, ge=0, description="Starting seed value")
+    name: str = Field(
+        ..., min_length=1, max_length=200, description="Experiment name"
+    )
+    description: str = Field(
+        default="", max_length=2000, description="Experiment description"
+    )
+    base: dict[str, Any] = Field(
+        default_factory=dict, description="Base SimulationConfig overrides"
+    )
+    conditions: list[ExperimentConditionModel] = Field(
+        ..., description="Experimental conditions"
+    )
+    replicates: int = Field(
+        default=5, ge=1, le=100, description="Number of replicates per condition"
+    )
+    seed_start: int = Field(
+        default=42, ge=0, description="Starting seed value"
+    )
     metrics: list[str] = Field(
         default_factory=lambda: [
             "agents_alive_at_end",
@@ -56,16 +80,29 @@ class ExperimentRequest(BaseModel):
         ],
         description="Metrics to collect",
     )
-    output_dir: str = Field(default="data/experiments", max_length=500, description="Output directory for results")
-    formats: list[str] = Field(default_factory=lambda: ["csv", "markdown"], description="Report formats")
-    record_trajectories: bool = Field(default=False, description="Whether to record trajectories")
+    output_dir: str = Field(
+        default="data/experiments",
+        max_length=500,
+        description="Output directory for results",
+    )
+    formats: list[str] = Field(
+        default_factory=lambda: ["csv", "markdown"], description="Report formats"
+    )
+    record_trajectories: bool = Field(
+        default=False, description="Whether to record trajectories"
+    )
     trajectory_sample_count: int = Field(
         default=0,
         ge=0,
         le=1000,
-        description="Record trajectories for first N replicates only (0 = use record_trajectories bool)",
+        description=(
+            "Record trajectories for first N replicates only "
+            "(0 = use record_trajectories bool)"
+        ),
     )
-    tick_hooks: list[TickHookModel] = Field(default_factory=list, description="Global tick hooks")
+    tick_hooks: list[TickHookModel] = Field(
+        default_factory=list, description="Global tick hooks"
+    )
 
     @field_validator("base")
     @classmethod
@@ -87,7 +124,11 @@ class ExperimentRequest(BaseModel):
 class YamlExperimentRequest(BaseModel):
     """Request to run experiment from YAML text."""
 
-    yaml_content: str = Field(..., max_length=1_048_576, description="YAML experiment configuration as text (max 1MB)")
+    yaml_content: str = Field(
+        ...,
+        max_length=1_048_576,
+        description="YAML experiment configuration as text (max 1MB)",
+    )
 
 
 class AnalysisRequest(BaseModel):
@@ -164,7 +205,9 @@ class ExperimentResponse(BaseModel):
     status: str = Field(..., description="Experiment status (completed, failed)")
     results: list[RunResultModel] = Field(..., description="Individual run results")
     summaries: list[ConditionSummaryModel] = Field(..., description="Per-condition summaries")
-    comparisons: list[PairwiseComparisonModel] = Field(default_factory=list, description="Pairwise comparisons")
+    comparisons: list[PairwiseComparisonModel] = Field(
+        default_factory=list, description="Pairwise comparisons"
+    )
     provenance: ProvenanceModel | None = Field(None, description="Experiment provenance")
     error: str | None = Field(None, description="Error message if failed")
 

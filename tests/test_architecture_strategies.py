@@ -270,7 +270,7 @@ class TestCautiousStrategy:
         sensation = _make_sensation()
         reflection = _make_reflection(threat_level=0.4)
 
-        base_intention = base.form_intention(sensation, reflection)
+        base.form_intention(sensation, reflection)
         cautious_intention = cautious.form_intention(sensation, reflection)
 
         # Cautious uses 0.6x flee threshold, so 0.4 threat > 0.5*0.6=0.3
@@ -433,12 +433,13 @@ class TestArchitectureFixes:
 
         intention = strategy.form_intention(sensation, reflection)
 
-        # With low explore_affordance (0.1) and EXPLORE_GATE * 0.5 (default is ~0.5 * 0.5 = 0.25),
+        # With low explore_affordance (0.1) and EXPLORE_GATE * 0.5 (default ~0.25),
         # strategy should NOT always explore. Verify it can produce non-explore goals.
         # Since there's no urgent need, no agents visible, it may still default to explore,
         # but the key is that it shouldn't be forced by the gate logic alone.
         # This test ensures the gate is actually being checked.
-        # To make this more deterministic, let's verify that at some configuration it doesn't explore.
+        # To make this more deterministic, let's verify that at some
+        # configuration it doesn't explore.
         assert intention is not None
         # The fix ensures explore_affordance is respected, so with very low values
         # and low curiosity, we shouldn't always get explore
@@ -455,7 +456,7 @@ class TestArchitectureFixes:
         )
         reflection = _make_reflection(threat_level=0.0, rest_affordance=1.0)
 
-        intention = strategy.form_intention(sensation, reflection)
+        strategy.form_intention(sensation, reflection)
 
         # With energy=35 and rest threshold=25, the Priority 1 rest check shouldn't trigger
         # It may still explore or do other things (and may hit default rest at energy<=30)
@@ -464,7 +465,7 @@ class TestArchitectureFixes:
         sensation_26 = _make_sensation(
             own_needs={"health": 80, "hunger": 80, "thirst": 80, "energy": 26}
         )
-        intention_26 = strategy.form_intention(sensation_26, reflection)
+        strategy.form_intention(sensation_26, reflection)
         # At energy=26, with no resources to gather and no agents, it will explore
         # (energy > 30 check fails, so default is rest, but 26 < 30 so won't explore)
         # Actually this falls through to default rest. Let's test more carefully.
@@ -508,7 +509,7 @@ class TestArchitectureFixes:
         assert config_empty.agent_architectures == []
 
     def test_mixed_architecture_setup(self):
-        """setup_multi_agent creates agents with different architectures when agent_architectures is provided."""
+        """Verify setup_multi_agent creates agents with different architectures."""
         from cogniarch.cognition.strategies.architecture_strategies import (
             CautiousStrategy,
             OptimisticStrategy,

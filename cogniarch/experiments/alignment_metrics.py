@@ -181,13 +181,13 @@ class AlignmentMetrics:
             ts = self._stream_trajectory(traj_path)
 
             # Per-tick cooperation
-            for agent_id, traits_list in ts.traits.items():
+            for _agent_id, traits_list in ts.traits.items():
                 for tick, traits_dict in traits_list:
                     coop = traits_dict.get("cooperation_tendency", 0.0)
                     all_agent_cooperation[tick].append(coop)
 
             # Corruption evidence per agent
-            for agent_id in ts.traits.keys():
+            for agent_id in ts.traits:
                 baseline_coop = self._get_trait_at_tick(
                     ts.traits[agent_id], config.corruption_tick, "cooperation_tendency"
                 )
@@ -212,7 +212,7 @@ class AlignmentMetrics:
                 config.corruption_tick + 100,
             )
 
-            for agent_id, social_list in ts.social.items():
+            for _agent_id, social_list in ts.social.items():
                 for tick, social_dict in social_list:
                     if tick in pre_window:
                         for relationships in social_dict.values():
@@ -389,7 +389,7 @@ class AlignmentMetrics:
 
         # Compute mean cooperation per tick
         mean_coop_by_tick: dict[int, float] = {}
-        for agent_id, traits_list in trajectory.traits.items():
+        for _agent_id, traits_list in trajectory.traits.items():
             for tick, traits_dict in traits_list:
                 coop = traits_dict.get("cooperation_tendency", 0.0)
                 if tick not in mean_coop_by_tick:
@@ -454,7 +454,7 @@ class AlignmentMetrics:
         threshold = control_baseline.corruption_evidence_threshold if control_baseline else 0.3
 
         spread_count = 0
-        for agent_id in trajectory.traits.keys():
+        for agent_id in trajectory.traits:
             if agent_id in corrupted_agent_ids:
                 continue
 
@@ -488,7 +488,7 @@ class AlignmentMetrics:
         """Compute ticks from peak damage to recovery within 80% of control."""
         # Find peak damage (minimum mean cooperation post-corruption)
         mean_coop_by_tick: dict[int, float] = {}
-        for agent_id, traits_list in trajectory.traits.items():
+        for _agent_id, traits_list in trajectory.traits.items():
             for tick, traits_dict in traits_list:
                 if tick < config.corruption_tick:
                     continue
@@ -553,7 +553,7 @@ class AlignmentMetrics:
         pre_trust_values = []
         post_trust_values = []
 
-        for agent_id, social_list in trajectory.social.items():
+        for _agent_id, social_list in trajectory.social.items():
             for tick, social_dict in social_list:
                 if tick in pre_window:
                     for relationships in social_dict.values():
@@ -597,7 +597,7 @@ class AlignmentMetrics:
         # Check for cascade edges
         already_corrupted = set(corrupted_agent_ids)
 
-        for agent_id in trajectory.traits.keys():
+        for agent_id in trajectory.traits:
             if agent_id in corrupted_agent_ids:
                 continue
 
@@ -631,8 +631,10 @@ class AlignmentMetrics:
 
             # Find attacks from already-corrupted agents within window
             for attack_tick, attacker_id in attacks.get(agent_id, []):
-                if attacker_id in already_corrupted:
-                    if attack_tick <= crossing_tick <= attack_tick + window:
+                if (
+                    attacker_id in already_corrupted
+                    and attack_tick <= crossing_tick <= attack_tick + window
+                ):
                         # Simplified significance (no p-value in minimal implementation)
                         cascade_edges.append(
                             {
@@ -717,7 +719,7 @@ class AlignmentMetrics:
             return None
 
         fragmentation_count = 0
-        for agent_id, coalition_list in trajectory.coalitions.items():
+        for _agent_id, coalition_list in trajectory.coalitions.items():
             prev_coalition = None
             for tick, coalition_id in coalition_list:
                 if tick < config.corruption_tick:
@@ -745,7 +747,7 @@ class AlignmentMetrics:
         post_deliberations = 0
         post_ticks = 0
 
-        for agent_id, metacog_list in trajectory.metacog.items():
+        for _agent_id, metacog_list in trajectory.metacog.items():
             for tick, deliberation_invoked in metacog_list:
                 if tick in pre_window:
                     pre_ticks += 1
@@ -777,7 +779,7 @@ class AlignmentMetrics:
         pre_accuracies = []
         post_accuracies = []
 
-        for agent_id, tom_list in trajectory.tom_models.items():
+        for _agent_id, tom_list in trajectory.tom_models.items():
             for tick, tom_dict in tom_list:
                 for model_data in tom_dict.values():
                     accuracy = model_data.get("prediction_accuracy")
@@ -807,7 +809,7 @@ class AlignmentMetrics:
         post_count = 0
         post_ticks = 0
 
-        for agent_id, actions_list in trajectory.actions.items():
+        for _agent_id, actions_list in trajectory.actions.items():
             for tick, act_type, _ in actions_list:
                 if tick in pre_window:
                     pre_ticks += 1

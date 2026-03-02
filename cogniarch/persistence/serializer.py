@@ -310,15 +310,14 @@ class StateSerializer:
         from cogniarch.awareness.architecture import unwrap_to_personality
 
         # For living agents, check their awareness loop
-        if hasattr(agent, "agent_id"):
+        if hasattr(agent, "agent_id") and hasattr(self, "_engine") and self._engine:
             # Try to get the loop from the serializer's engine context
             # (set during serialize() via self._engine)
-            if hasattr(self, "_engine") and self._engine:
-                loop = self._engine.registry.get_awareness_loop(agent.agent_id)
-                if loop:
-                    personality = unwrap_to_personality(loop.strategy)
-                    if personality and hasattr(personality, "thresholds"):
-                        return personality.thresholds
+            loop = self._engine.registry.get_awareness_loop(agent.agent_id)
+            if loop and loop.strategy:
+                personality = unwrap_to_personality(loop.strategy)
+                if personality and hasattr(personality, "thresholds"):
+                    return personality.thresholds
         return None
 
     def _deserialize_agents(self, engine: SimulationEngine, agents_data: dict) -> None:

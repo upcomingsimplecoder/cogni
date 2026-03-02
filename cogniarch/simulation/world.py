@@ -98,7 +98,9 @@ class World:
                 # Base regen rates scaled by regen_multiplier (default 1.0 = no change)
                 m = self._regen_multiplier
                 if tile_type == TileType.FOREST:
-                    tile.resources.append(Resource("wood", self._rng.randint(3, 8), 10, min(1.0, 0.05 * m)))
+                    tile.resources.append(
+                        Resource("wood", self._rng.randint(3, 8), 10, min(1.0, 0.05 * m))
+                    )
                     if self._rng.random() < 0.4:
                         tile.resources.append(
                             Resource("berry_bush", self._rng.randint(2, 5), 5, min(1.0, 0.1 * m))
@@ -113,7 +115,9 @@ class World:
                         Resource("water_source", 99, 99, 1.0)
                     )  # effectively infinite (unaffected by multiplier)
                 elif tile_type == TileType.ROCK:
-                    tile.resources.append(Resource("stone", self._rng.randint(5, 15), 15, min(1.0, 0.02 * m)))
+                    tile.resources.append(
+                        Resource("stone", self._rng.randint(5, 15), 15, min(1.0, 0.02 * m))
+                    )
 
                 row.append(tile)
             self.tiles.append(row)

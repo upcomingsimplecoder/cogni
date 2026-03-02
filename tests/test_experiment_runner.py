@@ -2,11 +2,8 @@
 
 from __future__ import annotations
 
-from unittest.mock import MagicMock, Mock, patch
+from unittest.mock import MagicMock, patch
 
-import pytest
-
-from cogniarch.config import SimulationConfig
 from cogniarch.experiments.config import ExperimentCondition, ExperimentConfig
 from cogniarch.experiments.runner import ExperimentRunner
 
@@ -103,7 +100,7 @@ class TestAutoAnalyze:
                 mock_dataset.agent_snapshots = []
                 mock_loader.from_jsonl.return_value = mock_dataset
 
-                results = runner.run_all()
+                runner.run_all()
 
                 # Analyzer should have been instantiated
                 assert mock_analyzer_class.called
@@ -123,7 +120,7 @@ class TestAutoAnalyze:
         runner = ExperimentRunner(config)
 
         with patch("cogniarch.analysis.behavioral.BehavioralAnalyzer") as mock_analyzer_class:
-            results = runner.run_all()
+            runner.run_all()
 
             # Analyzer should NOT have been called
             assert not mock_analyzer_class.called
@@ -171,7 +168,7 @@ class TestAutoPush:
             mock_publisher_class.return_value = mock_publisher
             mock_publisher.push_benchmark.return_value = "https://hf.co/dataset"
 
-            results = runner.run_all()
+            runner.run_all()
 
             # Publisher should have been called
             assert mock_publisher_class.called
@@ -191,7 +188,7 @@ class TestAutoPush:
         runner = ExperimentRunner(config)
 
         with patch("cogniarch.experiments.hf_push.HuggingFacePublisher") as mock_publisher_class:
-            results = runner.run_all()
+            runner.run_all()
 
             # Publisher should NOT have been called
             assert not mock_publisher_class.called

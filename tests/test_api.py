@@ -2,25 +2,16 @@
 
 from __future__ import annotations
 
-import json
 from unittest.mock import MagicMock, patch
 
 import pytest
 from fastapi.testclient import TestClient
 
 from cogniarch.api.app import app
-from cogniarch.api.models import (
-    AnalysisRequest,
-    ExperimentConditionModel,
-    ExperimentRequest,
-    RunResultModel,
-    YamlExperimentRequest,
-)
 from cogniarch.api.runner_service import ExperimentJob
 from cogniarch.experiments.analysis import ConditionSummary
 from cogniarch.experiments.provenance import ExperimentProvenance
 from cogniarch.experiments.runner import RunResult
-
 
 # ========== Fixtures ==========
 
@@ -1015,23 +1006,23 @@ def test_run_yaml_experiment_non_mapping(client):
 
 def test_rate_limit_returns_429_and_retry_after():
     """Test that exceeding rate limit returns 429 with Retry-After header."""
-    from cogniarch.api.app import app, RateLimitMiddleware
-
     # Create a client that will exceed the rate limit
     # We need to temporarily lower the limit for this test
     import os
+
+    from cogniarch.api.app import RateLimitMiddleware, app
 
     original = os.environ.get("AUTOCOG_RATE_LIMIT_RPM")
     os.environ["AUTOCOG_RATE_LIMIT_RPM"] = "2"
 
     try:
         # We can't easily swap middleware at runtime, so we test the middleware class directly
-        from starlette.testclient import TestClient
 
-        middleware = None
-        for m in app.middleware_stack.__dict__.get("app", app).__dict__.get("app", app).__dict__.values():
+        for m in (
+            app.middleware_stack.__dict__.get("app", app)
+            .__dict__.get("app", app).__dict__.values()
+        ):
             if isinstance(m, RateLimitMiddleware):
-                middleware = m
                 break
 
         # The rate limiter class is testable in isolation

@@ -121,7 +121,10 @@ def _build_architectures() -> dict[str, CognitiveArchitecture]:
             evaluation=AdaptiveEvaluation(),
             deliberation=None,
             strategy_factory=AdaptiveResponseStrategy,
-            description="Switches between optimistic and pessimistic evaluation based on threat history.",
+            description=(
+                "Switches between optimistic and pessimistic evaluation "
+                "based on threat history."
+            ),
         ),
         "mimetic": CognitiveArchitecture(
             name="mimetic",

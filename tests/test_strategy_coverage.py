@@ -122,7 +122,7 @@ class TestMetacognitiveMonitorStrategy:
         # Overconfidence correction: when last action failed with confidence > 0.7,
         # the current intention's confidence is reduced by 0.2.
         # Only one entry is recorded (the final adjusted confidence).
-        intention = strategy.form_intention(sensation, reflection)
+        strategy.form_intention(sensation, reflection)
 
         assert len(strategy._confidence_history) == 1
         # The recorded confidence should be reduced by the 0.2 penalty
@@ -179,7 +179,7 @@ class TestMetacognitiveMonitorStrategy:
         strategy = MetacognitiveMonitorStrategy()
 
         # Add 25 entries
-        for i in range(25):
+        for _i in range(25):
             strategy._confidence_history.append(0.5)
             sensation = make_sensation()
             reflection = make_reflection()
@@ -445,7 +445,7 @@ class TestDualProcessStrategy:
         # Second call: System 2 (needs below 20 to trigger)
         sensation2 = make_sensation(own_needs={"hunger": 15, "thirst": 100, "energy": 100})
         reflection2 = make_reflection(threat_level=0.0)
-        intention = strategy.form_intention(sensation2, reflection2)
+        strategy.form_intention(sensation2, reflection2)
 
         # Should have switched to system2
         assert strategy._last_mode == "system2"
@@ -463,7 +463,7 @@ class TestDualProcessStrategy:
         # Second call: System 1
         sensation2 = make_sensation(own_needs={"hunger": 100, "thirst": 100, "energy": 100})
         reflection2 = make_reflection(threat_level=0.0)
-        intention = strategy.form_intention(sensation2, reflection2)
+        strategy.form_intention(sensation2, reflection2)
 
         # Should have confidence penalty applied
         assert strategy._last_mode == "system1"
@@ -486,10 +486,7 @@ class TestDualProcessStrategy:
         # The canonical implementation computes success inline, not via a method.
         # Verify that an empty outcomes list yields 0.5 in the scoring logic.
         outcomes = strategy._action_outcomes.get("unknown_goal", [])
-        if outcomes:
-            success_rate = sum(1 for o in outcomes if o) / len(outcomes)
-        else:
-            success_rate = 0.5
+        success_rate = sum(1 for o in outcomes if o) / len(outcomes) if outcomes else 0.5
 
         assert success_rate == 0.5
 

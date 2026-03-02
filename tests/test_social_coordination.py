@@ -1,6 +1,5 @@
 """Tests for social coordination: formation, coordination, and dissolution."""
 
-import pytest
 
 from cogniarch.agents.identity import PersonalityTraits
 from cogniarch.awareness.types import AgentSummary
@@ -9,7 +8,6 @@ from cogniarch.social.coalition import Coalition
 from cogniarch.social.coordination import CoalitionCoordinator
 from cogniarch.social.dissolution import DissolutionDetector
 from cogniarch.social.formation import CoalitionFormation
-
 
 # ============================================================================
 # CoalitionCoordinator Tests
@@ -191,7 +189,14 @@ def test_formation_high_sociability_can_propose():
     """High sociability agents can propose coalitions."""
     formation = CoalitionFormation(sociability_threshold=0.6)
     traits = PersonalityTraits(sociability=0.8, cooperation_tendency=0.7)
-    visible = [AgentSummary(agent_id="agent2", position=(1, 1), apparent_health="healthy", is_carrying_items=False)]
+    visible = [
+        AgentSummary(
+            agent_id="agent2",
+            position=(1, 1),
+            apparent_health="healthy",
+            is_carrying_items=False,
+        )
+    ]
     social_mem = SocialMemory()
     # Create trusted relationship
     rel = social_mem.get_or_create("agent2")
@@ -207,7 +212,14 @@ def test_formation_low_sociability_cannot_propose():
     """Low sociability agents won't propose coalitions."""
     formation = CoalitionFormation(sociability_threshold=0.6)
     traits = PersonalityTraits(sociability=0.3, cooperation_tendency=0.7)
-    visible = [AgentSummary(agent_id="agent2", position=(1, 1), apparent_health="healthy", is_carrying_items=False)]
+    visible = [
+        AgentSummary(
+            agent_id="agent2",
+            position=(1, 1),
+            apparent_health="healthy",
+            is_carrying_items=False,
+        )
+    ]
     social_mem = SocialMemory()
     needs = {"hunger": 100.0}
 
@@ -233,7 +245,14 @@ def test_formation_low_cooperation_cannot_propose():
     """Low cooperation agents won't propose coalitions."""
     formation = CoalitionFormation(sociability_threshold=0.6)
     traits = PersonalityTraits(sociability=0.8, cooperation_tendency=0.2)
-    visible = [AgentSummary(agent_id="agent2", position=(1, 1), apparent_health="healthy", is_carrying_items=False)]
+    visible = [
+        AgentSummary(
+            agent_id="agent2",
+            position=(1, 1),
+            apparent_health="healthy",
+            is_carrying_items=False,
+        )
+    ]
     social_mem = SocialMemory()
     needs = {"hunger": 100.0}
 
@@ -246,7 +265,14 @@ def test_formation_no_trusted_agents_cannot_propose():
     """Won't propose without at least one trusted agent visible."""
     formation = CoalitionFormation(sociability_threshold=0.6)
     traits = PersonalityTraits(sociability=0.8, cooperation_tendency=0.7)
-    visible = [AgentSummary(agent_id="agent2", position=(1, 1), apparent_health="healthy", is_carrying_items=False)]
+    visible = [
+        AgentSummary(
+            agent_id="agent2",
+            position=(1, 1),
+            apparent_health="healthy",
+            is_carrying_items=False,
+        )
+    ]
     social_mem = SocialMemory()
     # Low trust relationship
     rel = social_mem.get_or_create("agent2")

@@ -15,8 +15,8 @@ if TYPE_CHECKING:
     from cogniarch.awareness.reflection import ReflectionModule
     from cogniarch.awareness.sensation import SensationModule
     from cogniarch.cognition.strategies.base import DecisionStrategy
-    from cogniarch.simulation.entities import Agent
     from cogniarch.simulation.engine import SimulationEngine
+    from cogniarch.simulation.entities import Agent
 
 
 class AwarenessLoop:

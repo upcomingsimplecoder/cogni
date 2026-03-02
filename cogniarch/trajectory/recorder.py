@@ -12,14 +12,14 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, TextIO
 
-logger = logging.getLogger(__name__)
-
 from cogniarch.trajectory.schema import (
     AgentSnapshot,
     EmergenceSnapshot,
     RunMetadata,
     TrajectoryDataset,
 )
+
+logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
     from cogniarch.simulation.engine import AgentTickRecord, SimulationEngine, TickRecord

@@ -292,7 +292,9 @@ def _execute_attack(
     )
 
 
-def _execute_send_message(action: Action, agent: Agent, config: object | None = None) -> ActionResult:
+def _execute_send_message(
+    action: Action, agent: Agent, config: object | None = None
+) -> ActionResult:
     """Send a message (energy cost only — actual routing via MessageBus)."""
     energy_cost = getattr(config, "message_energy_cost", 0.5)
     return ActionResult(

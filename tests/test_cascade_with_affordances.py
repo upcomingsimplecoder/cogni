@@ -167,9 +167,11 @@ class TestAffordanceGating:
             },
         )
         intention = strategy.form_intention(sensation, reflection)
-        # Should not explore due to low affordance; default fallback will activate with energy=80
-        # Default cascade: energy > 30 → explore (line 247). We need energy < 30 to avoid default explore.
-        # OR we can check that curiosity-driven explore didn't fire (confidence should be 0.3 for default)
+        # Should not explore due to low affordance; default fallback activates
+        # with energy=80. Default cascade: energy > 30 → explore (line 247).
+        # We need energy < 30 to avoid default explore.
+        # OR we can check that curiosity-driven explore didn't fire
+        # (confidence should be 0.3 for default)
         # The default explore at line 249 has confidence=0.3, so if affordance gate works,
         # we should still hit default explore. Let's verify the cascade didn't use affordance path.
         # Actually, the cascade WILL explore via default (line 249) when energy > 30.
@@ -199,12 +201,12 @@ class TestUrgencyModifier:
         # With urgency_modifier=0.15: effective_urgency = 20 - 0.15*20 = 17
         # hunger=25 > 17, not urgent
         ref_cautious = _make_reflection(urgency_modifier=0.15)
-        intent_cautious = strategy.form_intention(sensation, ref_cautious)
+        strategy.form_intention(sensation, ref_cautious)
 
         # With urgency_modifier=-0.15: effective_urgency = 20 - (-0.15)*20 = 23
         # hunger=25 > 23, not urgent
         ref_optimistic = _make_reflection(urgency_modifier=-0.15)
-        intent_optimistic = strategy.form_intention(sensation, ref_optimistic)
+        strategy.form_intention(sensation, ref_optimistic)
 
         # With urgency_modifier=0.5 (strong cautious): effective_urgency = 20 - 0.5*20 = 10
         # hunger=25 > 10, not urgent. But let's test hunger=18

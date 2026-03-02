@@ -1,8 +1,8 @@
 """Tests that PlanMonitor is wired into HierarchicalPlanner."""
 from __future__ import annotations
 
-from cogniarch.planning.planner import HierarchicalPlanner
 from cogniarch.planning.monitor import PlanMonitor
+from cogniarch.planning.planner import HierarchicalPlanner
 
 
 class TestPlanMonitorWiring:

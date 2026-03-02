@@ -2,13 +2,9 @@
 
 from __future__ import annotations
 
-import pytest
-
-from cogniarch.agents.identity import AgentID, AgentProfile, PersonalityTraits
-from cogniarch.config import SimulationConfig
+from cogniarch.agents.identity import AgentID
 from cogniarch.planning.planner import HierarchicalPlanner
-from cogniarch.simulation.engine import SimulationEngine
-from tests.conftest import find_non_water_pos, spawn_test_agent
+from tests.conftest import spawn_test_agent
 
 
 def test_agent_spawn_and_kill(engine):

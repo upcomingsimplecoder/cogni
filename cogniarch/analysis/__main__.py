@@ -8,7 +8,8 @@ Usage:
     python -m cogniarch.analysis list [--architecture reactive] [--min-ticks 100]
     python -m cogniarch.analysis show <run_id>
     python -m cogniarch.analysis phenomena <run_dir> [--output phenomena.json]
-    python -m cogniarch.analysis query "SELECT archetype, COUNT(*) FROM snapshots GROUP BY archetype"
+    python -m cogniarch.analysis query \
+        "SELECT archetype, COUNT(*) FROM snapshots GROUP BY archetype"
 """
 
 from __future__ import annotations

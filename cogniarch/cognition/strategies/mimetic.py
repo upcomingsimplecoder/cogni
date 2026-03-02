@@ -80,7 +80,7 @@ class MimeticStrategy:
                         )
 
         # Find healthiest visible agent (lowered threshold: > 25 instead of > own_health)
-        own_health = sensation.own_needs.get("health", 100)
+        sensation.own_needs.get("health", 100)
         healthiest = None
         best_health = 0  # Start at 0 to find absolute best, not relative to self
 

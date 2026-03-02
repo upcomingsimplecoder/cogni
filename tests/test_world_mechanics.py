@@ -4,7 +4,7 @@ Tests tile generation, biome distribution, tile access,
 radius queries, agent placement/movement, and resource mechanics.
 """
 
-from cogniarch.simulation.world import TileType, World, Resource
+from cogniarch.simulation.world import Resource, TileType, World
 
 
 class TestTileGeneration:

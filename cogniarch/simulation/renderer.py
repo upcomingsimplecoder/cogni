@@ -78,7 +78,9 @@ class Renderer:
 
         return "\n".join(parts)
 
-    def render_multi_frame(self, engine: SimulationEngine, tick_record: TickRecord | None = None) -> str:
+    def render_multi_frame(
+        self, engine: SimulationEngine, tick_record: TickRecord | None = None
+    ) -> str:
         """Render a multi-agent frame with agent summary, thoughts, and messages."""
         parts = []
 
@@ -330,7 +332,9 @@ class Renderer:
         self.console.clear()
         self.console.print(self.render_frame(engine))
 
-    def print_multi_frame(self, engine: SimulationEngine, tick_record: TickRecord | None = None) -> None:
+    def print_multi_frame(
+        self, engine: SimulationEngine, tick_record: TickRecord | None = None
+    ) -> None:
         """Clear and print multi-agent frame."""
         self.console.clear()
         self.console.print(self.render_multi_frame(engine, tick_record))

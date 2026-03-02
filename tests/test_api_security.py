@@ -79,6 +79,7 @@ class TestAPIKeyTimingSafety:
     def test_hmac_compare_digest_used(self):
         """Verify the code uses hmac.compare_digest, not ==."""
         import inspect
+
         from cogniarch.api.app import APIKeyMiddleware
 
         source = inspect.getsource(APIKeyMiddleware)
@@ -92,6 +93,7 @@ class TestInputValidation:
 
     def test_negative_replicates_rejected(self):
         from pydantic import ValidationError
+
         from cogniarch.api.models import ExperimentRequest
 
         with pytest.raises(ValidationError):
@@ -103,6 +105,7 @@ class TestInputValidation:
 
     def test_excessive_replicates_rejected(self):
         from pydantic import ValidationError
+
         from cogniarch.api.models import ExperimentRequest
 
         with pytest.raises(ValidationError):
@@ -124,6 +127,7 @@ class TestInputValidation:
 
     def test_yaml_content_size_limit(self):
         from pydantic import ValidationError
+
         from cogniarch.api.models import YamlExperimentRequest
 
         with pytest.raises(ValidationError):
@@ -131,6 +135,7 @@ class TestInputValidation:
 
     def test_overrides_key_limit(self):
         from pydantic import ValidationError
+
         from cogniarch.api.models import ExperimentConditionModel
 
         with pytest.raises(ValidationError):
@@ -141,6 +146,7 @@ class TestInputValidation:
 
     def test_empty_conditions_rejected(self):
         from pydantic import ValidationError
+
         from cogniarch.api.models import ExperimentRequest
 
         with pytest.raises(ValidationError):
@@ -151,6 +157,7 @@ class TestInputValidation:
 
     def test_empty_name_rejected(self):
         from pydantic import ValidationError
+
         from cogniarch.api.models import ExperimentRequest
 
         with pytest.raises(ValidationError):

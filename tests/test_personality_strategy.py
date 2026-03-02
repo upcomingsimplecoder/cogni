@@ -4,17 +4,15 @@ Tests decision priority ordering (flee > urgent needs > rest > social > explore)
 trait-based behavior biases, affordance gates, and expression logic.
 """
 
-from cogniarch.agents.identity import AgentID, PersonalityTraits
+from cogniarch.agents.identity import AgentID
 from cogniarch.awareness.types import (
     AgentSummary,
-    Expression,
     Intention,
     Reflection,
     Sensation,
     TileSummary,
 )
 from cogniarch.cognition.strategies.personality import PersonalityStrategy
-from cogniarch.cognition.thresholds import DecisionThresholds
 from cogniarch.simulation.actions import ActionType, Direction
 
 
@@ -94,7 +92,10 @@ class TestDecisionPriority:
 
         intention = strategy.form_intention(sensation, reflection)
 
-        assert intention.primary_goal.startswith("gather") or intention.primary_goal.startswith("seek")
+        assert (
+            intention.primary_goal.startswith("gather")
+            or intention.primary_goal.startswith("seek")
+        )
 
     def test_rest_before_social(self):
         """Low energy triggers rest before social interactions."""
@@ -102,8 +103,14 @@ class TestDecisionPriority:
         sensation = make_sensation(
             own_needs={"hunger": 100, "thirst": 100, "energy": 8, "health": 100},
             own_traits={"sociability": 0.9, "risk_tolerance": 0.5},
-            visible_agents=[AgentSummary(agent_id=AgentID("other"), position=(15, 15),
-                                         apparent_health="healthy", is_carrying_items=False)],
+            visible_agents=[
+                AgentSummary(
+                    agent_id=AgentID("other"),
+                    position=(15, 15),
+                    apparent_health="healthy",
+                    is_carrying_items=False,
+                )
+            ],
         )
         reflection = make_reflection(rest_affordance=0.9, social_affordance=0.9)
 
@@ -159,7 +166,10 @@ class TestTraitBiases:
 
         intention = strategy.form_intention(sensation, reflection)
 
-        assert intention.primary_goal.startswith("gather") or intention.primary_goal.startswith("seek")
+        assert (
+            intention.primary_goal.startswith("gather")
+            or intention.primary_goal.startswith("seek")
+        )
 
     def test_high_aggression_enables_attack(self):
         """High aggression + combat affordance triggers attack."""
@@ -386,8 +396,20 @@ class TestResourceSeeking:
             own_position=(10, 10),
             own_needs={"hunger": 10, "thirst": 100, "energy": 100, "health": 100},
             visible_tiles=[
-                TileSummary(x=5, y=5, tile_type="grass", resources=[("berry_bush", 5)], occupants=[]),
-                TileSummary(x=11, y=10, tile_type="grass", resources=[("berry_bush", 3)], occupants=[]),
+                TileSummary(
+                    x=5,
+                    y=5,
+                    tile_type="grass",
+                    resources=[("berry_bush", 5)],
+                    occupants=[],
+                ),
+                TileSummary(
+                    x=11,
+                    y=10,
+                    tile_type="grass",
+                    resources=[("berry_bush", 3)],
+                    occupants=[],
+                ),
             ],
         )
         reflection = make_reflection()
@@ -444,7 +466,11 @@ class TestExpressionLogic:
         strategy = PersonalityStrategy()
         sensation = make_sensation()
         reflection = make_reflection()
-        intention = Intention(primary_goal="consume_hunger", planned_actions=["eat_or_drink"], confidence=0.9)
+        intention = Intention(
+            primary_goal="consume_hunger",
+            planned_actions=["eat_or_drink"],
+            confidence=0.9,
+        )
 
         expression = strategy.express(sensation, reflection, intention)
 
@@ -455,7 +481,11 @@ class TestExpressionLogic:
         strategy = PersonalityStrategy()
         sensation = make_sensation()
         reflection = make_reflection()
-        intention = Intention(primary_goal="consume_thirst", planned_actions=["eat_or_drink"], confidence=0.9)
+        intention = Intention(
+            primary_goal="consume_thirst",
+            planned_actions=["eat_or_drink"],
+            confidence=0.9,
+        )
 
         expression = strategy.express(sensation, reflection, intention)
 
@@ -530,7 +560,11 @@ class TestExpressionLogic:
             ],
         )
         reflection = make_reflection()
-        intention = Intention(primary_goal="explore", planned_actions=["move_explore"], confidence=0.5)
+        intention = Intention(
+            primary_goal="explore",
+            planned_actions=["move_explore"],
+            confidence=0.5,
+        )
 
         expression = strategy.express(sensation, reflection, intention)
 
@@ -549,8 +583,15 @@ class TestArchitectureModulation:
         sensation = make_sensation(
             own_needs={"hunger": 18, "thirst": 100, "energy": 100, "health": 100},
             own_traits={"risk_tolerance": 0.5},  # urgency_threshold = 20
-            visible_tiles=[TileSummary(x=10, y=10, tile_type="grass",
-                                       resources=[("berry_bush", 5)], occupants=[])],
+            visible_tiles=[
+                TileSummary(
+                    x=10,
+                    y=10,
+                    tile_type="grass",
+                    resources=[("berry_bush", 5)],
+                    occupants=[],
+                )
+            ],
         )
         reflection = make_reflection(urgency_modifier=0.15)
 
@@ -568,7 +609,10 @@ class TestArchitectureModulation:
         )
         intention = strategy.form_intention(sensation, reflection)
 
-        assert intention.primary_goal.startswith("gather") or intention.primary_goal.startswith("seek")
+        assert (
+            intention.primary_goal.startswith("gather")
+            or intention.primary_goal.startswith("seek")
+        )
 
     def test_optimistic_delays_urgency(self):
         """Optimistic architecture (- urgency_modifier) delays urgent needs."""
@@ -622,9 +666,13 @@ class TestMessageGeneration:
                                          apparent_health="healthy", is_carrying_items=False)],
         )
         reflection = make_reflection()
-        intention = Intention(primary_goal="socialize", target_agent_id=AgentID("friend"),
-                              target_position=(15, 15), planned_actions=["move_toward_agent", "communicate"],
-                              confidence=0.6)
+        intention = Intention(
+            primary_goal="socialize",
+            target_agent_id=AgentID("friend"),
+            target_position=(15, 15),
+            planned_actions=["move_toward_agent", "communicate"],
+            confidence=0.6,
+        )
 
         expression = strategy.express(sensation, reflection, intention)
 
@@ -637,9 +685,13 @@ class TestMessageGeneration:
         strategy = PersonalityStrategy()
         sensation = make_sensation(own_position=(10, 10))
         reflection = make_reflection()
-        intention = Intention(primary_goal="approach_threaten", target_agent_id=AgentID("target"),
-                              target_position=(15, 15), planned_actions=["move_toward_agent", "threaten"],
-                              confidence=0.6)
+        intention = Intention(
+            primary_goal="approach_threaten",
+            target_agent_id=AgentID("target"),
+            target_position=(15, 15),
+            planned_actions=["move_toward_agent", "threaten"],
+            confidence=0.6,
+        )
 
         expression = strategy.express(sensation, reflection, intention)
 

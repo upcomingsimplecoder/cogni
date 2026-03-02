@@ -84,7 +84,7 @@ conditions:
 
         output_dir = tmp_path / "output"
 
-        tournament = AlignmentTournament(str(suite_dir), output_dir=str(output_dir))
+        AlignmentTournament(str(suite_dir), output_dir=str(output_dir))
 
         assert output_dir.exists()
         assert (output_dir / ".checkpoint").exists()

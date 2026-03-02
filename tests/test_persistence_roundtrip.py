@@ -141,7 +141,7 @@ class TestDeserializer:
 
         serializer = StateSerializer()
         x, y = find_non_water_pos(engine.world)
-        agent = spawn_test_agent(engine, "test_agent", "survivalist", x, y)
+        spawn_test_agent(engine, "test_agent", "survivalist", x, y)
 
         data = serializer.serialize(engine)
         restored_engine = serializer.deserialize(data)
@@ -241,9 +241,9 @@ class TestFullRoundtrip:
         serializer = StateSerializer()
 
         # Spawn several agents
-        agent1 = spawn_test_agent(engine, "agent1", "survivalist")
-        agent2 = spawn_test_agent(engine, "agent2", "explorer")
-        agent3 = spawn_test_agent(engine, "agent3", "diplomat")
+        spawn_test_agent(engine, "agent1", "survivalist")
+        spawn_test_agent(engine, "agent2", "explorer")
+        spawn_test_agent(engine, "agent3", "diplomat")
 
         # Run a few ticks
         for _ in range(5):
@@ -317,7 +317,7 @@ class TestCheckpointManager:
             manager = CheckpointManager(checkpoint_dir=tmpdir)
 
             # Save
-            agent = spawn_test_agent(engine, "test_agent", "survivalist", 5, 5)
+            spawn_test_agent(engine, "test_agent", "survivalist", 5, 5)
             engine.state.tick = 100
             filepath = manager.save(engine, label="test")
 
@@ -399,7 +399,7 @@ class TestRoundTripValidation:
         """Both alive and dead agents are preserved through round-trip."""
         serializer = StateSerializer()
 
-        alive_agent = spawn_test_agent(engine, "survivor", "survivalist", 5, 5)
+        spawn_test_agent(engine, "survivor", "survivalist", 5, 5)
         dead_agent = spawn_test_agent(engine, "fallen", "explorer", 8, 8)
 
         # Kill an agent
@@ -504,7 +504,7 @@ class TestRoundTripValidation:
             engine1.step()
 
         tick_before = engine1.state.tick
-        living_before = len(list(engine1.registry.living_agents()))
+        len(list(engine1.registry.living_agents()))
 
         # Round-trip
         serializer = StateSerializer()

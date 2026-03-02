@@ -7,8 +7,8 @@ This module tests:
 
 from __future__ import annotations
 
+import contextlib
 import json
-import threading
 import time
 from pathlib import Path
 from unittest import mock
@@ -105,11 +105,10 @@ class TestDashboardServer:
                 mock_tcp.return_value.__enter__.return_value = mock_server
                 mock_server.serve_forever.side_effect = KeyboardInterrupt()
 
-                with mock.patch("webbrowser.open"):
-                    try:
-                        server.serve(open_browser=False)
-                    except KeyboardInterrupt:
-                        pass
+                with mock.patch("webbrowser.open"), contextlib.suppress(
+                    KeyboardInterrupt
+                ):
+                    server.serve(open_browser=False)
 
                 # Verify TCPServer was created with correct port
                 mock_tcp.assert_called_once()
@@ -132,10 +131,8 @@ class TestDashboardServer:
                 mock_server.serve_forever.side_effect = KeyboardInterrupt()
 
                 with mock.patch("webbrowser.open") as mock_browser:
-                    try:
+                    with contextlib.suppress(KeyboardInterrupt):
                         server.serve(open_browser=True)
-                    except KeyboardInterrupt:
-                        pass
 
                     # Verify browser was opened
                     mock_browser.assert_called_once()
@@ -158,10 +155,8 @@ class TestDashboardServer:
                 mock_server.serve_forever.side_effect = KeyboardInterrupt()
 
                 with mock.patch("webbrowser.open") as mock_browser:
-                    try:
+                    with contextlib.suppress(KeyboardInterrupt):
                         server.serve(open_browser=False)
-                    except KeyboardInterrupt:
-                        pass
 
                     # Verify browser was NOT opened
                     mock_browser.assert_not_called()
@@ -201,11 +196,10 @@ class TestStartServerFunction:
                 mock_tcp.return_value.__enter__.return_value = mock_server
                 mock_server.serve_forever.side_effect = KeyboardInterrupt()
 
-                with mock.patch("webbrowser.open"):
-                    try:
-                        start_server(str(temp_dashboard), port=8125, open_browser=False)
-                    except KeyboardInterrupt:
-                        pass
+                with mock.patch("webbrowser.open"), contextlib.suppress(
+                    KeyboardInterrupt
+                ):
+                    start_server(str(temp_dashboard), port=8125, open_browser=False)
 
                 # Verify server was created with correct port
                 mock_tcp.assert_called_once()
@@ -225,11 +219,10 @@ class TestStartServerFunction:
                 mock_tcp.return_value.__enter__.return_value = mock_server
                 mock_server.serve_forever.side_effect = KeyboardInterrupt()
 
-                with mock.patch("webbrowser.open"):
-                    try:
-                        start_server(str(temp_dashboard), port=7777, open_browser=False)
-                    except KeyboardInterrupt:
-                        pass
+                with mock.patch("webbrowser.open"), contextlib.suppress(
+                    KeyboardInterrupt
+                ):
+                    start_server(str(temp_dashboard), port=7777, open_browser=False)
 
                 args = mock_tcp.call_args[0]
                 assert args[0] == ("", 7777)
@@ -248,10 +241,8 @@ class TestStartServerFunction:
                 mock_server.serve_forever.side_effect = KeyboardInterrupt()
 
                 with mock.patch("webbrowser.open") as mock_browser:
-                    try:
+                    with contextlib.suppress(KeyboardInterrupt):
                         start_server(str(temp_dashboard), open_browser=True)
-                    except KeyboardInterrupt:
-                        pass
 
                     # Should have opened browser
                     mock_browser.assert_called_once()

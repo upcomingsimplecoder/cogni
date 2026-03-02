@@ -5,9 +5,7 @@ Verifies success/failure conditions, needs deltas, and inventory changes.
 """
 
 from cogniarch.simulation.actions import Action, ActionType, Direction, execute_action
-from cogniarch.simulation.entities import Agent
-from cogniarch.simulation.world import TileType, World, Resource
-from cogniarch.config import SimulationConfig
+from cogniarch.simulation.world import TileType
 from tests.conftest import find_non_water_pos
 
 
@@ -325,7 +323,7 @@ class TestGiveAction:
         target_profile = AgentProfile(
             agent_id=target_id, name="target", archetype="test", traits=PersonalityTraits()
         )
-        target = registry.spawn(target_profile, target_x, target_y)
+        registry.spawn(target_profile, target_x, target_y)
 
         agent.add_item("berries", 5)
 
@@ -344,7 +342,7 @@ class TestGiveAction:
         target_profile = AgentProfile(
             agent_id=target_id, name="target", archetype="test", traits=PersonalityTraits()
         )
-        target = registry.spawn(target_profile, agent.x + 1, agent.y)
+        registry.spawn(target_profile, agent.x + 1, agent.y)
 
         agent.inventory.clear()
 
@@ -403,7 +401,7 @@ class TestAttackAction:
         target_profile = AgentProfile(
             agent_id=target_id, name="target", archetype="test", traits=PersonalityTraits()
         )
-        target = registry.spawn(target_profile, agent.x, agent.y)
+        registry.spawn(target_profile, agent.x, agent.y)
 
         action = Action(type=ActionType.ATTACK, target_agent_id=target_id)
         result = execute_action(action, agent, world, registry=registry, config=config)
@@ -419,7 +417,7 @@ class TestAttackAction:
         target_profile = AgentProfile(
             agent_id=target_id, name="target", archetype="test", traits=PersonalityTraits()
         )
-        target = registry.spawn(target_profile, agent.x + 2, agent.y)
+        registry.spawn(target_profile, agent.x + 2, agent.y)
 
         action = Action(type=ActionType.ATTACK, target_agent_id=target_id)
         result = execute_action(action, agent, world, registry=registry)

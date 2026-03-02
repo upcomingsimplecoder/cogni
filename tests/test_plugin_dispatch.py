@@ -10,8 +10,6 @@ from cogniarch.simulation.actions import (
     ActionType,
     execute_action,
 )
-from cogniarch.simulation.entities import Agent
-from cogniarch.agents.identity import AgentID, AgentProfile, PersonalityTraits
 
 
 @pytest.fixture(autouse=True)
@@ -100,9 +98,9 @@ class TestPluginArchetypeResolution:
 
     def test_spawn_with_plugin_archetype(self):
         """Plugin-registered archetype can be used in spawn_archetype."""
+        from cogniarch.agents.archetypes import spawn_archetype
         from cogniarch.config import SimulationConfig
         from cogniarch.simulation.engine import SimulationEngine
-        from cogniarch.agents.archetypes import spawn_archetype
 
         PluginRegistry.register_archetype(
             name="medic",
@@ -132,9 +130,9 @@ class TestPluginArchetypeResolution:
 
     def test_builtin_archetype_still_works(self):
         """Built-in archetypes work even when plugins are loaded."""
+        from cogniarch.agents.archetypes import spawn_archetype
         from cogniarch.config import SimulationConfig
         from cogniarch.simulation.engine import SimulationEngine
-        from cogniarch.agents.archetypes import spawn_archetype
 
         config = SimulationConfig(world_width=16, world_height=16, seed=42)
         engine = SimulationEngine(config)

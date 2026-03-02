@@ -153,7 +153,6 @@ class TestEngineTick:
                 berry_resource = res
                 break
 
-        initial_qty = berry_resource.quantity
         berry_resource.harvest(berry_resource.quantity)  # Deplete
         assert berry_resource.quantity == 0
 

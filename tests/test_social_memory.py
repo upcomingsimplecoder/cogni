@@ -4,7 +4,6 @@ Tests relationship tracking, trust updates (asymmetric +0.05/-0.15),
 ally/enemy thresholds, resource flow tracking, and interaction flags.
 """
 
-from cogniarch.memory.social import SocialMemory, Relationship
 from cogniarch.agents.identity import AgentID
 
 

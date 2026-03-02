@@ -73,7 +73,9 @@ class TestGoalProposal:
     def test_survival_goal_for_critical_health(self):
         """Health < 20 generates SURVIVAL priority goal."""
         planner = HierarchicalPlanner("agent_1")
-        sensation = _make_sensation(own_needs={"health": 15, "hunger": 50, "thirst": 50, "energy": 60})
+        sensation = _make_sensation(
+            own_needs={"health": 15, "hunger": 50, "thirst": 50, "energy": 60}
+        )
         reflection = _make_reflection()
         traits = sensation.own_traits
 
@@ -86,7 +88,9 @@ class TestGoalProposal:
     def test_urgent_need_goal_for_critical_hunger(self):
         """Hunger < 15 generates URGENT_NEED priority goal."""
         planner = HierarchicalPlanner("agent_1")
-        sensation = _make_sensation(own_needs={"health": 80, "hunger": 10, "thirst": 50, "energy": 60})
+        sensation = _make_sensation(
+            own_needs={"health": 80, "hunger": 10, "thirst": 50, "energy": 60}
+        )
         reflection = _make_reflection()
         traits = sensation.own_traits
 
@@ -99,7 +103,9 @@ class TestGoalProposal:
     def test_need_goal_for_moderate_need(self):
         """Need < 40 generates NEED priority goal."""
         planner = HierarchicalPlanner("agent_1")
-        sensation = _make_sensation(own_needs={"health": 80, "hunger": 35, "thirst": 50, "energy": 60})
+        sensation = _make_sensation(
+            own_needs={"health": 80, "hunger": 35, "thirst": 50, "energy": 60}
+        )
         reflection = _make_reflection()
         traits = sensation.own_traits
 
@@ -221,7 +227,9 @@ class TestPlanExecution:
     def test_get_next_action_returns_current_step_action(self):
         """get_next_action returns the current step's action type."""
         planner = HierarchicalPlanner("agent_1")
-        sensation = _make_sensation(own_needs={"health": 80, "hunger": 10, "thirst": 50, "energy": 60})
+        sensation = _make_sensation(
+            own_needs={"health": 80, "hunger": 10, "thirst": 50, "energy": 60}
+        )
         reflection = _make_reflection()
         traits = sensation.own_traits
 
@@ -234,7 +242,9 @@ class TestPlanExecution:
     def test_report_success_advances_plan(self):
         """report_action_result(True) advances to next step."""
         planner = HierarchicalPlanner("agent_1")
-        sensation = _make_sensation(own_needs={"health": 15, "hunger": 50, "thirst": 50, "energy": 60})
+        sensation = _make_sensation(
+            own_needs={"health": 15, "hunger": 50, "thirst": 50, "energy": 60}
+        )
         reflection = _make_reflection()
         traits = sensation.own_traits
 
@@ -254,7 +264,9 @@ class TestPlanExecution:
     def test_report_failure_increments_failure_count(self):
         """report_action_result(False) increments goal attempts."""
         planner = HierarchicalPlanner("agent_1")
-        sensation = _make_sensation(own_needs={"health": 15, "hunger": 50, "thirst": 50, "energy": 60})
+        sensation = _make_sensation(
+            own_needs={"health": 15, "hunger": 50, "thirst": 50, "energy": 60}
+        )
         reflection = _make_reflection()
         traits = sensation.own_traits
 
@@ -272,7 +284,9 @@ class TestPlanExecution:
     def test_goal_completes_after_all_steps(self):
         """Goal status becomes COMPLETED after all steps succeed."""
         planner = HierarchicalPlanner("agent_1")
-        sensation = _make_sensation(own_needs={"health": 80, "hunger": 50, "thirst": 50, "energy": 40})
+        sensation = _make_sensation(
+            own_needs={"health": 80, "hunger": 50, "thirst": 50, "energy": 40}
+        )
         reflection = _make_reflection()
         traits = sensation.own_traits
 
@@ -291,7 +305,9 @@ class TestPlanExecution:
     def test_goal_fails_after_max_attempts(self):
         """Goal status becomes FAILED after max_attempts failures."""
         planner = HierarchicalPlanner("agent_1")
-        sensation = _make_sensation(own_needs={"health": 15, "hunger": 50, "thirst": 50, "energy": 60})
+        sensation = _make_sensation(
+            own_needs={"health": 15, "hunger": 50, "thirst": 50, "energy": 60}
+        )
         reflection = _make_reflection()
         traits = sensation.own_traits
 
@@ -347,19 +363,31 @@ class TestInterruptHandling:
         # Start with exploration goal
         sensation1 = _make_sensation(
             own_needs={"health": 80, "hunger": 80, "thirst": 80, "energy": 80},
-            own_traits={"curiosity": 0.9, "aggression": 0.5, "sociability": 0.5,
-                        "cooperation_tendency": 0.5, "risk_tolerance": 0.5, "resource_sharing": 0.5},
+            own_traits={
+                "curiosity": 0.9,
+                "aggression": 0.5,
+                "sociability": 0.5,
+                "cooperation_tendency": 0.5,
+                "risk_tolerance": 0.5,
+                "resource_sharing": 0.5,
+            },
         )
         reflection1 = _make_reflection()
         traits = sensation1.own_traits
         action1, plan1 = planner.get_next_action(sensation1, reflection1, traits, tick=10)
-        goal1 = planner._goals.get(planner._active_goal_id)
+        planner._goals.get(planner._active_goal_id)
 
         # Suddenly health drops
         sensation2 = _make_sensation(
             own_needs={"health": 10, "hunger": 80, "thirst": 80, "energy": 80},
-            own_traits={"curiosity": 0.9, "aggression": 0.5, "sociability": 0.5,
-                        "cooperation_tendency": 0.5, "risk_tolerance": 0.5, "resource_sharing": 0.5},
+            own_traits={
+                "curiosity": 0.9,
+                "aggression": 0.5,
+                "sociability": 0.5,
+                "cooperation_tendency": 0.5,
+                "risk_tolerance": 0.5,
+                "resource_sharing": 0.5,
+            },
         )
         action2, plan2 = planner.get_next_action(sensation2, reflection1, traits, tick=11)
         goal2 = planner._goals.get(planner._active_goal_id)
@@ -373,13 +401,15 @@ class TestInterruptHandling:
         planner = HierarchicalPlanner("agent_1")
 
         # Start with critical health (already on restore_health)
-        sensation = _make_sensation(own_needs={"health": 15, "hunger": 50, "thirst": 50, "energy": 60})
+        sensation = _make_sensation(
+            own_needs={"health": 15, "hunger": 50, "thirst": 50, "energy": 60}
+        )
         reflection = _make_reflection()
         traits = sensation.own_traits
 
         action1, plan1 = planner.get_next_action(sensation, reflection, traits, tick=10)
         goal1_id = planner._active_goal_id
-        goal1 = planner._goals[goal1_id]
+        planner._goals[goal1_id]
 
         # Same critical health on next tick
         action2, plan2 = planner.get_next_action(sensation, reflection, traits, tick=11)
