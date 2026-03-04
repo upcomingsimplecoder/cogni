@@ -39,6 +39,7 @@ class RunnerService:
         self._jobs: dict[str, ExperimentJob] = {}
         self._lock = threading.Lock()
         self._analyzer = ResultAnalyzer()
+        self._max_completed_jobs: int = 100
 
     def submit_experiment(
         self,
@@ -145,6 +146,7 @@ class RunnerService:
             runner: ExperimentRunner instance
         """
         self._run_experiment(experiment_id, runner)
+        self._prune_completed_jobs()
 
     def _run_experiment(self, experiment_id: str, runner: ExperimentRunner) -> None:
         """Execute experiment and update job status.
@@ -196,6 +198,28 @@ class RunnerService:
                     self._jobs[experiment_id].status = "failed"
                     self._jobs[experiment_id].error = error_msg
                     self._jobs[experiment_id].progress = None
+
+        # Prune after sync runs too
+        self._prune_completed_jobs()
+
+    def _prune_completed_jobs(self) -> None:
+        """Remove oldest completed/failed jobs if exceeding max.
+
+        Keeps running jobs intact; only prunes completed or failed.
+        """
+        with self._lock:
+            completed = [
+                (eid, job)
+                for eid, job in self._jobs.items()
+                if job.status in ("completed", "failed")
+            ]
+            if len(completed) <= self._max_completed_jobs:
+                return
+            # Sort by experiment_id (approximates creation order)
+            completed.sort(key=lambda x: x[0])
+            to_remove = len(completed) - self._max_completed_jobs
+            for eid, _ in completed[:to_remove]:
+                del self._jobs[eid]
 
 
 def build_experiment_config_from_request(request_data: dict) -> ExperimentConfig:

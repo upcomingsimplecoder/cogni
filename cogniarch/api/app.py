@@ -48,6 +48,7 @@ from .runner_service import RunnerService, build_experiment_config_from_request
 setup_logging()
 logger = logging.getLogger(__name__)
 
+
 # Environment configuration
 def _validate_cors_origins(raw: str) -> list[str]:
     """Parse and validate CORS origin URLs."""
@@ -141,10 +142,7 @@ class APIKeyMiddleware(BaseHTTPMiddleware):
             return await call_next(request)
 
         # Auth failed
-        return JSONResponse(
-            status_code=401,
-            content={"detail": "Invalid or missing API key"}
-        )
+        return JSONResponse(status_code=401, content={"detail": "Invalid or missing API key"})
 
 
 app.add_middleware(APIKeyMiddleware)
@@ -194,8 +192,7 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
             # Periodic global cleanup: prune stale IPs
             if len(self._requests) > 10_000:
                 stale_ips = [
-                    ip for ip, ts in self._requests.items()
-                    if not ts or ts[-1] <= window_start
+                    ip for ip, ts in self._requests.items() if not ts or ts[-1] <= window_start
                 ]
                 for ip in stale_ips:
                     del self._requests[ip]
@@ -552,8 +549,7 @@ async def get_experiment_results(experiment_id: str):
             condition_name=s.condition_name,
             n=s.n,
             metrics={
-                metric_name: MetricStatsModel(**stats)
-                for metric_name, stats in s.metrics.items()
+                metric_name: MetricStatsModel(**stats) for metric_name, stats in s.metrics.items()
             },
         )
         for s in (job.summaries or [])
@@ -700,3 +696,82 @@ async def analyze_results(request: AnalysisRequest):
     except Exception as e:
         logger.error("Analysis failed: %s", e, exc_info=True)
         raise HTTPException(status_code=500, detail="Internal server error") from e
+
+
+# --- Ad-hoc simulation endpoint ---
+
+from pydantic import BaseModel as _BaseModel  # noqa: E402
+
+
+class SimulateRequest(_BaseModel):
+    """Request model for ad-hoc simulation runs."""
+
+    num_agents: int = 5
+    max_ticks: int = 100
+    seed: int = 42
+    world_width: int = 32
+    world_height: int = 32
+    default_architecture: str = "reactive"
+
+
+class SimulateResponse(_BaseModel):
+    """Response model for simulation results."""
+
+    ticks_completed: int
+    agents_alive: int
+    agents_dead: int
+    seed: int
+    metrics: dict
+
+
+@app.post("/simulate", response_model=SimulateResponse)
+async def simulate(request: SimulateRequest):
+    """Run an ad-hoc simulation and return summary results.
+
+    Accepts basic simulation parameters and returns metrics when complete.
+    For batch experiments, use /experiments/run instead.
+    """
+    from cogniarch.config import SimulationConfig
+    from cogniarch.simulation.engine import SimulationEngine
+
+    try:
+        config = SimulationConfig(
+            num_agents=request.num_agents,
+            max_ticks=request.max_ticks,
+            seed=request.seed,
+            world_width=request.world_width,
+            world_height=request.world_height,
+            default_architecture=request.default_architecture,
+            agent_archetypes=["survivalist"] * request.num_agents,
+        )
+        engine = SimulationEngine(config)
+        engine.setup_multi_agent()
+
+        while not engine.is_over():
+            engine.step_all()
+
+        # Build metrics summary from latest tick
+        latest = engine.metrics_collector.latest()
+        metrics = {}
+        if latest:
+            metrics = {
+                "total_ticks": engine.metrics_collector.total_ticks,
+                "cooperation_events": latest.cooperation_events,
+                "aggression_events": latest.aggression_events,
+                "avg_health": round(latest.avg_health, 1),
+                "avg_hunger": round(latest.avg_hunger, 1),
+                "avg_thirst": round(latest.avg_thirst, 1),
+                "avg_energy": round(latest.avg_energy, 1),
+            }
+
+        return SimulateResponse(
+            ticks_completed=engine.state.tick,
+            agents_alive=engine.registry.count_living,
+            agents_dead=engine.registry.count_dead,
+            seed=config.seed,
+            metrics=metrics,
+        )
+
+    except Exception as e:
+        logger.error("Simulation failed: %s", e, exc_info=True)
+        raise HTTPException(status_code=500, detail=str(e)) from e

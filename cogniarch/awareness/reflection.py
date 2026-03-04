@@ -76,7 +76,7 @@ class ReflectionModule:
             }
 
         # Get the last 5 records
-        recent = history[-5:]
+        recent = list(history)[-5:]
 
         for need in ("hunger", "thirst", "energy", "health"):
             # Extract values from history

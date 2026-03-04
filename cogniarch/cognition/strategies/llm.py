@@ -157,8 +157,8 @@ class LLMStrategy:
 
         try:
             return self._llm_form_intention(sensation, reflection, tier)
-        except Exception:
-            logger.warning("LLM intention failed, using fallback")
+        except Exception as exc:
+            logger.warning("LLM intention failed (%s: %s), using fallback", type(exc).__name__, exc)
             return self._fallback.form_intention(sensation, reflection)
 
     def express(
@@ -263,9 +263,12 @@ class LLMStrategy:
                 self._prefill_supported = True
                 text = '{"goal": "' + (response.choices[0].message.content or "")
                 return self._parse_to_intention(text, sensation)
+            except (ConnectionError, TimeoutError, OSError):
+                # Network errors — don't disable prefill, let outer handler catch
+                raise
             except Exception:
                 if self._prefill_supported is None:
-                    logger.info("Prefill not supported by proxy, disabling")
+                    logger.info("Prefill not supported by endpoint, disabling")
                     self._prefill_supported = False
                 # Fall through to no-prefill path
 

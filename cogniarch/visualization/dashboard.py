@@ -12,7 +12,7 @@ from typing import Any
 from cogniarch.trajectory.loader import TrajectoryLoader
 from cogniarch.trajectory.schema import AgentSnapshot, TrajectoryDataset
 
-# Archetype color mappings (matching src.agents.archetypes)
+# Archetype color mappings (matching cogniarch.agents.archetypes)
 ARCHETYPE_COLORS = {
     "gatherer": "#22c55e",  # green
     "explorer": "#06b6d4",  # cyan
@@ -154,6 +154,18 @@ class DashboardGenerator:
                     ),
                     "events": snap.transmission_events_this_tick,
                 }
+
+            # Cognitive data (optional — for cognitive lens)
+            if hasattr(snap, "reflection_threat") and snap.reflection_threat is not None:
+                compact["cognitive"] = {
+                    "sensation": getattr(snap, "sensation_summary", ""),
+                    "threat": round(snap.reflection_threat, 2),
+                    "opportunity": round(getattr(snap, "reflection_opportunity", 0), 2),
+                }
+
+            # Social data (optional — for social lens)
+            if hasattr(snap, "social_relationships") and snap.social_relationships:
+                compact["social"] = snap.social_relationships
 
             ticks[snap.tick].append(compact)
 

@@ -12,27 +12,27 @@ class SimulationConfig(BaseSettings):
     """Global configuration for the survival simulation."""
 
     # World
-    world_width: int = 32
-    world_height: int = 32
+    world_width: int = Field(default=32, ge=1, le=1024)
+    world_height: int = Field(default=32, ge=1, le=1024)
     seed: int = 42
 
     # Agent needs decay per tick
-    hunger_decay: float = 0.35  # per tick
-    thirst_decay: float = 0.4  # per tick (thirst drains faster)
-    energy_decay: float = 0.3  # per tick
+    hunger_decay: float = Field(default=0.35, ge=0.0)  # per tick
+    thirst_decay: float = Field(default=0.4, ge=0.0)  # per tick (thirst drains faster)
+    energy_decay: float = Field(default=0.3, ge=0.0)  # per tick
 
     # Resource regen
-    resource_regen_rate: float = 0.1  # per tick, probability of +1
+    resource_regen_rate: float = Field(default=0.1, ge=0.0)  # per tick, probability of +1
 
     # Tick
-    ticks_per_day: int = 24
-    max_ticks: int = 5000
+    ticks_per_day: int = Field(default=24, ge=1)
+    max_ticks: int = Field(default=5000, ge=1)
 
     # Agent vision
-    vision_radius: int = 5
+    vision_radius: int = Field(default=5, ge=1)
 
     # Multi-agent
-    num_agents: int = 5
+    num_agents: int = Field(default=5, ge=0, le=200)
     agent_archetypes: list[str] = Field(
         default=["gatherer", "explorer", "diplomat", "aggressor", "survivalist"]
     )
@@ -71,7 +71,7 @@ class SimulationConfig(BaseSettings):
     llm_model: str = "opus"  # primary model name (provider-dependent)
     llm_cheap_model: str = "sonnet"  # fast model name (provider-dependent)
     llm_prompt_version: str = "v2_rich"  # "v1_minimal" | "v2_rich"
-    llm_timeout: float = 30.0  # seconds; 0 = no timeout
+    llm_timeout: float = Field(default=30.0, ge=0.0)  # seconds; 0 = no timeout
 
     # Trajectory recording
     trajectory_recording: bool = False
@@ -93,8 +93,8 @@ class SimulationConfig(BaseSettings):
 
     # Evolution
     evolution_enabled: bool = False
-    mutation_rate: float = 0.05
-    mutation_magnitude: float = 0.1
+    mutation_rate: float = Field(default=0.05, ge=0.0, le=1.0)
+    mutation_magnitude: float = Field(default=0.1, ge=0.0, le=1.0)
     max_population: int = 15
     min_reproduction_age: int = 100
     reproduction_fitness_threshold: float = 0.6

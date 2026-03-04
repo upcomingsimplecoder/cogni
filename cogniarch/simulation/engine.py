@@ -7,6 +7,7 @@ and integration of awareness loops, communication, and emergence detection.
 from __future__ import annotations
 
 import time
+from collections import deque
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -80,7 +81,7 @@ class SimulationState:
     tick: int = 0
     day: int = 0
     time_of_day: str = "dawn"
-    history: list[TickRecord] = field(default_factory=list)
+    history: deque = field(default_factory=lambda: deque(maxlen=50))
 
 
 class SimulationEngine:
@@ -346,6 +347,7 @@ class SimulationEngine:
         Creates a single agent at the world center without awareness loop.
         """
         import warnings
+
         warnings.warn(
             "setup_legacy_mode() is deprecated. Use setup_multi_agent() instead.",
             DeprecationWarning,
@@ -436,7 +438,7 @@ class SimulationEngine:
             if loop and isinstance(loop.strategy, PlanningStrategy):
                 # Register the planner that was created by build_awareness_loop
                 # (Planning architecture creates planner in build_awareness_loop)
-                if hasattr(loop.strategy, '_planner') and loop.strategy._planner is not None:
+                if hasattr(loop.strategy, "_planner") and loop.strategy._planner is not None:
                     self.registry.register_planner(agent.agent_id, loop.strategy._planner)
                 else:
                     # Fallback: create planner if somehow missing
@@ -563,6 +565,132 @@ class SimulationEngine:
                         traits=agent.profile.traits,
                         birth_tick=0,
                     )
+
+    def rewire_subsystems(self) -> None:
+        """Re-apply subsystem wiring after checkpoint restore.
+
+        This method re-applies ALL the strategy wrappers and subsystem registrations
+        that setup_multi_agent() does, but WITHOUT re-spawning agents.
+
+        Called from deserialize() after _rebuild_awareness_loops() to restore
+        the full subsystem integration that was present before checkpointing.
+        """
+        from cogniarch.awareness.deliberation import ConsensusDeliberation, ThresholdDeliberation
+        from cogniarch.cognition.strategies.cultural_strategy import CulturallyModulatedStrategy
+        from cogniarch.cognition.strategies.metacognitive_strategy import MetacognitiveStrategy
+        from cogniarch.cognition.strategies.personality import PersonalityStrategy
+        from cogniarch.cognition.strategies.planning import PlanningStrategy
+        from cogniarch.cognition.strategies.tom_strategy import TheoryOfMindStrategy
+        from cogniarch.planning.planner import HierarchicalPlanner
+
+        # Step 1: Wire planners for agents with PlanningStrategy
+        for agent in self.registry.living_agents():
+            loop = self.registry.get_awareness_loop(agent.agent_id)
+            if loop and isinstance(loop.strategy, PlanningStrategy):
+                # Register the planner that was created by build_awareness_loop
+                if hasattr(loop.strategy, "_planner") and loop.strategy._planner is not None:
+                    self.registry.register_planner(agent.agent_id, loop.strategy._planner)
+                else:
+                    # Fallback: create planner if somehow missing
+                    planner = HierarchicalPlanner(str(agent.agent_id))
+                    loop.strategy._planner = planner
+                    self.registry.register_planner(agent.agent_id, planner)
+
+        # Step 2: Wire Theory of Mind if enabled
+        if self.config.theory_of_mind_enabled:
+            for agent in self.registry.living_agents():
+                if agent.profile:
+                    loop = self.registry.get_awareness_loop(agent.agent_id)
+                    if loop:
+                        # Wrap existing strategy with ToM (preserves personality logic)
+                        loop.strategy = TheoryOfMindStrategy(
+                            agent_id=str(agent.agent_id),
+                            inner_strategy=loop.strategy,
+                        )
+
+        # Step 3: Register agents with cultural transmission system and wrap strategies
+        if self.cultural_engine:
+            for agent in self.registry.living_agents():
+                if agent.profile:
+                    # Re-register agent (preserves existing state if already registered)
+                    self.cultural_engine.register_agent(
+                        str(agent.agent_id),
+                        agent.profile.traits.as_dict(),
+                    )
+
+            # Wrap each agent's strategy with CulturallyModulatedStrategy
+            for agent in self.registry.living_agents():
+                loop = self.registry.get_awareness_loop(agent.agent_id)
+                rep = self.cultural_engine.get_repertoire(str(agent.agent_id))
+                if loop and rep:
+                    loop.strategy = CulturallyModulatedStrategy(
+                        inner_strategy=loop.strategy,
+                        repertoire=rep,
+                        override_probability=self.config.cultural_override_probability,
+                    )
+
+        # Step 4: Register agents with metacognition system and wrap strategies
+        if self.metacognition_engine:
+            for agent in self.registry.living_agents():
+                loop = self.registry.get_awareness_loop(agent.agent_id)
+                if not loop:
+                    continue
+
+                agent_id_str = str(agent.agent_id)
+
+                # Build strategy instances for potential switching
+                strategy_instances = {
+                    "personality": PersonalityStrategy(),
+                    "planning": PlanningStrategy(),
+                }
+
+                # Get current strategy name from loop
+                current_name = "personality"
+                if hasattr(loop.strategy, "_active_strategy_name"):
+                    current_name = loop.strategy._active_strategy_name
+
+                # Get deliberation threshold if available
+                initial_threshold = 0.7
+                if loop._deliberation and hasattr(loop._deliberation, "threat_threshold"):
+                    initial_threshold = loop._deliberation.threat_threshold
+
+                # Clone ThresholdDeliberation per agent for safe mutation
+                if loop._deliberation and isinstance(loop._deliberation, ThresholdDeliberation):
+                    loop._deliberation = ThresholdDeliberation(
+                        threat_threshold=loop._deliberation.threat_threshold,
+                    )
+
+                # Register with metacognition engine (preserves existing state if already registered)
+                self.metacognition_engine.register_agent(
+                    agent_id=agent_id_str,
+                    initial_strategy_name=current_name,
+                    available_strategies=["personality", "planning"],
+                    strategy_instances=strategy_instances,
+                    initial_deliberation_threshold=initial_threshold,
+                )
+
+                # Wrap strategy with MetacognitiveStrategy (outermost)
+                loop.strategy = MetacognitiveStrategy(
+                    inner_strategy=loop.strategy,
+                    strategy_name=current_name,
+                    fok_enabled=self.config.metacognition_fok_enabled,
+                )
+
+        # Step 5: Register agents with language system if enabled
+        if self.language_engine:
+            for agent in self.registry.living_agents():
+                # Re-register (preserves existing lexicon if already registered)
+                self.language_engine.register_agent(str(agent.agent_id))
+
+        # Step 6: Inject registry into ConsensusDeliberation for social memory access
+        for agent in self.registry.living_agents():
+            loop = self.registry.get_awareness_loop(agent.agent_id)
+            if (
+                loop
+                and loop._deliberation
+                and isinstance(loop._deliberation, ConsensusDeliberation)
+            ):
+                loop._deliberation.registry = self.registry
 
     def get_time_of_day(self) -> str:
         """Compute current time of day based on tick count."""
@@ -1167,20 +1295,21 @@ class SimulationEngine:
             return
 
         from cogniarch.social.coordination import CoalitionCoordinator
+        from cogniarch.social.dissolution import DissolutionDetector
         from cogniarch.social.formation import CoalitionFormation
 
         formation = CoalitionFormation(sociability_threshold=0.5)
         coordinator = CoalitionCoordinator()
+        dissolution_detector = DissolutionDetector()
+
+        # Build agent lookup for O(1) member resolution
+        agent_lookup = {str(a.agent_id): a for a in self.registry.living_agents()}
 
         # --- 1. Evaluate pending proposals ---
         for coalition_id, proposal in list(self.coalition_manager.pending_proposals().items()):
             for target_id in list(proposal["target_ids"] - proposal["accepted"]):
                 # Find the agent — target_id is a string, need to match
-                target_agent = None
-                for a in self.registry.living_agents():
-                    if str(a.agent_id) == target_id:
-                        target_agent = a
-                        break
+                target_agent = agent_lookup.get(target_id)
                 if not target_agent or not target_agent.alive:
                     self.coalition_manager.reject(coalition_id, target_id)
                     continue
@@ -1239,16 +1368,26 @@ class SimulationEngine:
             member_positions = {}
             for member_id in coalition.members:
                 # member_id is a string, need to find matching agent
-                for a in self.registry.living_agents():
-                    if str(a.agent_id) == member_id:
-                        member_positions[member_id] = (a.x, a.y)
-                        break
+                agent = agent_lookup.get(member_id)
+                if agent:
+                    member_positions[member_id] = (agent.x, agent.y)
 
             coalition.cohesion = coordinator.calculate_cohesion(coalition, member_positions)
 
-            # Dissolve if cohesion too low
-            if coalition.cohesion < 0.2:
-                self.coalition_manager.dissolve(coalition.id, reason="low_cohesion")
+            # Build social memories dict for trust checking
+            social_memories = {}
+            for member_id in coalition.members:
+                agent = agent_lookup.get(member_id)
+                if agent:
+                    mem = self.registry.get_memory(agent.agent_id)
+                    if mem:
+                        _, social = mem
+                        social_memories[member_id] = social
+
+            # Use DissolutionDetector for rich dissolution logic
+            reason = dissolution_detector.check(coalition, self.state.tick, social_memories)
+            if reason:
+                self.coalition_manager.dissolve(coalition.id, reason=reason)
 
     def _empty_tick_record(self) -> TickRecord:
         """Create an empty tick record."""
