@@ -727,9 +727,9 @@ class TestHardcodedCognitiveLoop:
 
     def test_rest_on_critical_energy(self):
         """Energy < 15 triggers immediate rest."""
-        config = SimulationConfig(world_width=32, world_height=32, seed=42)
+        config = SimulationConfig(world_width=32, world_height=32, seed=42, num_agents=1)
         engine = SimulationEngine(config)
-        engine.setup_legacy_mode()
+        engine.setup_multi_agent()
 
         # Manually set energy low
         engine.agent.needs.energy = 10
@@ -741,9 +741,9 @@ class TestHardcodedCognitiveLoop:
 
     def test_consume_from_inventory(self):
         """Urgent need + item in inventory → consume."""
-        config = SimulationConfig(world_width=32, world_height=32, seed=42)
+        config = SimulationConfig(world_width=32, world_height=32, seed=42, num_agents=1)
         engine = SimulationEngine(config)
-        engine.setup_legacy_mode()
+        engine.setup_multi_agent()
 
         # Set urgent hunger and add berries
         engine.agent.needs.hunger = 5
@@ -756,12 +756,13 @@ class TestHardcodedCognitiveLoop:
 
     def test_gather_when_on_resource(self):
         """Standing on resource → gather."""
-        config = SimulationConfig(world_width=32, world_height=32, seed=42)
+        config = SimulationConfig(world_width=32, world_height=32, seed=42, num_agents=1)
         engine = SimulationEngine(config)
-        engine.setup_legacy_mode()
+        engine.setup_multi_agent()
 
-        # Set urgent hunger
+        # Set urgent hunger and clear inventory so agent will gather instead of eat
         engine.agent.needs.hunger = 5
+        engine.agent.inventory.clear()
 
         # Add berry bush at agent's position
         from cogniarch.simulation.world import Resource
@@ -777,9 +778,9 @@ class TestHardcodedCognitiveLoop:
 
     def test_gather_adjacent_water(self):
         """Adjacent to water → gather water and drink."""
-        config = SimulationConfig(world_width=32, world_height=32, seed=42)
+        config = SimulationConfig(world_width=32, world_height=32, seed=42, num_agents=1)
         engine = SimulationEngine(config)
-        engine.setup_legacy_mode()
+        engine.setup_multi_agent()
 
         # Set urgent thirst
         engine.agent.needs.thirst = 5
@@ -804,12 +805,13 @@ class TestHardcodedCognitiveLoop:
 
     def test_move_toward_resource(self):
         """Not on resource → move toward it."""
-        config = SimulationConfig(world_width=32, world_height=32, seed=42)
+        config = SimulationConfig(world_width=32, world_height=32, seed=42, num_agents=1)
         engine = SimulationEngine(config)
-        engine.setup_legacy_mode()
+        engine.setup_multi_agent()
 
-        # Set urgent hunger
+        # Set urgent hunger and clear inventory so agent will move instead of eat
         engine.agent.needs.hunger = 5
+        engine.agent.inventory.clear()
 
         # Add berry bush at a distance
         from cogniarch.simulation.world import Resource
@@ -826,9 +828,9 @@ class TestHardcodedCognitiveLoop:
 
     def test_rest_when_energy_is_urgent(self):
         """Energy is most urgent need → rest."""
-        config = SimulationConfig(world_width=32, world_height=32, seed=42)
+        config = SimulationConfig(world_width=32, world_height=32, seed=42, num_agents=1)
         engine = SimulationEngine(config)
-        engine.setup_legacy_mode()
+        engine.setup_multi_agent()
 
         # Set energy as most urgent
         engine.agent.needs.hunger = 100
@@ -842,14 +844,15 @@ class TestHardcodedCognitiveLoop:
 
     def test_explore_fallback(self):
         """No urgent needs → explore."""
-        config = SimulationConfig(world_width=32, world_height=32, seed=42)
+        config = SimulationConfig(world_width=32, world_height=32, seed=42, num_agents=1)
         engine = SimulationEngine(config)
-        engine.setup_legacy_mode()
+        engine.setup_multi_agent()
 
-        # Set all needs satisfied
+        # Set all needs satisfied and clear inventory so agent will explore
         engine.agent.needs.hunger = 100
         engine.agent.needs.thirst = 100
         engine.agent.needs.energy = 100
+        engine.agent.inventory.clear()
 
         loop = HardcodedCognitiveLoop()
         action = loop.decide(engine)

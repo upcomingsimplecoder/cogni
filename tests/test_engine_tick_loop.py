@@ -215,11 +215,11 @@ class TestEngineTick:
 
 
 class TestBackwardCompatStep:
-    """Test legacy single-agent step() method."""
+    """Test legacy single-agent step() method (deprecated)."""
 
     def test_step_single_action(self, engine):
-        """step() executes single action for legacy agent."""
-        engine.setup_legacy_mode()
+        """step() executes single action for legacy agent (deprecated)."""
+        engine.setup_legacy_mode()  # Using deprecated method intentionally for testing
         agent = engine.agent
         initial_x = agent.x
 
@@ -230,8 +230,8 @@ class TestBackwardCompatStep:
         assert agent.x == initial_x + 1
 
     def test_step_applies_needs_decay(self, engine):
-        """step() applies needs decay."""
-        engine.setup_legacy_mode()
+        """step() applies needs decay (deprecated)."""
+        engine.setup_legacy_mode()  # Using deprecated method intentionally for testing
         agent = engine.agent
         initial_hunger = agent.needs.hunger
 
@@ -240,8 +240,8 @@ class TestBackwardCompatStep:
         assert agent.needs.hunger < initial_hunger
 
     def test_step_increments_tick(self, engine):
-        """step() increments tick counter."""
-        engine.setup_legacy_mode()
+        """step() increments tick counter (deprecated)."""
+        engine.setup_legacy_mode()  # Using deprecated method intentionally for testing
         initial_tick = engine.state.tick
 
         engine.step(Action(type=ActionType.WAIT))

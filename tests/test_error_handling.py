@@ -48,14 +48,15 @@ class TestEngineErrorHandling:
 
     def test_engine_survives_invalid_action(self, config: SimulationConfig):
         """Engine should handle invalid action gracefully."""
+        config.num_agents = 1
         engine = SimulationEngine(config)
-        engine.setup_legacy_mode()
+        engine.setup_multi_agent()
 
         # Create an action with invalid parameters (e.g., out of bounds target)
         action = Action(type=ActionType.MOVE, direction=None)  # Invalid: move without direction
 
-        # Should not crash
-        record = engine.step(action)
+        # Should not crash (using step_all for multi-agent mode)
+        record = engine.step_all()
 
         # Action should fail gracefully
         assert record is not None

@@ -59,9 +59,10 @@ def multi_agent_engine(config: SimulationConfig) -> SimulationEngine:
 
 @pytest.fixture
 def single_agent_engine(config: SimulationConfig) -> SimulationEngine:
-    """Engine in legacy single-agent mode."""
+    """Engine with single agent using awareness loop (not legacy mode)."""
+    config.num_agents = 1
     engine = SimulationEngine(config)
-    engine.setup_legacy_mode()
+    engine.setup_multi_agent()
     return engine
 
 
@@ -267,7 +268,7 @@ class TestNeedsRendering:
         assert "█" not in thirst_line
 
     def test_render_needs_legacy_mode(self, single_agent_engine: SimulationEngine):
-        """_render_needs should work in legacy single-agent mode."""
+        """_render_needs should work with single agent."""
         renderer = Renderer()
         output = renderer._render_needs(single_agent_engine)
 

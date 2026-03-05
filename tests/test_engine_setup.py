@@ -239,8 +239,8 @@ class TestEngineSetup:
             assert social is not None
 
     def test_legacy_mode_single_agent(self, engine):
-        """setup_legacy_mode creates single agent at center."""
-        engine.setup_legacy_mode()
+        """setup_legacy_mode creates single agent at center (deprecated)."""
+        engine.setup_legacy_mode()  # Using deprecated method intentionally for testing
 
         assert engine._legacy_agent is not None
         assert engine.agent is not None

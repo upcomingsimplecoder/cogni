@@ -21,7 +21,9 @@ from pathlib import Path
 import pytest
 
 httpx = pytest.importorskip("httpx")
-websockets = pytest.importorskip("websockets")
+websockets_module = pytest.importorskip("websockets")
+# Use new asyncio API instead of legacy
+from websockets.asyncio.client import connect as websockets_connect  # noqa: E402
 
 from cogniarch.config import SimulationConfig  # noqa: E402
 from cogniarch.simulation.engine import SimulationEngine  # noqa: E402
@@ -450,7 +452,7 @@ class TestWebSocketDataFlow:
     @pytest.mark.asyncio
     async def test_websocket_connects(self, live_server: LiveServer) -> None:
         """Client can connect to /ws endpoint."""
-        async with websockets.connect(f"ws://127.0.0.1:{live_server.port}/ws") as ws:
+        async with websockets_connect(f"ws://127.0.0.1:{live_server.port}/ws") as ws:
             # websockets v16+: connection object is truthy when open
             assert ws  # connection exists
 
@@ -459,7 +461,7 @@ class TestWebSocketDataFlow:
         self, live_server: LiveServer, class_engine: SimulationEngine
     ) -> None:
         """Connected client receives broadcast tick data."""
-        async with websockets.connect(f"ws://127.0.0.1:{live_server.port}/ws") as ws:
+        async with websockets_connect(f"ws://127.0.0.1:{live_server.port}/ws") as ws:
             # Give server a moment to register the client
             await asyncio.sleep(0.2)
 
@@ -485,7 +487,7 @@ class TestWebSocketDataFlow:
         self, live_server: LiveServer, class_engine: SimulationEngine
     ) -> None:
         """Client receives multiple consecutive tick broadcasts."""
-        async with websockets.connect(f"ws://127.0.0.1:{live_server.port}/ws") as ws:
+        async with websockets_connect(f"ws://127.0.0.1:{live_server.port}/ws") as ws:
             await asyncio.sleep(0.2)
 
             ticks_received = []
@@ -514,7 +516,7 @@ class TestWebSocketDataFlow:
         self, live_server: LiveServer, class_engine: SimulationEngine
     ) -> None:
         """Broadcast data includes all enriched fields needed by the new lenses."""
-        async with websockets.connect(f"ws://127.0.0.1:{live_server.port}/ws") as ws:
+        async with websockets_connect(f"ws://127.0.0.1:{live_server.port}/ws") as ws:
             await asyncio.sleep(0.2)
 
             # Run a few ticks to build up state

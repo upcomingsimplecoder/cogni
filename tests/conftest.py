@@ -155,3 +155,17 @@ def engine_all_features(config_all_features: SimulationConfig) -> SimulationEngi
     engine = SimulationEngine(config_all_features)
     engine.setup_multi_agent()
     return engine
+
+
+@pytest.fixture
+def single_agent_engine(config: SimulationConfig) -> SimulationEngine:
+    """Create an engine with a single agent (replaces setup_legacy_mode).
+
+    This uses setup_multi_agent() with num_agents=1, giving the agent
+    a full awareness loop. Tests that need legacy mode behavior should
+    call setup_legacy_mode() explicitly and document why.
+    """
+    config.num_agents = 1
+    engine = SimulationEngine(config)
+    engine.setup_multi_agent()
+    return engine
