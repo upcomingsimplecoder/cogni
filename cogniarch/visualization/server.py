@@ -37,8 +37,8 @@ class DashboardServer:
         Args:
             open_browser: If True, opens browser automatically (default: True)
         """
-        # Serve from visualization root to access both templates/ and static/
-        directory = str(Path(__file__).parent.absolute())
+        # Serve from the dashboard file's directory
+        directory = str(self.dashboard_path.parent.absolute())
 
         # Ensure JavaScript modules have correct MIME type
         mimetypes.add_type("application/javascript", ".js")
@@ -53,9 +53,8 @@ class DashboardServer:
                 logger.debug(format % args)
 
         with socketserver.TCPServer(("", self.port), Handler) as httpd:
-            # Construct URL relative to visualization root
-            rel_path = self.dashboard_path.relative_to(Path(__file__).parent)
-            url = f"http://localhost:{self.port}/{rel_path.as_posix()}"
+            # URL is just the filename since we serve from parent dir
+            url = f"http://localhost:{self.port}/{self.dashboard_path.name}"
             logger.info(f"Serving dashboard at {url}")
             print(f"Dashboard available at: {url}")
             print("Press Ctrl+C to stop server")

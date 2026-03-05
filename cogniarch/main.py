@@ -54,7 +54,7 @@ def main():
     viz_path = None
     serve_dashboard = False
     live_mode = False
-    live_port = 8001
+    live_port = config.live_port
     plugins_dir = None
     experiment_file = None
     analyze_path = None
@@ -295,17 +295,43 @@ def main():
 
     # Load from checkpoint if specified
     if checkpoint_path:
+        import json
+
+        from cogniarch.errors import SerializationError
         from cogniarch.persistence.checkpoint import CheckpointManager
 
         checkpoint_mgr = CheckpointManager(config.checkpoint_dir)
-        engine = checkpoint_mgr.load(checkpoint_path)
-        print(f"  Loaded checkpoint from {checkpoint_path}")
+        try:
+            engine = checkpoint_mgr.load(checkpoint_path)
+            print(f"  Loaded checkpoint from {checkpoint_path}")
+        except FileNotFoundError as e:
+            print(f"  ERROR: Checkpoint file not found: {checkpoint_path}")
+            print(f"  Details: {e}")
+            sys.exit(1)
+        except json.JSONDecodeError as e:
+            print(f"  ERROR: Checkpoint file is corrupted or invalid JSON: {checkpoint_path}")
+            print(f"  Details: {e}")
+            sys.exit(1)
+        except KeyError as e:
+            print(f"  ERROR: Checkpoint file is missing required data: {e}")
+            print("  This checkpoint may be from an older version of CogniArch.")
+            print("  Try running a fresh simulation instead.")
+            sys.exit(1)
+        except SerializationError as e:
+            print(f"  ERROR: Failed to deserialize checkpoint: {checkpoint_path}")
+            print(f"  Details: {e}")
+            sys.exit(1)
+        except Exception as e:
+            print(f"  ERROR: Unexpected error loading checkpoint: {checkpoint_path}")
+            print(f"  Details: {e}")
+            sys.exit(1)
     else:
         engine = SimulationEngine(config)
 
     renderer = Renderer()
     renderer.set_follow(follow_idx)
 
+    # Use multi-agent mode by default; --single flag uses legacy mode
     if multi_agent:
         _run_multi_agent(
             engine,
@@ -319,6 +345,7 @@ def main():
             live_port,
         )
     else:
+        # Legacy single-agent mode (deprecated, kept for backward compatibility)
         _run_single_agent(engine, renderer, config, tick_delay, headless)
 
 
@@ -331,7 +358,7 @@ def _run_multi_agent(
     generate_dashboard: bool = False,
     serve_dashboard: bool = False,
     live_mode: bool = False,
-    live_port: int = 8001,
+    live_port: int | None = None,
 ) -> None:
     """Run multi-agent simulation."""
     # Setup engine if not loaded from checkpoint
@@ -372,7 +399,9 @@ def _run_multi_agent(
     if live_mode:
         from cogniarch.visualization.realtime import LiveServer, tick_to_json
 
-        live_server = LiveServer(port=live_port, open_browser=True)
+        # Use config default if not overridden via CLI
+        port = live_port if live_port is not None else config.live_port
+        live_server = LiveServer(host=config.live_host, port=port, open_browser=True)
         live_server.set_engine(engine)
         live_server.start()
         # Wait for server to be ready before starting simulation

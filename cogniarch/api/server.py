@@ -7,23 +7,26 @@ Usage:
 """
 
 import argparse
-import os
 import sys
 
 
 def main():
     """Start the API server with uvicorn."""
+    from cogniarch.config import SimulationConfig
+
+    _config = SimulationConfig()
+
     parser = argparse.ArgumentParser(description="Start CogniArch Experiment API server")
     parser.add_argument(
         "--host",
-        default=os.environ.get("AUTOCOG_API_HOST", "127.0.0.1"),
-        help="Host to bind to (default: 127.0.0.1, env: AUTOCOG_API_HOST)",
+        default=_config.api_host,
+        help=f"Host to bind to (default: {_config.api_host})",
     )
     parser.add_argument(
         "--port",
         type=int,
-        default=int(os.environ.get("AUTOCOG_API_PORT", "8000")),
-        help="Port to bind to (default: 8000, env: AUTOCOG_API_PORT)",
+        default=_config.api_port,
+        help=f"Port to bind to (default: {_config.api_port})",
     )
     parser.add_argument("--reload", action="store_true", help="Enable auto-reload for development")
     parser.add_argument("--workers", type=int, default=1, help="Number of worker processes")

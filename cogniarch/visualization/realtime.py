@@ -14,7 +14,7 @@ import asyncio
 import logging
 import threading
 import webbrowser
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 from pathlib import Path
 from typing import Any
 
@@ -32,7 +32,7 @@ from cogniarch.simulation.engine import SimulationEngine, TickRecord
 
 logger = logging.getLogger(__name__)
 
-# Archetype color mappings (matching src.visualization.dashboard)
+# Archetype color mappings (matching cogniarch.visualization.dashboard)
 ARCHETYPE_COLORS = {
     "gatherer": "#22c55e",
     "explorer": "#06b6d4",
@@ -90,7 +90,14 @@ class LiveServer:
         @asynccontextmanager
         async def lifespan(app: FastAPI):
             self._ready.set()
-            yield
+            try:
+                yield
+            finally:
+                # Cancel any pending background tasks
+                loop = asyncio.get_event_loop()
+                for task in asyncio.all_tasks(loop):
+                    if not task.done():
+                        task.cancel()
 
         self.app = FastAPI(title="AUTOCOG Live Simulation", lifespan=lifespan)
 
@@ -243,10 +250,30 @@ class LiveServer:
         self._server_thread = threading.Thread(target=run_server, daemon=True)
         self._server_thread.start()
 
+    async def _cleanup_tasks(self) -> None:
+        """Cancel and await all pending asyncio tasks."""
+        loop = asyncio.get_event_loop()
+        pending = [task for task in asyncio.all_tasks(loop) if not task.done()]
+        for task in pending:
+            task.cancel()
+        if pending:
+            await asyncio.gather(*pending, return_exceptions=True)
+
     def stop(self) -> None:
         """Stop the server and cleanup."""
         if self._loop and not self._loop.is_closed():
-            self._loop.call_soon_threadsafe(self._loop.stop)
+            try:
+                # Schedule cleanup before stopping the loop
+                future = asyncio.run_coroutine_threadsafe(self._cleanup_tasks(), self._loop)
+                with suppress(Exception):
+                    # Cleanup failed, but we still stop
+                    future.result(timeout=1.0)
+            except RuntimeError:
+                pass  # Event loop already closed
+
+            with suppress(RuntimeError):
+                self._loop.call_soon_threadsafe(self._loop.stop)
+
         if self._server_thread and self._server_thread.is_alive():
             self._server_thread.join(timeout=2.0)
         logger.info("Live server stopped")
