@@ -140,6 +140,7 @@ class MetacognitiveEngine:
             )
 
         self._agents[agent_id] = state
+        # Always update strategy instances (needed for switching)
         self._strategy_instances[agent_id] = strategy_instances
 
     def unregister_agent(self, agent_id: str) -> None:
@@ -590,3 +591,120 @@ class MetacognitiveEngine:
     def snapshots(self) -> list[MetacognitiveSnapshot]:
         """All metacognitive snapshots across the simulation."""
         return self._snapshots
+
+    def export_state(self) -> dict[str, Any]:
+        """Export full metacognitive state for serialization.
+
+        Returns:
+            Dict containing all per-agent state and snapshots
+        """
+        return {
+            "agents": {
+                aid: {
+                    "calibration": state.calibration.export_state() if hasattr(state.calibration, "export_state") else {},
+                    "strategy_performance": {
+                        f"{perf.strategy_name}:{perf.context_tag}": {
+                            "strategy_name": perf.strategy_name,
+                            "context_tag": perf.context_tag,
+                            "total_uses": perf.total_uses,
+                            "total_successes": perf.total_successes,
+                            "total_fitness_delta": perf.total_fitness_delta,
+                        }
+                        for perf in state.strategy_performance.values()
+                    },
+                    "self_model": state.self_model.export_state() if hasattr(state.self_model, "export_state") else {},
+                    "deliberation_threshold": state.deliberation_threshold,
+                    "current_strategy_name": state.current_strategy_name,
+                    "available_strategies": state.available_strategies,
+                    "switch_history": list(state.switch_history),
+                    "last_switch_tick": state.last_switch_tick,
+                    "underperformance_streak": state.underperformance_streak,
+                }
+                for aid, state in self._agents.items()
+            },
+            "snapshots": [
+                {
+                    "tick": s.tick,
+                    "agent_id": s.agent_id,
+                    "active_strategy": s.active_strategy,
+                    "calibration_score": s.calibration_score,
+                    "self_awareness_score": s.self_awareness_score,
+                    "confidence_bias": s.confidence_bias,
+                    "strategy_switch_this_tick": s.strategy_switch_this_tick,
+                    "previous_strategy": s.previous_strategy,
+                    "switch_reason": s.switch_reason,
+                    "deliberation_threshold": s.deliberation_threshold,
+                    "self_model_summary": s.self_model_summary,
+                }
+                for s in self._snapshots
+            ],
+        }
+
+    def import_state(self, data: dict[str, Any]) -> None:
+        """Import metacognitive state from serialized data.
+
+        Args:
+            data: Exported state dict from export_state()
+        """
+        from collections import deque
+
+        from cogniarch.metacognition.types import CalibrationTracker, StrategyPerformance
+
+        # Restore per-agent state
+        for aid, agent_data in data.get("agents", {}).items():
+            # Restore calibration
+            calibration = CalibrationTracker()
+            if hasattr(calibration, "import_state") and agent_data.get("calibration"):
+                calibration.import_state(agent_data["calibration"])
+
+            # Restore strategy performance
+            strategy_performance = {}
+            for perf_key, perf_data in agent_data.get("strategy_performance", {}).items():
+                perf = StrategyPerformance(
+                    strategy_name=perf_data["strategy_name"],
+                    context_tag=perf_data["context_tag"],
+                )
+                perf.total_uses = perf_data["total_uses"]
+                perf.total_successes = perf_data.get("total_successes", perf_data.get("successes", 0))
+                perf.total_fitness_delta = perf_data.get("total_fitness_delta", perf_data.get("total_fitness", 0.0))
+                strategy_performance[(perf_data["strategy_name"], perf_data["context_tag"])] = perf
+
+            # Restore self-model
+            self_model = CognitiveSelfModel()
+            if hasattr(self_model, "import_state") and agent_data.get("self_model"):
+                self_model.import_state(agent_data["self_model"])
+
+            # Restore switch history
+            switch_history = deque(agent_data.get("switch_history", []), maxlen=200)
+
+            # Create AgentMetacogState
+            state = AgentMetacogState(
+                calibration=calibration,
+                strategy_performance=strategy_performance,
+                self_model=self_model,
+                deliberation_threshold=agent_data.get("deliberation_threshold", 0.7),
+                current_strategy_name=agent_data.get("current_strategy_name", "personality"),
+                available_strategies=agent_data.get("available_strategies", []),
+                switch_history=switch_history,
+                last_switch_tick=agent_data.get("last_switch_tick", -999),
+                underperformance_streak=agent_data.get("underperformance_streak", 0),
+            )
+            self._agents[aid] = state
+
+        # Restore snapshots
+        self._snapshots = []
+        for snap_data in data.get("snapshots", []):
+            snapshot = MetacognitiveSnapshot(
+                tick=snap_data["tick"],
+                agent_id=snap_data["agent_id"],
+                active_strategy=snap_data["active_strategy"],
+                calibration_score=snap_data["calibration_score"],
+                self_awareness_score=snap_data["self_awareness_score"],
+                confidence_bias=snap_data["confidence_bias"],
+                strategy_switch_this_tick=snap_data["strategy_switch_this_tick"],
+                previous_strategy=snap_data["previous_strategy"],
+                switch_reason=snap_data["switch_reason"],
+                deliberation_threshold=snap_data["deliberation_threshold"],
+                self_model_summary=snap_data["self_model_summary"],
+            )
+            self._snapshots.append(snapshot)

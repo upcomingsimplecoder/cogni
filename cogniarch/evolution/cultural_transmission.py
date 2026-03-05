@@ -83,10 +83,16 @@ class CulturalTransmissionEngine:
         Creates observation memory, behavioral repertoire, and derives
         transmission weights from personality traits.
 
+        If the agent is already registered, preserves their existing state.
+
         Args:
             agent_id: String agent identifier
             traits: Personality traits dict (cooperation_tendency, curiosity, etc.)
         """
+        # Don't overwrite existing state on re-registration (checkpoint restore)
+        if agent_id in self._observation_memories:
+            return
+
         from cogniarch.evolution.observation import ObservationMemory
         from cogniarch.evolution.repertoire import BehavioralRepertoire
         from cogniarch.evolution.transmission_biases import TransmissionWeights
@@ -403,3 +409,82 @@ class CulturalTransmissionEngine:
             "bias_distribution": bias_counts,
             "agents_tracked": len(self._repertoires),
         }
+
+    def export_state(self) -> dict[str, Any]:
+        """Export full cultural transmission state for serialization.
+
+        Returns:
+            Dict containing all per-agent state and transmission events
+        """
+        return {
+            "observation_memories": {
+                aid: mem.export_state() if hasattr(mem, "export_state") else {}
+                for aid, mem in self._observation_memories.items()
+            },
+            "repertoires": {
+                aid: rep.export_state() if hasattr(rep, "export_state") else {}
+                for aid, rep in self._repertoires.items()
+            },
+            "transmission_weights": {
+                aid: weights.export_state() if hasattr(weights, "export_state") else {}
+                for aid, weights in self._transmission_weights.items()
+            },
+            "last_adoption_tick": self._last_adoption_tick.copy(),
+            "transmission_events": [
+                {
+                    "tick": e.tick,
+                    "observer_id": e.observer_id,
+                    "actor_id": e.actor_id,
+                    "variant_id": e.variant_id,
+                    "bias_type": e.bias_type,
+                    "adoption_probability": e.adoption_probability,
+                    "adopted": e.adopted,
+                }
+                for e in self._transmission_events
+            ],
+        }
+
+    def import_state(self, data: dict[str, Any]) -> None:
+        """Import cultural transmission state from serialized data.
+
+        Args:
+            data: Exported state dict from export_state()
+        """
+        from cogniarch.evolution.observation import ObservationMemory
+        from cogniarch.evolution.repertoire import BehavioralRepertoire
+        from cogniarch.evolution.transmission_biases import TransmissionWeights
+
+        # Restore per-agent state
+        for aid, mem_data in data.get("observation_memories", {}).items():
+            mem = ObservationMemory()
+            if hasattr(mem, "import_state") and mem_data:
+                mem.import_state(mem_data)
+            self._observation_memories[aid] = mem
+
+        for aid, rep_data in data.get("repertoires", {}).items():
+            rep = BehavioralRepertoire()
+            if hasattr(rep, "import_state") and rep_data:
+                rep.import_state(rep_data)
+            self._repertoires[aid] = rep
+
+        for aid, weights_data in data.get("transmission_weights", {}).items():
+            weights = TransmissionWeights()
+            if hasattr(weights, "import_state") and weights_data:
+                weights.import_state(weights_data)
+            self._transmission_weights[aid] = weights
+
+        self._last_adoption_tick = data.get("last_adoption_tick", {}).copy()
+
+        # Restore transmission events
+        self._transmission_events = []
+        for event_data in data.get("transmission_events", []):
+            event = TransmissionEvent(
+                tick=event_data["tick"],
+                observer_id=event_data["observer_id"],
+                actor_id=event_data["actor_id"],
+                variant_id=event_data["variant_id"],
+                bias_type=event_data["bias_type"],
+                adoption_probability=event_data["adoption_probability"],
+                adopted=event_data["adopted"],
+            )
+            self._transmission_events.append(event)

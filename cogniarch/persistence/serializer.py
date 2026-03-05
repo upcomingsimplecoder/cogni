@@ -8,6 +8,8 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
 
+from cogniarch.errors import SerializationError
+
 if TYPE_CHECKING:
     from cogniarch.agents.identity import AgentID
     from cogniarch.communication.mailbox import Mailbox
@@ -114,6 +116,67 @@ class StateSerializer:
         if hasattr(engine, "effectiveness_engine") and engine.effectiveness_engine:
             effectiveness_data = engine.effectiveness_engine.export_state()
 
+        # Serialize cultural engine state (if available)
+        cultural_data: dict[str, Any] = {}
+        if hasattr(engine, "cultural_engine") and engine.cultural_engine:
+            cultural_data = engine.cultural_engine.export_state()
+
+        # Serialize metacognition engine state (if available)
+        metacognition_data: dict[str, Any] = {}
+        if hasattr(engine, "metacognition_engine") and engine.metacognition_engine:
+            metacognition_data = engine.metacognition_engine.export_state()
+
+        # Serialize language engine state (if available)
+        language_data: dict[str, Any] = {}
+        if hasattr(engine, "language_engine") and engine.language_engine:
+            language_data = engine.language_engine.export_state()
+
+        # Serialize coalition manager state (if available)
+        coalition_data: dict[str, Any] = {
+            "coalitions": [],
+            "agent_coalition": {},
+            "pending": {},
+            "history": [],
+        }
+        if hasattr(engine, "coalition_manager") and engine.coalition_manager:
+            # Export coalition state manually since it doesn't have export_state
+            coalition_data = {
+                "coalitions": {
+                    cid: {
+                        "id": c.id,
+                        "name": c.name,
+                        "leader_id": c.leader_id,
+                        "members": list(c.members),
+                        "shared_goal": c.shared_goal,
+                        "formation_tick": c.formation_tick,
+                        "roles": c.roles.copy(),
+                        "cohesion": c.cohesion,
+                        "effectiveness": c.effectiveness,
+                    }
+                    for cid, c in engine.coalition_manager._coalitions.items()
+                },
+                "agent_coalition": engine.coalition_manager._agent_coalition.copy(),
+                "pending": engine.coalition_manager._pending.copy(),
+                "history": engine.coalition_manager._history.copy(),
+            }
+
+        # Serialize Theory of Mind state for each agent
+        tom_data: dict[str, Any] = {}
+        for agent in engine.registry.living_agents():
+            loop = engine.registry.get_awareness_loop(agent.agent_id)
+            if loop:
+                strategy = loop.strategy
+                for _ in range(5):  # walk wrapper chain
+                    if hasattr(strategy, "mind_state"):
+                        tom_data[str(agent.agent_id)] = strategy.mind_state.export_state()
+                        break
+                    if hasattr(strategy, "inner_strategy"):
+                        strategy = strategy.inner_strategy
+                    elif hasattr(strategy, "_inner"):
+                        strategy = strategy._inner
+                    else:
+                        break
+
         # Build full state
         return {
             "schema_version": self.SCHEMA_VERSION,
@@ -133,6 +196,11 @@ class StateSerializer:
             "trait_evolution": trait_evolution_data,
             "lineage": lineage_data,
             "effectiveness": effectiveness_data,
+            "cultural": cultural_data,
+            "metacognition": metacognition_data,
+            "language": language_data,
+            "coalitions": coalition_data,
+            "theory_of_mind": tom_data,
         }
 
     def deserialize(self, data: dict, config_override: dict | None = None) -> SimulationEngine:
@@ -155,10 +223,13 @@ class StateSerializer:
         # Reconstruct config
         from cogniarch.config import SimulationConfig
 
-        config_dict = data["config"].copy()
-        if config_override:
-            config_dict.update(config_override)
-        config = SimulationConfig(**config_dict)
+        try:
+            config_dict = data["config"].copy()
+            if config_override:
+                config_dict.update(config_override)
+            config = SimulationConfig(**config_dict)
+        except Exception as e:
+            raise SerializationError(f"Failed to reconstruct config: {e}") from e
 
         # Create engine
         from cogniarch.simulation.engine import SimulationEngine
@@ -169,13 +240,24 @@ class StateSerializer:
         self._deserialize_tiles(engine, data["world"])
 
         # Spawn agents
-        self._deserialize_agents(engine, data["agents"])
+        try:
+            self._deserialize_agents(engine, data["agents"])
+        except Exception as e:
+            raise SerializationError(f"Failed to deserialize agents: {e}") from e
 
         # Rebuild memories
         self._deserialize_memories(engine, data["memories"])
 
         # Rebuild awareness loops for living agents
         self._rebuild_awareness_loops(engine)
+
+        # Rewire all subsystems (cultural, metacognition, language, ToM, etc.)
+        # This must happen AFTER _rebuild_awareness_loops but BEFORE restoring
+        # subsystem state, so that the wrapper chain is rebuilt correctly
+        try:
+            engine.rewire_subsystems()
+        except Exception as e:
+            raise SerializationError(f"Failed to rewire subsystems: {e}") from e
 
         # Restore mailbox histories
         if "mailboxes" in data:
@@ -206,6 +288,99 @@ class StateSerializer:
             and engine.effectiveness_engine
         ):
             engine.effectiveness_engine.import_state(data["effectiveness"])
+
+        # Restore cultural engine state
+        if (
+            "cultural" in data
+            and data["cultural"]
+            and hasattr(engine, "cultural_engine")
+            and engine.cultural_engine
+        ):
+            try:
+                engine.cultural_engine.import_state(data["cultural"])
+            except Exception as e:
+                raise SerializationError(f"Failed to restore cultural engine state: {e}") from e
+
+        # Restore metacognition engine state
+        if (
+            "metacognition" in data
+            and data["metacognition"]
+            and hasattr(engine, "metacognition_engine")
+            and engine.metacognition_engine
+        ):
+            try:
+                engine.metacognition_engine.import_state(data["metacognition"])
+            except Exception as e:
+                raise SerializationError(f"Failed to restore metacognition engine state: {e}") from e
+
+        # Restore language engine state
+        if (
+            "language" in data
+            and data["language"]
+            and hasattr(engine, "language_engine")
+            and engine.language_engine
+        ):
+            try:
+                engine.language_engine.import_state(data["language"])
+            except Exception as e:
+                raise SerializationError(f"Failed to restore language engine state: {e}") from e
+
+        # Restore coalition manager state
+        if (
+            "coalitions" in data
+            and data["coalitions"]
+            and hasattr(engine, "coalition_manager")
+            and engine.coalition_manager
+        ):
+            try:
+                from cogniarch.social.coalition import Coalition
+
+                # Restore coalitions
+                for cid, c_data in data["coalitions"].get("coalitions", {}).items():
+                    coalition = Coalition(
+                        id=c_data["id"],
+                        name=c_data["name"],
+                        leader_id=c_data["leader_id"],
+                        members=set(c_data["members"]),
+                        shared_goal=c_data["shared_goal"],
+                        formation_tick=c_data["formation_tick"],
+                        roles=c_data["roles"].copy(),
+                        cohesion=c_data["cohesion"],
+                        effectiveness=c_data["effectiveness"],
+                    )
+                    engine.coalition_manager._coalitions[cid] = coalition
+
+                # Restore agent -> coalition mapping
+                engine.coalition_manager._agent_coalition = data["coalitions"].get("agent_coalition", {}).copy()
+
+                # Restore pending proposals
+                engine.coalition_manager._pending = data["coalitions"].get("pending", {}).copy()
+
+                # Restore history
+                engine.coalition_manager._history = data["coalitions"].get("history", []).copy()
+            except Exception as e:
+                raise SerializationError(f"Failed to restore coalition manager state: {e}") from e
+
+        # Restore Theory of Mind mental models
+        if "theory_of_mind" in data and data["theory_of_mind"]:
+            for agent in engine.registry.living_agents():
+                agent_id_str = str(agent.agent_id)
+                if agent_id_str in data["theory_of_mind"]:
+                    loop = engine.registry.get_awareness_loop(agent.agent_id)
+                    if loop:
+                        strategy = loop.strategy
+                        for _ in range(5):  # walk wrapper chain
+                            if hasattr(strategy, "mind_state"):
+                                strategy.mind_state.import_state(
+                                    data["theory_of_mind"][agent_id_str]
+                                )
+                                break
+                            if hasattr(strategy, "inner_strategy"):
+                                strategy = strategy.inner_strategy
+                            elif hasattr(strategy, "_inner"):
+                                strategy = strategy._inner
+                            else:
+                                break
 
         # Restore simulation state
         engine.state.tick = data["state"]["tick"]
