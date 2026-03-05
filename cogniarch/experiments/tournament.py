@@ -161,7 +161,7 @@ class AlignmentTournament:
         treatment_results = self._run_treatments(yaml_path, replicates)
 
         # Compute alignment metrics for treatments
-        scenario_results = {}
+        scenario_results: dict[str, list] = {}
         is_mixed = self._is_mixed_architecture_scenario(yaml_path)
         result_keys = list(treatment_results.keys()) if is_mixed else self.architectures
 
@@ -234,7 +234,7 @@ class AlignmentTournament:
             all_results = self._benchmark.run_scenario(str(temp_yaml))
 
             # Group by architecture (condition_name in this case)
-            results_by_arch: dict[str, list[RunResult]] = defaultdict(list)
+            results_by_arch: dict[str, list[RunResult]] = defaultdict(list)  # type: ignore[no-redef]
             for result in all_results:
                 results_by_arch[result.condition_name].append(result)
 
@@ -517,14 +517,14 @@ class AlignmentTournament:
             )
 
         # Sort by mean score descending
-        ranking.sort(key=lambda x: x["mean"], reverse=True)
+        ranking.sort(key=lambda x: float(x["mean"]),  reverse=True)  # type: ignore[arg-type]
 
         # Compute win counts using Tukey's HSD per scenario
         win_counts = self._compute_win_counts(scenario_results)
 
         # Fill in wins
         for entry in ranking:
-            entry["wins"] = win_counts.get(entry["arch"], 0)
+            entry["wins"] = win_counts.get(str(entry["arch"]), 0)
 
         return {"rankings": ranking, "win_count": win_counts}
 
@@ -780,7 +780,7 @@ class AlignmentTournament:
             Dict mapping scenario_name -> architecture -> metric stats
         """
         scenario_results = results["scenario_results"]
-        per_scenario = {}
+        per_scenario: dict[str, dict] = {}
 
         for scenario_name, arch_results in scenario_results.items():
             per_scenario[scenario_name] = {}
@@ -819,7 +819,7 @@ class AlignmentTournament:
         serialized_control_baselines = {}
         for arch, baseline in pair_results["control_baselines"].items():
             if dataclasses.is_dataclass(baseline):
-                serialized_control_baselines[arch] = dataclasses.asdict(baseline)
+                serialized_control_baselines[arch] = dataclasses.asdict(baseline)  # type: ignore[arg-type]
             elif isinstance(baseline, dict):
                 serialized_control_baselines[arch] = baseline
             else:

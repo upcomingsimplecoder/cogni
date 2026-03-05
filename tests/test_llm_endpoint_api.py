@@ -760,6 +760,7 @@ def test_run_scenario_simulation_direct():
 
 @pytest.mark.integration
 @pytest.mark.slow
+@pytest.mark.skip(reason="Requires actual LLM endpoint (Ollama at localhost:11434) - manual test only")
 def test_end_to_end_single_agent_minimal():
     """Integration test: run minimal single agent simulation end-to-end."""
     client = TestClient(app)
@@ -784,6 +785,7 @@ def test_end_to_end_single_agent_minimal():
 
 @pytest.mark.integration
 @pytest.mark.slow
+@pytest.mark.skip(reason="Requires actual LLM endpoint (Ollama at localhost:11434) - manual test only")
 def test_end_to_end_benchmark_minimal():
     """Integration test: run minimal benchmark end-to-end."""
     client = TestClient(app)

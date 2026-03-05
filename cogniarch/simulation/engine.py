@@ -1368,18 +1368,18 @@ class SimulationEngine:
             member_positions = {}
             for member_id in coalition.members:
                 # member_id is a string, need to find matching agent
-                agent = agent_lookup.get(member_id)
-                if agent:
-                    member_positions[member_id] = (agent.x, agent.y)
+                member_agent = agent_lookup.get(member_id)
+                if member_agent is not None:
+                    member_positions[member_id] = (member_agent.x, member_agent.y)
 
             coalition.cohesion = coordinator.calculate_cohesion(coalition, member_positions)
 
             # Build social memories dict for trust checking
             social_memories = {}
             for member_id in coalition.members:
-                agent = agent_lookup.get(member_id)
-                if agent:
-                    mem = self.registry.get_memory(agent.agent_id)
+                member_agent = agent_lookup.get(member_id)
+                if member_agent is not None:
+                    mem = self.registry.get_memory(member_agent.agent_id)
                     if mem:
                         _, social = mem
                         social_memories[member_id] = social
@@ -1506,15 +1506,19 @@ class SimulationEngine:
 
         # Signal 2: Delayed fitness (available after lookback window)
         delayed = 0.0
-        has_delayed = fitness_delta is not None
-        if has_delayed:
+        if fitness_delta is not None:
             delayed = max(-1.0, min(1.0, fitness_delta * 5.0))
+            has_delayed = True
+        else:
+            has_delayed = False
 
         # Signal 3: Calibration (available after classifier scores)
         calibration = 0.5  # neutral default
-        has_calibration = threat_error is not None
-        if has_calibration:
+        if threat_error is not None:
             calibration = 1.0 - min(1.0, threat_error)
+            has_calibration = True
+        else:
+            has_calibration = False
 
         # Weighted composite with renormalization
         w_immediate = 0.5

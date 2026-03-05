@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import random
 from dataclasses import dataclass, field
+from typing import Any
 
 
 @dataclass
@@ -29,7 +30,7 @@ class DecisionThresholds:
     _attempt_counts: dict[str, int] = field(default_factory=dict, repr=False)
 
     # Map from action type to threshold field name
-    THRESHOLD_MAP: dict[str, str] = field(default=None, init=False, repr=False)
+    THRESHOLD_MAP: dict[str, str] | None = field(default=None, init=False, repr=False)
 
     def __post_init__(self):
         self.THRESHOLD_MAP = {
@@ -40,7 +41,7 @@ class DecisionThresholds:
             "explore": "explore_curiosity",
         }
 
-    def export_state(self) -> dict[str, float]:
+    def export_state(self) -> dict[str, Any]:
         """Export threshold values for serialization."""
         return {
             "flee_threat": self.flee_threat,

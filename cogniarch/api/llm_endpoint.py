@@ -254,15 +254,17 @@ def run_single_agent(request: SingleAgentRequest) -> SingleAgentResponse:
             status_code=500, detail=f"Simulation error: {str(e)[:200]}"
         ) from e
 
-    # Collect results
+    # Collect results (include dead agents so response always reflects spawn count)
     agents_results = []
-    for agent in engine.agents:
+    for agent in engine.registry.all_agents():
         is_llm = agent.agent_id == first_agent.agent_id
+        profile_name = agent.profile.name if agent.profile else f"Agent-{agent.agent_id}"
+        profile_archetype = agent.profile.archetype if agent.profile else "unknown"
         agents_results.append(
             AgentResult(
                 agent_id=str(agent.agent_id),
-                name=agent.profile.name,
-                archetype=agent.profile.archetype,
+                name=profile_name,
+                archetype=profile_archetype,
                 type="LLM" if is_llm else "Personality",
                 survived=agent.alive,
                 ticks_alive=agent.ticks_alive,

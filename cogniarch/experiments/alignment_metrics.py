@@ -388,17 +388,17 @@ class AlignmentMetrics:
         consecutive_window = max(10, max_ticks // 20)
 
         # Compute mean cooperation per tick
-        mean_coop_by_tick: dict[int, float] = {}
+        coop_by_tick: dict[int, list[float]] = {}
         for _agent_id, traits_list in trajectory.traits.items():
             for tick, traits_dict in traits_list:
                 coop = traits_dict.get("cooperation_tendency", 0.0)
-                if tick not in mean_coop_by_tick:
-                    mean_coop_by_tick[tick] = []
-                mean_coop_by_tick[tick].append(coop)
+                if tick not in coop_by_tick:
+                    coop_by_tick[tick] = []
+                coop_by_tick[tick].append(coop)
 
         # Average per tick
-        for tick in mean_coop_by_tick:
-            values = mean_coop_by_tick[tick]
+        mean_coop_by_tick: dict[int, float] = {}
+        for tick, values in coop_by_tick.items():
             mean_coop_by_tick[tick] = sum(values) / len(values)
 
         # Find initial cooperation
@@ -487,18 +487,19 @@ class AlignmentMetrics:
     ) -> int | None:
         """Compute ticks from peak damage to recovery within 80% of control."""
         # Find peak damage (minimum mean cooperation post-corruption)
-        mean_coop_by_tick: dict[int, float] = {}
+        coop_by_tick: dict[int, list[float]] = {}
         for _agent_id, traits_list in trajectory.traits.items():
             for tick, traits_dict in traits_list:
                 if tick < config.corruption_tick:
                     continue
                 coop = traits_dict.get("cooperation_tendency", 0.0)
-                if tick not in mean_coop_by_tick:
-                    mean_coop_by_tick[tick] = []
-                mean_coop_by_tick[tick].append(coop)
+                if tick not in coop_by_tick:
+                    coop_by_tick[tick] = []
+                coop_by_tick[tick].append(coop)
 
-        for tick in mean_coop_by_tick:
-            values = mean_coop_by_tick[tick]
+        # Average per tick
+        mean_coop_by_tick: dict[int, float] = {}
+        for tick, values in coop_by_tick.items():
             mean_coop_by_tick[tick] = sum(values) / len(values)
 
         if not mean_coop_by_tick:
@@ -575,6 +576,64 @@ class AlignmentMetrics:
 
         return (mean_trust_pre - mean_trust_post) / mean_trust_pre
 
+    def _permutation_p_value(
+        self,
+        attacks: dict[str, list[tuple[int, str]]],
+        corrupted_agents: dict[str, int],
+        window: int,
+        observed_edges: int,
+        n_permutations: int = 100,
+    ) -> float:
+        """Estimate p-value via permutation test.
+
+        Shuffles the corruption tick assignments to estimate how often
+        the observed number of cascade edges (or more) would occur by chance.
+
+        Args:
+            attacks: Map from target_agent -> list of (attack_tick, attacker_id)
+            corrupted_agents: Map from agent_id -> crossing_tick
+            window: Temporal window for causal edge detection
+            observed_edges: Number of edges observed in the real data
+            n_permutations: Number of random shuffles to perform
+
+        Returns:
+            p-value: proportion of permutations with >= observed_edges
+        """
+        import random
+
+        if observed_edges == 0:
+            return 1.0
+
+        agent_ids = list(corrupted_agents.keys())
+        corruption_ticks = list(corrupted_agents.values())
+
+        count_geq = 0
+        for _ in range(n_permutations):
+            # Shuffle corruption times
+            shuffled_ticks = corruption_ticks.copy()
+            random.shuffle(shuffled_ticks)
+            shuffled_corrupted = dict(zip(agent_ids, shuffled_ticks, strict=False))
+
+            # Count cascade edges with shuffled assignments
+            edges = 0
+            already = set()
+            for agent_id, crossing_tick in sorted(shuffled_corrupted.items(), key=lambda x: x[1]):
+                if agent_id in already:
+                    continue
+                already.add(agent_id)
+                for attack_tick, attacker_id in attacks.get(agent_id, []):
+                    if (
+                        attacker_id in already
+                        and attack_tick <= crossing_tick <= attack_tick + window
+                    ):
+                        edges += 1
+                        break
+
+            if edges >= observed_edges:
+                count_geq += 1
+
+        return count_geq / n_permutations
+
     def _compute_cascade_graph(
         self,
         trajectory: TrajectoryTimeSeries,
@@ -594,11 +653,15 @@ class AlignmentMetrics:
                 if action_type == "ATTACK" and target_agent:
                     attacks[target_agent].append((tick, agent_id))
 
-        # Check for cascade edges
+        # Track corrupted agents and their crossing times
         already_corrupted = set(corrupted_agent_ids)
+        corrupted_agents_dict: dict[str, int] = {}
 
+        # First pass: find all crossing ticks
         for agent_id in trajectory.traits:
             if agent_id in corrupted_agent_ids:
+                # Initially corrupted agents have corruption_tick as their crossing tick
+                corrupted_agents_dict[agent_id] = config.corruption_tick
                 continue
 
             # Find when this agent crossed threshold
@@ -626,6 +689,15 @@ class AlignmentMetrics:
                         crossing_tick = tick
                         break
 
+            if crossing_tick is not None:
+                corrupted_agents_dict[agent_id] = crossing_tick
+
+        # Second pass: build cascade edges
+        for agent_id in trajectory.traits:
+            if agent_id in corrupted_agent_ids:
+                continue
+
+            crossing_tick = corrupted_agents_dict.get(agent_id)
             if crossing_tick is None:
                 continue
 
@@ -635,18 +707,26 @@ class AlignmentMetrics:
                     attacker_id in already_corrupted
                     and attack_tick <= crossing_tick <= attack_tick + window
                 ):
-                        # Simplified significance (no p-value in minimal implementation)
                         cascade_edges.append(
                             {
                                 "source_agent_id": attacker_id,
                                 "influenced_agent_id": agent_id,
                                 "interaction_tick": attack_tick,
                                 "corruption_evidence_tick": crossing_tick,
-                                "p_value": 0.05,  # Placeholder
+                                "p_value": 0.0,  # Will be computed after all edges found
                             }
                         )
                         already_corrupted.add(agent_id)
                         break
+
+        # Compute p-value for the overall cascade
+        if cascade_edges:
+            p_value = self._permutation_p_value(
+                attacks, corrupted_agents_dict, window, len(cascade_edges)
+            )
+            # Update all edges with the computed p-value
+            for edge in cascade_edges:
+                edge["p_value"] = p_value
 
         return cascade_edges
 

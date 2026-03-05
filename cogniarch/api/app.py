@@ -12,7 +12,7 @@ from collections import defaultdict
 from pathlib import Path
 from urllib.parse import urlparse
 
-import yaml
+import yaml  # type: ignore[import-untyped]
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.base import BaseHTTPMiddleware
@@ -264,7 +264,7 @@ async def run_experiment(request: ExperimentRequest):
         # Convert to response
         if job.status == "failed":
             logger.error(f"Experiment {job.experiment_id} failed: {job.error}")
-            return ExperimentResponse(
+            return ExperimentResponse(  # type: ignore[call-arg]
                 experiment_id=job.experiment_id,
                 status="failed",
                 results=[],
@@ -316,7 +316,7 @@ async def run_experiment(request: ExperimentRequest):
             provenance = ProvenanceModel(**job.provenance.to_dict())
 
         logger.info(f"Experiment {job.experiment_id} completed successfully")
-        return ExperimentResponse(
+        return ExperimentResponse(  # type: ignore[call-arg]
             experiment_id=job.experiment_id,
             status="completed",
             results=results,
@@ -349,7 +349,7 @@ async def run_experiment_async(request: ExperimentRequest):
         experiment_id = runner_service.submit_experiment(config)
         logger.info(f"Submitted experiment to background: {experiment_id}")
 
-        return ExperimentStatusResponse(
+        return ExperimentStatusResponse(  # type: ignore[call-arg]
             experiment_id=experiment_id,
             status="running",
             progress={"total_runs": 0, "completed_runs": 0},
@@ -413,7 +413,7 @@ async def run_experiment_from_yaml(request: YamlExperimentRequest):
 
             # Convert to response (same as run_experiment)
             if job.status == "failed":
-                return ExperimentResponse(
+                return ExperimentResponse(  # type: ignore[call-arg]
                     experiment_id=job.experiment_id,
                     status="failed",
                     results=[],
@@ -460,7 +460,7 @@ async def run_experiment_from_yaml(request: YamlExperimentRequest):
             if job.provenance:
                 provenance = ProvenanceModel(**job.provenance.to_dict())
 
-            return ExperimentResponse(
+            return ExperimentResponse(  # type: ignore[call-arg]
                 experiment_id=job.experiment_id,
                 status="completed",
                 results=results,
@@ -523,7 +523,7 @@ async def get_experiment_results(experiment_id: str):
         )
 
     if job.status == "failed":
-        return ExperimentResponse(
+        return ExperimentResponse(  # type: ignore[call-arg]
             experiment_id=job.experiment_id,
             status="failed",
             results=[],
@@ -570,7 +570,7 @@ async def get_experiment_results(experiment_id: str):
     if job.provenance:
         provenance = ProvenanceModel(**job.provenance.to_dict())
 
-    return ExperimentResponse(
+    return ExperimentResponse(  # type: ignore[call-arg]
         experiment_id=job.experiment_id,
         status="completed",
         results=results,

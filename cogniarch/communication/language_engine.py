@@ -149,12 +149,17 @@ class LanguageEngine:
 
         Creates an empty lexicon and communication history.
 
+        If the agent is already registered, preserves their existing state.
+
         Args:
             agent_id: String agent identifier
         """
-        if agent_id not in self._lexicons:
-            self._lexicons[agent_id] = Lexicon(agent_id)
-            self._communication_history[agent_id] = []
+        # Don't overwrite existing state on re-registration (checkpoint restore)
+        if agent_id in self._lexicons:
+            return
+
+        self._lexicons[agent_id] = Lexicon(agent_id)
+        self._communication_history[agent_id] = []
 
     def unregister_agent(self, agent_id: str) -> None:
         """Mark agent as inactive. Keep data for analysis."""
@@ -805,3 +810,164 @@ class LanguageEngine:
     def snapshots(self) -> list[LanguageSnapshot]:
         """All language snapshots across the simulation."""
         return self._snapshots
+
+    def export_state(self) -> dict[str, Any]:
+        """Export full language state for serialization.
+
+        Returns:
+            Dict containing all per-agent lexicons, conventions, and history
+        """
+        return {
+            "lexicons": {
+                aid: lex.export_state() if hasattr(lex, "export_state") else {}
+                for aid, lex in self._lexicons.items()
+            },
+            "communication_history": {
+                aid: [
+                    {
+                        "message": {
+                            "sender_id": outcome.message.sender_id,
+                            "receiver_id": outcome.message.receiver_id,
+                            "symbols": list(outcome.message.symbols),
+                            "context": outcome.message.context,
+                            "tick": outcome.message.tick,
+                            "energy_cost": outcome.message.energy_cost,
+                        },
+                        "intended_meanings": [
+                            {"type": m.meaning_type.value, "referent": m.referent}
+                            for m in outcome.intended_meanings
+                        ],
+                        "interpreted_meanings": [
+                            {"type": m.meaning_type.value, "referent": m.referent} if m else None
+                            for m in outcome.interpreted_meanings
+                        ],
+                        "success": outcome.success,
+                        "tick": outcome.tick,
+                    }
+                    for outcome in history
+                ]
+                for aid, history in self._communication_history.items()
+            },
+            "conventions": {
+                key: {
+                    "symbol_form": conv.symbol_form,
+                    "meaning": {"type": conv.meaning.meaning_type.value, "referent": conv.meaning.referent},
+                    "adopters": list(conv.adopters),
+                    "first_observed_tick": conv.first_observed_tick,
+                }
+                for key, conv in self._conventions.items()
+            },
+            "all_symbols": {
+                form: {
+                    "form": sym.form,
+                    "created_tick": sym.created_tick,
+                    "creator_id": sym.creator_id,
+                    "times_used": sym.times_used,
+                    "times_understood": sym.times_understood,
+                }
+                for form, sym in self._all_symbols.items()
+            },
+            "snapshots": [
+                {
+                    "tick": s.tick,
+                    "total_vocabulary": s.total_vocabulary,
+                    "unique_symbols": s.unique_symbols,
+                    "convention_count": s.convention_count,
+                    "avg_agreement": s.avg_agreement,
+                    "communication_success_rate": s.communication_success_rate,
+                    "dialect_count": s.dialect_count,
+                    "innovations_this_tick": s.innovations_this_tick,
+                    "adoptions_this_tick": s.adoptions_this_tick,
+                    "deaths_this_tick": s.deaths_this_tick,
+                }
+                for s in self._snapshots
+            ],
+        }
+
+    def import_state(self, data: dict[str, Any]) -> None:
+        """Import language state from serialized data.
+
+        Args:
+            data: Exported state dict from export_state()
+        """
+        from cogniarch.communication.language import Lexicon, SharedConvention, Symbol, SymbolMeaning
+
+        # Restore lexicons
+        for aid, lex_data in data.get("lexicons", {}).items():
+            lex = Lexicon(aid)
+            if hasattr(lex, "import_state") and lex_data:
+                lex.import_state(lex_data)
+            self._lexicons[aid] = lex
+
+        # Restore communication history
+        for aid, history_data in data.get("communication_history", {}).items():
+            history = []
+            for outcome_data in history_data:
+                msg_data = outcome_data["message"]
+                msg = SymbolMessage(
+                    sender_id=msg_data["sender_id"],
+                    receiver_id=msg_data["receiver_id"],
+                    symbols=tuple(msg_data["symbols"]),
+                    context=msg_data["context"],
+                    tick=msg_data["tick"],
+                    energy_cost=msg_data["energy_cost"],
+                )
+                intended = [
+                    SymbolMeaning(MeaningType(m["type"]), m["referent"])
+                    for m in outcome_data["intended_meanings"]
+                ]
+                interpreted = [
+                    SymbolMeaning(MeaningType(m["type"]), m["referent"]) if m else None
+                    for m in outcome_data["interpreted_meanings"]
+                ]
+                outcome = CommunicationOutcome(
+                    message=msg,
+                    intended_meanings=intended,
+                    interpreted_meanings=interpreted,
+                    success=outcome_data["success"],
+                    tick=outcome_data["tick"],
+                )
+                history.append(outcome)
+            self._communication_history[aid] = history
+
+        # Restore conventions
+        for key, conv_data in data.get("conventions", {}).items():
+            meaning = SymbolMeaning(
+                MeaningType(conv_data["meaning"]["type"]),
+                conv_data["meaning"]["referent"],
+            )
+            conv = SharedConvention(
+                symbol_form=conv_data["symbol_form"],
+                meaning=meaning,
+                adopters=set(conv_data["adopters"]),
+                first_observed_tick=conv_data["first_observed_tick"],
+            )
+            self._conventions[key] = conv
+
+        # Restore all symbols
+        for form, sym_data in data.get("all_symbols", {}).items():
+            sym = Symbol(
+                form=sym_data["form"],
+                created_tick=sym_data["created_tick"],
+                creator_id=sym_data["creator_id"],
+            )
+            sym.times_used = sym_data["times_used"]
+            sym.times_understood = sym_data["times_understood"]
+            self._all_symbols[form] = sym
+
+        # Restore snapshots
+        self._snapshots = []
+        for snap_data in data.get("snapshots", []):
+            snapshot = LanguageSnapshot(
+                tick=snap_data["tick"],
+                total_vocabulary=snap_data["total_vocabulary"],
+                unique_symbols=snap_data["unique_symbols"],
+                convention_count=snap_data["convention_count"],
+                avg_agreement=snap_data["avg_agreement"],
+                communication_success_rate=snap_data["communication_success_rate"],
+                dialect_count=snap_data["dialect_count"],
+                innovations_this_tick=snap_data["innovations_this_tick"],
+                adoptions_this_tick=snap_data["adoptions_this_tick"],
+                deaths_this_tick=snap_data["deaths_this_tick"],
+            )
+            self._snapshots.append(snapshot)

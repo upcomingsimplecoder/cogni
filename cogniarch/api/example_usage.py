@@ -5,7 +5,7 @@ This script demonstrates how to interact with the API using the requests library
 
 import time
 
-import requests
+import requests  # type: ignore[import-untyped]
 
 # API base URL (adjust if running on different host/port)
 BASE_URL = "http://localhost:8000"
