@@ -34,6 +34,9 @@ _STRATEGY_TO_ARCHITECTURE = {
     "MetacognitiveMonitorStrategy": "metacognitive",
     "AdaptiveResponseStrategy": "adaptive",
     "PersonalityStrategy": "base",
+    "PlanningStrategy": "planning",
+    "MimeticStrategy": "mimetic",
+    "QuarantineStrategy": "quarantine",
 }
 
 
@@ -374,6 +377,28 @@ class TrajectoryRecorder:
                                 }
                             )
 
+        # Effectiveness scoring data
+        effectiveness_classifier_accuracy = 0.5
+        effectiveness_router_quality_data: dict = {}
+        if hasattr(engine, "effectiveness_engine") and engine.effectiveness_engine:
+            aid = str(agent_record.agent_id)
+            classifier_acc = (
+                engine.effectiveness_engine.get_classifier_calibration(aid)
+            )
+            effectiveness_classifier_accuracy = classifier_acc
+            router_quality = (
+                engine.effectiveness_engine.get_architecture_weights()
+            )
+            effectiveness_router_quality_data = router_quality
+
+        # Metacognition FOK confidence (numeric value)
+        metacog_fok_confidence = 0.5
+        if hasattr(engine, "metacognition_engine") and engine.metacognition_engine:
+            aid = str(agent_record.agent_id)
+            mc_state = engine.metacognition_engine.get_agent_state(aid)
+            if mc_state and hasattr(mc_state, "self_model") and mc_state.self_model:
+                metacog_fok_confidence = getattr(mc_state.self_model, "current_fok", 0.5)
+
         # Determine per-agent architecture
         agent_architecture = ""
         if loop:
@@ -428,6 +453,9 @@ class TrajectoryRecorder:
             metacog_deliberation_invoked=metacog_deliberation_invoked,
             plan_state=plan_state_data,
             language_symbols=language_symbols_data,
+            effectiveness_classifier_accuracy=effectiveness_classifier_accuracy,
+            effectiveness_router_quality=effectiveness_router_quality_data,
+            metacog_fok_confidence=metacog_fok_confidence,
         )
 
     def _build_emergence_snapshot(self, event: Any, tick: int) -> EmergenceSnapshot:

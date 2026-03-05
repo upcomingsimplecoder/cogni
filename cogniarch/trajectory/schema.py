@@ -106,6 +106,13 @@ class AgentSnapshot:
         default_factory=list
     )  # [{form, meaning, success_rate, times_used, strength}]
 
+    # Effectiveness scoring data
+    effectiveness_classifier_accuracy: float = 0.5  # classifier calibration score
+    effectiveness_router_quality: dict = field(default_factory=dict)
+
+    # Metacognition FOK numeric value (extends existing boolean flag)
+    metacog_fok_confidence: float = 0.5  # feeling-of-knowing confidence level
+
     def to_dict(self) -> dict:
         """Convert to dictionary."""
         return asdict(self)
