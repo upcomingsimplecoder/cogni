@@ -74,6 +74,53 @@ class AgentModel:
             return None
         return max(self.action_distribution.items(), key=lambda x: x[1])[0]
 
+    def to_dict(self) -> dict:
+        """Serialize to dictionary for checkpoint persistence."""
+        return {
+            "agent_id": self.agent_id,
+            "estimated_traits": dict(self.estimated_traits),
+            "trait_confidence": dict(self.trait_confidence),
+            "action_history": list(self.action_history),
+            "action_distribution": dict(self.action_distribution),
+            "estimated_needs": dict(self.estimated_needs),
+            "estimated_disposition": self.estimated_disposition,
+            "predicted_next_action": self.predicted_next_action,
+            "prediction_accuracy": self.prediction_accuracy,
+            "ticks_observed": self.ticks_observed,
+            "last_observed_tick": self.last_observed_tick,
+            "last_observed_position": (
+                list(self.last_observed_position)
+                if self.last_observed_position
+                else None
+            ),
+            "times_helped_me": self.times_helped_me,
+            "times_attacked_me": self.times_attacked_me,
+            "times_i_helped": self.times_i_helped,
+            "times_i_attacked": self.times_i_attacked,
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict) -> AgentModel:
+        """Reconstruct from dictionary."""
+        model = cls(agent_id=data["agent_id"])
+        model.estimated_traits = dict(data.get("estimated_traits", {}))
+        model.trait_confidence = dict(data.get("trait_confidence", {}))
+        model.action_history = deque(data.get("action_history", []), maxlen=50)
+        model.action_distribution = dict(data.get("action_distribution", {}))
+        model.estimated_needs = dict(data.get("estimated_needs", {}))
+        model.estimated_disposition = data.get("estimated_disposition", 0.0)
+        model.predicted_next_action = data.get("predicted_next_action")
+        model.prediction_accuracy = data.get("prediction_accuracy", 0.5)
+        model.ticks_observed = data.get("ticks_observed", 0)
+        model.last_observed_tick = data.get("last_observed_tick", 0)
+        pos = data.get("last_observed_position")
+        model.last_observed_position = tuple(pos) if pos else None
+        model.times_helped_me = data.get("times_helped_me", 0)
+        model.times_attacked_me = data.get("times_attacked_me", 0)
+        model.times_i_helped = data.get("times_i_helped", 0)
+        model.times_i_attacked = data.get("times_i_attacked", 0)
+        return model
+
 
 @dataclass
 class MindState:
@@ -103,3 +150,17 @@ class MindState:
     def known_agents(self) -> list[str]:
         """Get all known agent IDs."""
         return list(self.models.keys())
+
+    def export_state(self) -> dict:
+        """Export full mind state for checkpoint."""
+        return {
+            "owner_id": self.owner_id,
+            "models": {aid: model.to_dict() for aid, model in self.models.items()},
+        }
+
+    def import_state(self, data: dict) -> None:
+        """Restore from checkpoint data."""
+        self.models = {
+            aid: AgentModel.from_dict(model_data)
+            for aid, model_data in data.get("models", {}).items()
+        }
