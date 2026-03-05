@@ -114,7 +114,7 @@ def cmd_list(args: argparse.Namespace) -> None:
     )
 
     if not runs:
-        print("No runs found. Try: python -m src.analysis catalog")
+        print("No runs found. Try: python -m cogniarch.analysis catalog")
         catalog.close()
         return
 

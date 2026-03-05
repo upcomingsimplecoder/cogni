@@ -421,6 +421,12 @@ class EffectivenessEngine:
             ],
             "quality_scores": dict(self._quality_scores),
             "classifier_accuracy": dict(self._classifier_accuracy),
+            "fitness_snapshots": {
+                aid: snapshots for aid, snapshots in self._fitness_snapshots.items()
+            },
+            "pending_predictions": {
+                aid: list(pred) for aid, pred in self._pending_predictions.items()
+            },
         }
 
     def import_state(self, data: dict) -> None:
@@ -443,3 +449,15 @@ class EffectivenessEngine:
 
         # Classifier accuracy
         self._classifier_accuracy = dict(data.get("classifier_accuracy", {}))
+
+        # Restore fitness snapshots (backward compat: may not exist in old checkpoints)
+        self._fitness_snapshots = {
+            aid: [tuple(s) for s in snapshots]
+            for aid, snapshots in data.get("fitness_snapshots", {}).items()
+        }
+
+        # Restore pending predictions
+        self._pending_predictions = {
+            aid: tuple(pred)
+            for aid, pred in data.get("pending_predictions", {}).items()
+        }

@@ -8,10 +8,18 @@ from __future__ import annotations
 
 import json
 from dataclasses import asdict, dataclass
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, TypedDict
 
 if TYPE_CHECKING:
     from cogniarch.trajectory.schema import TrajectoryDataset
+
+
+class _DeathSpikeRecord(TypedDict):
+    """Internal record for death spike detection."""
+
+    trigger_tick: int
+    agents_dying: list[str]
+    death_rate: float
 
 
 @dataclass
@@ -343,7 +351,7 @@ class PhenomenaComputer:
         alive_counts = [(tick, len(tick_alive_count[tick])) for tick in sorted_ticks]
 
         # Detect death spikes: drops of >=2 agents within 5 ticks
-        death_spikes = []
+        death_spikes: list[_DeathSpikeRecord] = []
 
         for i in range(len(alive_counts)):
             current_tick, current_alive = alive_counts[i]
@@ -374,9 +382,9 @@ class PhenomenaComputer:
         signatures = []
 
         for spike in death_spikes:
-            spike_trigger_tick: int = spike["trigger_tick"]  # type: ignore[assignment]
-            spike_agents_dying: list[str] = spike["agents_dying"]  # type: ignore[assignment]
-            spike_death_rate: float = spike["death_rate"]  # type: ignore[assignment]
+            spike_trigger_tick: int = spike["trigger_tick"]
+            spike_agents_dying: list[str] = spike["agents_dying"]
+            spike_death_rate: float = spike["death_rate"]
 
             # Look back 10 ticks before the spike
             lookback_start = spike_trigger_tick - 10

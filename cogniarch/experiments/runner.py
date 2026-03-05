@@ -141,6 +141,9 @@ class ExperimentRunner:
         # Create engine
         engine = SimulationEngine(sim_config)
 
+        # Setup agents FIRST (before recording metadata)
+        engine.setup_multi_agent()
+
         # Setup trajectory recording if enabled
         trajectory_path = None
         recorder = None
@@ -155,11 +158,8 @@ class ExperimentRunner:
                 output_dir=str(Path(self.config.output_dir) / "trajectories"),
                 run_id=run_id,
             )
-            recorder.start_run(engine)
+            recorder.start_run(engine)  # Now agents exist, metadata is correct
             trajectory_path = str(recorder.output_dir)
-
-        # Setup agents
-        engine.setup_multi_agent()
 
         # Run simulation
         start_time = time.time()
@@ -579,7 +579,14 @@ class ExperimentRunner:
             return total_variance
 
         else:
-            # Unknown metric
+            # Unknown metric - warn so typos in YAML configs are caught
+            import warnings
+
+            warnings.warn(
+                f"Unknown metric '{name}' in experiment config. "
+                f"Returning 0.0. Check for typos in your YAML metrics list.",
+                stacklevel=2,
+            )
             return 0.0
 
     def _execute_hooks(

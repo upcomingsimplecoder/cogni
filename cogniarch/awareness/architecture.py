@@ -178,10 +178,30 @@ def build_awareness_loop(
     from cogniarch.cognition.strategies.personality import PersonalityStrategy
 
     architectures = get_architectures()
+
+    # Check plugin registry for strategies not in built-in architectures
+    if architecture_name not in architectures:
+        from cogniarch.plugins.registry import PluginRegistry
+
+        plugin_strategy = PluginRegistry.get_strategy(architecture_name)
+        plugin_evaluation = PluginRegistry.get_evaluation(architecture_name)
+        if plugin_strategy is not None:
+            # Create architecture from plugin strategy
+            strategy = plugin_strategy()
+            evaluation = plugin_evaluation() if plugin_evaluation else ReflectionModule()
+            return AwarenessLoop(
+                agent=agent,
+                strategy=strategy,
+                perception=SensationModule(),
+                evaluation=evaluation,
+                deliberation=None,
+            )
+
     if architecture_name not in architectures:
         raise ValueError(
             f"Unknown architecture: {architecture_name}. "
-            f"Available: {', '.join(architectures.keys())}"
+            f"Available: {', '.join(architectures.keys())}. "
+            f"No matching plugin strategy found either."
         )
 
     arch = architectures[architecture_name]

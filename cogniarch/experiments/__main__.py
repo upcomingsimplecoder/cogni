@@ -362,9 +362,9 @@ def run_benchmark(args: argparse.Namespace) -> None:
         print("Error: Must specify --suite, --scenario, or --report")
         print()
         print("Usage:")
-        print("  python -m src.experiments benchmark --suite experiments/benchmarks/")
+        print("  python -m cogniarch.experiments benchmark --suite experiments/benchmarks/")
         print(
-            "  python -m src.experiments benchmark --scenario "
+            "  python -m cogniarch.experiments benchmark --scenario "
             "experiments/benchmarks/01_survival_baseline.yaml"
         )
         print("  python -m src.experiments benchmark --report data/experiments/benchmarks/")

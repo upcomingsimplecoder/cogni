@@ -5,10 +5,24 @@ Compute statistical correlations between personality traits and behavioral outco
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, TypedDict
 
 if TYPE_CHECKING:
     from cogniarch.trajectory.schema import TrajectoryDataset
+
+
+class _AgentTraitRecord(TypedDict):
+    """Record of agent traits and survival duration."""
+
+    traits: dict[str, float]
+    survival: int
+
+
+class _AgentFullRecord(TypedDict):
+    """Record of agent traits and action frequencies."""
+
+    traits: dict[str, float]
+    actions: dict[str, float]
 
 
 class TraitBehaviorAnalyzer:
@@ -31,7 +45,7 @@ class TraitBehaviorAnalyzer:
         action_types = set(s.action_type for s in dataset.agent_snapshots)
 
         # For each agent, compute average trait values and action frequencies
-        agent_data = {}
+        agent_data: dict[str, _AgentFullRecord] = {}
         for agent_id in agent_ids:
             agent_snapshots = [s for s in dataset.agent_snapshots if s.agent_id == agent_id]
 
@@ -76,7 +90,7 @@ class TraitBehaviorAnalyzer:
             trait_names = list(dataset.agent_snapshots[0].traits.keys())
 
         # For each agent, compute average traits and survival duration
-        agent_data = []
+        agent_data: list[_AgentTraitRecord] = []
         for agent_id in agent_ids:
             agent_snapshots = [s for s in dataset.agent_snapshots if s.agent_id == agent_id]
             if not agent_snapshots:
@@ -95,11 +109,11 @@ class TraitBehaviorAnalyzer:
 
         # Compute correlation for each trait
         result = {}
-        survival_values = [float(ad["survival"]) for ad in agent_data]  # type: ignore[arg-type]
+        survival_values = [float(ad["survival"]) for ad in agent_data]
 
         for trait in trait_names:
-            trait_values_raw = [ad["traits"][trait] for ad in agent_data]  # type: ignore[index]
-            trait_values = [float(v) for v in trait_values_raw]  # type: ignore[arg-type]
+            trait_values_raw = [ad["traits"][trait] for ad in agent_data]
+            trait_values = [float(v) for v in trait_values_raw]
             correlation = self._pearson_correlation(trait_values, survival_values)
             result[trait] = correlation
 
@@ -111,7 +125,7 @@ class TraitBehaviorAnalyzer:
         Returns: {"cooperation_tendency": 0.72, "curiosity": 0.35, ...}
         """
         # Aggregate all agent data across runs
-        all_agent_data = []
+        all_agent_data: list[_AgentTraitRecord] = []
 
         for dataset in datasets:
             agent_ids = set(s.agent_id for s in dataset.agent_snapshots)
@@ -141,7 +155,7 @@ class TraitBehaviorAnalyzer:
             return {}
 
         # Find the top 25% survivors
-        all_agent_data.sort(key=lambda x: float(x["survival"]), reverse=True)  # type: ignore[arg-type]
+        all_agent_data.sort(key=lambda x: float(x["survival"]), reverse=True)
         top_quartile_count = max(1, len(all_agent_data) // 4)
         top_survivors = all_agent_data[:top_quartile_count]
 
@@ -154,8 +168,8 @@ class TraitBehaviorAnalyzer:
         optimal_profile = {}
 
         for trait in trait_names:
-            values_raw = [ad["traits"][trait] for ad in top_survivors]  # type: ignore[index]
-            values = [float(v) for v in values_raw]  # type: ignore[arg-type]
+            values_raw = [ad["traits"][trait] for ad in top_survivors]
+            values = [float(v) for v in values_raw]
             optimal_profile[trait] = sum(values) / len(values) if values else 0.5
 
         return optimal_profile
