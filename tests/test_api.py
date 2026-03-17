@@ -167,6 +167,10 @@ def test_health_check(client):
     data = response.json()
     assert data["status"] == "healthy"
     assert data["version"] == "0.2.0"
+    assert "running_experiments" in data
+    assert "max_concurrent" in data
+    assert isinstance(data["running_experiments"], int)
+    assert isinstance(data["max_concurrent"], int)
 
 
 # ========== Run Experiment (Sync) Tests ==========
@@ -1048,3 +1052,75 @@ def test_dev_mode_allows_requests_without_api_key(client):
     # The test client runs without AUTOCOG_API_KEY set, so all requests should pass
     response = client.get("/health")
     assert response.status_code == 200
+
+
+# ========== Request ID Middleware Tests ==========
+
+
+def test_request_id_header_generated_when_absent(client):
+    """Responses should carry X-Request-ID even when not supplied by the caller."""
+    response = client.get("/health")
+    assert response.status_code == 200
+    assert "x-request-id" in response.headers
+
+
+def test_request_id_header_echoed_when_supplied(client):
+    """When the caller provides X-Request-ID it must be echoed back unchanged."""
+    response = client.get("/health", headers={"X-Request-ID": "my-trace-id"})
+    assert response.status_code == 200
+    assert response.headers["x-request-id"] == "my-trace-id"
+
+
+def test_request_id_header_present_on_error_response(client):
+    """X-Request-ID must be present even on 404 responses."""
+    response = client.get("/experiments/does-not-exist/status")
+    assert response.status_code == 404
+    assert "x-request-id" in response.headers
+
+
+# ========== Health Running Experiments Count Tests ==========
+
+
+def test_health_running_experiments_reflects_active_jobs(client, running_job, monkeypatch):
+    """health.running_experiments should count jobs with status 'running'."""
+    mock_service = MagicMock()
+    mock_service._jobs = {
+        running_job.experiment_id: running_job,
+    }
+
+    from cogniarch.api import app as api_app
+
+    monkeypatch.setattr(api_app, "runner_service", mock_service)
+
+    response = client.get("/health")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["running_experiments"] == 1
+
+
+# ========== _job_to_experiment_response Helper Tests ==========
+
+
+def test_job_to_experiment_response_completed(completed_job):
+    """Helper should map a completed job to ExperimentResponse correctly."""
+    from cogniarch.api.app import _job_to_experiment_response
+
+    resp = _job_to_experiment_response(completed_job)
+    assert resp.status == "completed"
+    assert resp.experiment_id == "test-exp-123"
+    assert len(resp.results) == 1
+    assert resp.results[0].condition_name == "control"
+    assert resp.error is None
+
+
+def test_job_to_experiment_response_failed(failed_job):
+    """Helper should map a failed job to ExperimentResponse with error details."""
+    from cogniarch.api.app import _job_to_experiment_response
+
+    resp = _job_to_experiment_response(failed_job)
+    assert resp.status == "failed"
+    assert resp.experiment_id == "test-exp-789"
+    assert resp.results == []
+    assert resp.summaries == []
+    assert resp.error == "Something went wrong"
+

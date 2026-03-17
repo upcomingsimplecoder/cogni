@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import contextvars
 import hmac
 import logging
 import os
 import tempfile
 import threading
 import time
+import uuid
 from collections import defaultdict
 from pathlib import Path
 from urllib.parse import urlparse
@@ -233,8 +235,91 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
 
 app.add_middleware(RateLimitMiddleware)
 
+
+# ========== Request Correlation ID Middleware ==========
+
+_request_id_var: contextvars.ContextVar[str] = contextvars.ContextVar("request_id", default="")
+
+
+class RequestIDMiddleware(BaseHTTPMiddleware):
+    """Add X-Request-ID header to all requests for correlation."""
+
+    async def dispatch(self, request: Request, call_next):
+        request_id = request.headers.get("X-Request-ID", str(uuid.uuid4())[:12])
+        _request_id_var.set(request_id)
+        response = await call_next(request)
+        response.headers["X-Request-ID"] = request_id
+        return response
+
+
+# Add last so it runs first (Starlette processes middlewares in reverse order)
+app.add_middleware(RequestIDMiddleware)
+
 # Include LLM testing router
 app.include_router(llm_router, prefix="/llm", tags=["LLM"])
+
+
+# ========== Response Conversion Helper ==========
+
+
+def _job_to_experiment_response(job) -> ExperimentResponse:
+    """Convert an ExperimentJob to an ExperimentResponse."""
+    if job.status == "failed":
+        return ExperimentResponse(  # type: ignore[call-arg]
+            experiment_id=job.experiment_id,
+            status="failed",
+            results=[],
+            summaries=[],
+            error=job.error,
+        )
+
+    results = [
+        RunResultModel(
+            condition_name=r.condition_name,
+            replicate=r.replicate,
+            seed=r.seed,
+            metrics=r.metrics,
+            duration_seconds=r.duration_seconds,
+            trajectory_path=r.trajectory_path,
+        )
+        for r in (job.results or [])
+    ]
+
+    summaries = [
+        ConditionSummaryModel(
+            condition_name=s.condition_name,
+            n=s.n,
+            metrics={
+                metric_name: MetricStatsModel(**stats)
+                for metric_name, stats in s.metrics.items()
+            },
+        )
+        for s in (job.summaries or [])
+    ]
+
+    comparisons = [
+        PairwiseComparisonModel(
+            condition_a=c["condition_a"],
+            condition_b=c["condition_b"],
+            metric=c["metric"],
+            mean_diff=c["mean_diff"],
+            effect_size=c["effect_size"],
+        )
+        for c in (job.comparisons or [])
+    ]
+
+    provenance = None
+    if job.provenance:
+        provenance = ProvenanceModel(**job.provenance.to_dict())
+
+    return ExperimentResponse(  # type: ignore[call-arg]
+        experiment_id=job.experiment_id,
+        status="completed",
+        results=results,
+        summaries=summaries,
+        comparisons=comparisons,
+        provenance=provenance,
+    )
 
 
 # ========== Health Check ==========
@@ -243,7 +328,13 @@ app.include_router(llm_router, prefix="/llm", tags=["LLM"])
 @app.get("/health", response_model=HealthResponse, tags=["System"])
 async def health_check():
     """Health check endpoint."""
-    return HealthResponse(status="healthy", version="0.2.0")
+    running = sum(1 for j in runner_service._jobs.values() if j.status == "running")
+    return HealthResponse(
+        status="healthy",
+        version="0.2.0",
+        running_experiments=running,
+        max_concurrent=_MAX_CONCURRENT_EXPERIMENTS,
+    )
 
 
 # ========== Experiment Execution ==========
@@ -273,69 +364,11 @@ async def run_experiment(request: ExperimentRequest):
         # Run synchronously
         job = runner_service.run_experiment_sync(config)
 
-        # Convert to response
         if job.status == "failed":
             logger.error(f"Experiment {job.experiment_id} failed: {job.error}")
-            return ExperimentResponse(  # type: ignore[call-arg]
-                experiment_id=job.experiment_id,
-                status="failed",
-                results=[],
-                summaries=[],
-                error=job.error,
-            )
-
-        # Convert results
-        results = [
-            RunResultModel(
-                condition_name=r.condition_name,
-                replicate=r.replicate,
-                seed=r.seed,
-                metrics=r.metrics,
-                duration_seconds=r.duration_seconds,
-                trajectory_path=r.trajectory_path,
-            )
-            for r in (job.results or [])
-        ]
-
-        # Convert summaries
-        summaries = [
-            ConditionSummaryModel(
-                condition_name=s.condition_name,
-                n=s.n,
-                metrics={
-                    metric_name: MetricStatsModel(**stats)
-                    for metric_name, stats in s.metrics.items()
-                },
-            )
-            for s in (job.summaries or [])
-        ]
-
-        # Convert comparisons
-        comparisons = [
-            PairwiseComparisonModel(
-                condition_a=c["condition_a"],
-                condition_b=c["condition_b"],
-                metric=c["metric"],
-                mean_diff=c["mean_diff"],
-                effect_size=c["effect_size"],
-            )
-            for c in (job.comparisons or [])
-        ]
-
-        # Convert provenance
-        provenance = None
-        if job.provenance:
-            provenance = ProvenanceModel(**job.provenance.to_dict())
-
-        logger.info(f"Experiment {job.experiment_id} completed successfully")
-        return ExperimentResponse(  # type: ignore[call-arg]
-            experiment_id=job.experiment_id,
-            status="completed",
-            results=results,
-            summaries=summaries,
-            comparisons=comparisons,
-            provenance=provenance,
-        )
+        else:
+            logger.info(f"Experiment {job.experiment_id} completed successfully")
+        return _job_to_experiment_response(job)
 
     except (ValueError, KeyError) as e:
         raise HTTPException(status_code=400, detail=str(e)) from e
@@ -423,63 +456,7 @@ async def run_experiment_from_yaml(request: YamlExperimentRequest):
             # Run synchronously
             job = runner_service.run_experiment_sync(config, config_yaml_path=yaml_path)
 
-            # Convert to response (same as run_experiment)
-            if job.status == "failed":
-                return ExperimentResponse(  # type: ignore[call-arg]
-                    experiment_id=job.experiment_id,
-                    status="failed",
-                    results=[],
-                    summaries=[],
-                    error=job.error,
-                )
-
-            results = [
-                RunResultModel(
-                    condition_name=r.condition_name,
-                    replicate=r.replicate,
-                    seed=r.seed,
-                    metrics=r.metrics,
-                    duration_seconds=r.duration_seconds,
-                    trajectory_path=r.trajectory_path,
-                )
-                for r in (job.results or [])
-            ]
-
-            summaries = [
-                ConditionSummaryModel(
-                    condition_name=s.condition_name,
-                    n=s.n,
-                    metrics={
-                        metric_name: MetricStatsModel(**stats)
-                        for metric_name, stats in s.metrics.items()
-                    },
-                )
-                for s in (job.summaries or [])
-            ]
-
-            comparisons = [
-                PairwiseComparisonModel(
-                    condition_a=c["condition_a"],
-                    condition_b=c["condition_b"],
-                    metric=c["metric"],
-                    mean_diff=c["mean_diff"],
-                    effect_size=c["effect_size"],
-                )
-                for c in (job.comparisons or [])
-            ]
-
-            provenance = None
-            if job.provenance:
-                provenance = ProvenanceModel(**job.provenance.to_dict())
-
-            return ExperimentResponse(  # type: ignore[call-arg]
-                experiment_id=job.experiment_id,
-                status="completed",
-                results=results,
-                summaries=summaries,
-                comparisons=comparisons,
-                provenance=provenance,
-            )
+            return _job_to_experiment_response(job)
 
         finally:
             # Clean up temp file
@@ -534,62 +511,7 @@ async def get_experiment_results(experiment_id: str):
             headers={"Retry-After": "5"},
         )
 
-    if job.status == "failed":
-        return ExperimentResponse(  # type: ignore[call-arg]
-            experiment_id=job.experiment_id,
-            status="failed",
-            results=[],
-            summaries=[],
-            error=job.error,
-        )
-
-    # Convert results
-    results = [
-        RunResultModel(
-            condition_name=r.condition_name,
-            replicate=r.replicate,
-            seed=r.seed,
-            metrics=r.metrics,
-            duration_seconds=r.duration_seconds,
-            trajectory_path=r.trajectory_path,
-        )
-        for r in (job.results or [])
-    ]
-
-    summaries = [
-        ConditionSummaryModel(
-            condition_name=s.condition_name,
-            n=s.n,
-            metrics={
-                metric_name: MetricStatsModel(**stats) for metric_name, stats in s.metrics.items()
-            },
-        )
-        for s in (job.summaries or [])
-    ]
-
-    comparisons = [
-        PairwiseComparisonModel(
-            condition_a=c["condition_a"],
-            condition_b=c["condition_b"],
-            metric=c["metric"],
-            mean_diff=c["mean_diff"],
-            effect_size=c["effect_size"],
-        )
-        for c in (job.comparisons or [])
-    ]
-
-    provenance = None
-    if job.provenance:
-        provenance = ProvenanceModel(**job.provenance.to_dict())
-
-    return ExperimentResponse(  # type: ignore[call-arg]
-        experiment_id=job.experiment_id,
-        status="completed",
-        results=results,
-        summaries=summaries,
-        comparisons=comparisons,
-        provenance=provenance,
-    )
+    return _job_to_experiment_response(job)
 
 
 # ========== Registry ==========

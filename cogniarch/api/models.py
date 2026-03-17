@@ -256,3 +256,5 @@ class HealthResponse(BaseModel):
 
     status: str = Field(default="healthy", description="Service health status")
     version: str = Field(..., description="API version")
+    running_experiments: int = Field(default=0, description="Currently running experiments")
+    max_concurrent: int = Field(default=0, description="Max concurrent experiments")
