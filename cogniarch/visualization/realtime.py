@@ -134,14 +134,11 @@ class LiveServer:
 
         @self.app.get("/", response_class=HTMLResponse)
         async def serve_dashboard() -> HTMLResponse:
-            # Try new template first, fallback to old
             template_path = Path(__file__).parent / "templates" / "live_new.html"
-            if not template_path.exists():
-                template_path = Path(__file__).parent / "templates" / "live.html"
             if not template_path.exists():
                 return HTMLResponse(
                     content="<h1>Live Dashboard Not Found</h1>"
-                    "<p>Template file live.html is missing.</p>",
+                    "<p>Template file live_new.html is missing.</p>",
                     status_code=404,
                 )
             return HTMLResponse(content=template_path.read_text(encoding="utf-8"))

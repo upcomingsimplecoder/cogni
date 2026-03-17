@@ -232,10 +232,7 @@ class DashboardGenerator:
         Returns:
             HTML template string with /*__DATA__*/ placeholder
         """
-        # Try new template first, fallback to old
         template_path = Path(__file__).parent / "templates" / "dashboard_new.html"
-        if not template_path.exists():
-            template_path = Path(__file__).parent / "templates" / "dashboard.html"
         if not template_path.exists():
             raise FileNotFoundError(f"Dashboard template not found: {template_path}")
         return template_path.read_text(encoding="utf-8")

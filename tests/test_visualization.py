@@ -474,7 +474,7 @@ class TestDashboardTemplateAndGeneration:
         dashboard_module = (
             Path(__file__).parent.parent / "cogniarch" / "visualization" / "dashboard.py"
         )
-        template_path = dashboard_module.parent / "templates" / "dashboard.html"
+        template_path = dashboard_module.parent / "templates" / "dashboard_new.html"
 
         assert template_path.exists(), f"Template not found at {template_path}"
 

@@ -3,9 +3,25 @@
 Call setup_logging() once at application startup (main.py or api app).
 """
 
+import json as _json
 import logging
 import os
 import sys
+
+
+class JSONFormatter(logging.Formatter):
+    """JSON log formatter for structured logging."""
+
+    def format(self, record: logging.LogRecord) -> str:
+        log_entry = {
+            "timestamp": self.formatTime(record, self.datefmt),
+            "level": record.levelname,
+            "logger": record.name,
+            "message": record.getMessage(),
+        }
+        if record.exc_info and record.exc_info[0] is not None:
+            log_entry["exception"] = self.formatException(record.exc_info)
+        return _json.dumps(log_entry)
 
 
 def setup_logging(default_level: str | None = None) -> None:
@@ -16,21 +32,25 @@ def setup_logging(default_level: str | None = None) -> None:
     2. AUTOCOG_LOG_LEVEL environment variable
     3. Falls back to "INFO"
 
-    Format: timestamp [LEVEL] module: message
+    Log format from:
+    1. AUTOCOG_LOG_FORMAT environment variable ("json" for JSON, default: "text")
     """
     level_name = default_level or os.environ.get("AUTOCOG_LOG_LEVEL", "INFO")
     level = getattr(logging, level_name.upper(), logging.INFO)
+    log_format = os.environ.get("AUTOCOG_LOG_FORMAT", "text").lower()
 
-    # Configure root logger for the cogniarch namespace
     handler = logging.StreamHandler(sys.stderr)
-    handler.setFormatter(
-        logging.Formatter(
-            "%(asctime)s [%(levelname)s] %(name)s: %(message)s",
-            datefmt="%Y-%m-%d %H:%M:%S",
-        )
-    )
 
-    # Only configure cogniarch loggers (don't touch third-party)
+    if log_format == "json":
+        handler.setFormatter(JSONFormatter(datefmt="%Y-%m-%dT%H:%M:%S"))
+    else:
+        handler.setFormatter(
+            logging.Formatter(
+                "%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+                datefmt="%Y-%m-%d %H:%M:%S",
+            )
+        )
+
     cogni_logger = logging.getLogger("cogniarch")
     cogni_logger.setLevel(level)
     if not cogni_logger.handlers:
