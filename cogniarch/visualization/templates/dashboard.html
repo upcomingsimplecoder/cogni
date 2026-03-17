@@ -345,6 +345,17 @@
     </div>
 
     <script>
+        // XSS-safe HTML escape
+        function escapeHTML(str) {
+            if (str == null) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#x27;');
+        }
+
         // Embedded data placeholder
         const DATA = /*__DATA__*/null;
 
@@ -475,18 +486,18 @@
                     </div>
                     <div class="row">
                         <span class="label">Action:</span>
-                        <span class="value">${snapshot.action} ${snapshot.success ? '✓' : '✗'}</span>
+                        <span class="value">${escapeHTML(snapshot.action)} ${snapshot.success ? '✓' : '✗'}</span>
                     </div>
                     <div class="row">
                         <span class="label">Intention:</span>
-                        <span class="value">${snapshot.intention}</span>
+                        <span class="value">${escapeHTML(snapshot.intention)}</span>
                     </div>
                     <div class="row">
                         <span class="label">Inventory:</span>
-                        <span class="value">${Object.entries(snapshot.inventory).map(([k,v]) => `${k}: ${v}`).join(', ') || 'Empty'}</span>
+                        <span class="value">${Object.entries(snapshot.inventory).map(([k,v]) => `${escapeHTML(k)}: ${v}`).join(', ') || 'Empty'}</span>
                     </div>
                 </div>
-                ${snapshot.monologue ? `<div class="monologue">"${snapshot.monologue}"</div>` : ''}
+                ${snapshot.monologue ? `<div class="monologue">"${escapeHTML(snapshot.monologue)}"</div>` : ''}
                 ${snapshot.cultural ? `
                 <div class="cultural-detail">
                     <h3>Cultural Profile</h3>
@@ -528,8 +539,8 @@
             container.innerHTML = events.slice(-10).reverse().map(event => `
                 <div class="event-item">
                     <div class="tick">Tick ${event.tick}</div>
-                    <div class="type">${event.type}</div>
-                    <div class="desc">${event.description}</div>
+                    <div class="type">${escapeHTML(event.type)}</div>
+                    <div class="desc">${escapeHTML(event.description)}</div>
                 </div>
             `).join('');
         }

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from typing import Any
 
 from pydantic import BaseModel, Field, field_validator
@@ -118,6 +119,15 @@ class ExperimentRequest(BaseModel):
             raise ValueError(f"Too many conditions ({len(v)}, max 50)")
         if len(v) == 0:
             raise ValueError("At least one condition is required")
+        return v
+
+    @field_validator("output_dir")
+    @classmethod
+    def validate_output_dir(cls, v: str) -> str:
+        if ".." in v:
+            raise ValueError("output_dir must not contain '..'")
+        if os.path.isabs(v):
+            raise ValueError("output_dir must be a relative path")
         return v
 
 

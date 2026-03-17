@@ -323,8 +323,9 @@ def _execute_flee(
     action: Action, agent: Agent, world: World, registry: object | None = None
 ) -> ActionResult:
     """Execute a FLEE action — sprint 2 tiles away from threat."""
-    from cogniarch.simulation.world import TileType
     import random
+
+    from cogniarch.simulation.world import TileType
 
     target_x, target_y = None, None
 

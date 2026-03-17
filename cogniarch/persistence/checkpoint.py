@@ -88,6 +88,13 @@ class CheckpointManager:
         Returns:
             Reconstructed SimulationEngine
         """
+        resolved = Path(path).resolve()
+        if not str(resolved).startswith(str(self._dir.resolve())):
+            import logging
+            logging.getLogger(__name__).warning(
+                "Loading checkpoint from outside checkpoint directory: %s", path
+            )
+
         with open(path) as f:
             data = json.load(f)
 

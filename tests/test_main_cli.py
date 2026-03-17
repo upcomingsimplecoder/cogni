@@ -79,12 +79,11 @@ class TestCLIArgParsing:
     def test_llm_flags(self):
         config = self._run_main_with_args([
             "--headless", "--llm", "--llm-url=http://localhost:11434",
-            "--model=test", "--llm-key=sk-test",
+            "--model=test",
         ])
         assert config.llm_strategy_enabled is True
         assert config.llm_base_url == "http://localhost:11434"
         assert config.llm_model == "test"
-        assert config.llm_api_key == "sk-test"
 
     def test_llm_url_normalization_strips_v1(self):
         config = self._run_main_with_args([

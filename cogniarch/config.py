@@ -73,7 +73,7 @@ class SimulationConfig(BaseSettings):
 
     # LLM models (any OpenAI-compatible endpoint)
     llm_base_url: str = ""  # set via --llm-url or AUTOCOG_LLM_BASE_URL
-    llm_api_key: str = ""  # set via --llm-key or AUTOCOG_LLM_API_KEY
+    llm_api_key: str = Field(default="", exclude=True)  # set via AUTOCOG_LLM_API_KEY
     llm_model: str = "opus"  # primary model name (provider-dependent)
     llm_cheap_model: str = "sonnet"  # fast model name (provider-dependent)
     llm_prompt_version: str = "v2_rich"  # "v1_minimal" | "v2_rich"

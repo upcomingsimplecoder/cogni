@@ -91,3 +91,8 @@ class TestLLMValidation:
     def test_accepts_zero_timeout_as_no_timeout(self):
         config = SimulationConfig(llm_timeout=0)
         assert config.llm_timeout == 0
+
+    def test_api_key_excluded_from_dump(self):
+        config = SimulationConfig(llm_api_key="secret-key-123")
+        dumped = config.model_dump()
+        assert "llm_api_key" not in dumped

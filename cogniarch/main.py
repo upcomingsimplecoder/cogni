@@ -103,8 +103,6 @@ def main():
             config.llm_strategy_enabled = True
         elif arg.startswith("--llm-url="):
             config.llm_base_url = arg.split("=", 1)[1]
-        elif arg.startswith("--llm-key="):
-            config.llm_api_key = arg.split("=", 1)[1]
         elif arg.startswith("--model="):
             config.llm_model = arg.split("=", 1)[1]
         elif arg.startswith("--follow="):
@@ -175,7 +173,6 @@ def main():
             print("  --single              Single-agent legacy mode")
             print("  --llm                 Enable LLM-driven decisions")
             print("  --llm-url=URL         LLM endpoint (any OpenAI-compatible URL)")
-            print("  --llm-key=KEY         API key for the LLM endpoint")
             print("  --model=NAME          LLM model name (default: opus)")
             print("  --follow=N            Follow agent index N in renderer")
             print("  --record              Enable trajectory recording")

@@ -154,8 +154,18 @@ app.add_middleware(APIKeyMiddleware)
 _RATE_LIMIT_RPM = int(os.environ.get("AUTOCOG_RATE_LIMIT_RPM", "60"))  # requests/min
 _MAX_CONCURRENT_EXPERIMENTS = int(os.environ.get("AUTOCOG_MAX_CONCURRENT_EXPERIMENTS", "3"))
 
+# Trusted proxy IPs that may set X-Forwarded-For (e.g. nginx, load balancers)
+_TRUSTED_PROXIES: frozenset[str] = frozenset(
+    ip.strip()
+    for ip in os.environ.get("AUTOCOG_TRUSTED_PROXIES", "127.0.0.1,::1").split(",")
+    if ip.strip()
+)
+
+_MAX_CONCURRENT_SIMULATIONS = int(os.environ.get("AUTOCOG_MAX_CONCURRENT_SIMULATIONS", "5"))
+
 # Global concurrency counter for long-running endpoints
 _experiment_semaphore = threading.Semaphore(_MAX_CONCURRENT_EXPERIMENTS)
+_simulate_semaphore = threading.Semaphore(_MAX_CONCURRENT_SIMULATIONS)
 
 
 class RateLimitMiddleware(BaseHTTPMiddleware):
@@ -175,10 +185,12 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         self._requests: dict[str, list[float]] = defaultdict(list)
 
     def _client_ip(self, request: Request) -> str:
-        forwarded = request.headers.get("X-Forwarded-For")
-        if forwarded:
-            return forwarded.split(",")[0].strip()
-        return request.client.host if request.client else "unknown"
+        direct_ip = request.client.host if request.client else "unknown"
+        if direct_ip in _TRUSTED_PROXIES:
+            forwarded = request.headers.get("X-Forwarded-For")
+            if forwarded:
+                return forwarded.split(",")[0].strip()
+        return direct_ip
 
     def _is_rate_limited(self, client_ip: str) -> bool:
         now = time.monotonic()
@@ -701,16 +713,17 @@ async def analyze_results(request: AnalysisRequest):
 # --- Ad-hoc simulation endpoint ---
 
 from pydantic import BaseModel as _BaseModel  # noqa: E402
+from pydantic import Field as _Field  # noqa: E402
 
 
 class SimulateRequest(_BaseModel):
     """Request model for ad-hoc simulation runs."""
 
-    num_agents: int = 5
-    max_ticks: int = 100
-    seed: int = 42
-    world_width: int = 32
-    world_height: int = 32
+    num_agents: int = _Field(default=5, ge=1, le=100)
+    max_ticks: int = _Field(default=100, ge=1, le=10_000)
+    seed: int = _Field(default=42, ge=0)
+    world_width: int = _Field(default=32, ge=4, le=512)
+    world_height: int = _Field(default=32, ge=4, le=512)
     default_architecture: str = "reactive"
 
 
@@ -731,10 +744,18 @@ async def simulate(request: SimulateRequest):
     Accepts basic simulation parameters and returns metrics when complete.
     For batch experiments, use /experiments/run instead.
     """
+    import asyncio
+
     from cogniarch.config import SimulationConfig
     from cogniarch.simulation.engine import SimulationEngine
 
-    try:
+    if not _simulate_semaphore.acquire(blocking=False):
+        raise HTTPException(
+            status_code=429,
+            detail="Too many concurrent simulations. Try again later.",
+        )
+
+    def _run_sim_sync():
         config = SimulationConfig(
             num_agents=request.num_agents,
             max_ticks=request.max_ticks,
@@ -772,6 +793,12 @@ async def simulate(request: SimulateRequest):
             metrics=metrics,
         )
 
+    try:
+        loop = asyncio.get_event_loop()
+        return await loop.run_in_executor(None, _run_sim_sync)
+
     except Exception as e:
         logger.error("Simulation failed: %s", e, exc_info=True)
-        raise HTTPException(status_code=500, detail=str(e)) from e
+        raise HTTPException(status_code=500, detail="Simulation failed") from e
+    finally:
+        _simulate_semaphore.release()

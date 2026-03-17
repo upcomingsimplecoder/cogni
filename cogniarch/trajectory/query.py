@@ -9,6 +9,16 @@ from __future__ import annotations
 
 from pathlib import Path
 
+# Columns that may be used as identifiers in cross_run_comparison.
+# Parameterized queries cannot bind column names, so we allowlist them.
+_VALID_COLUMNS: frozenset[str] = frozenset({
+    "health", "hunger", "thirst", "energy",
+    "cooperation_tendency", "curiosity", "risk_tolerance",
+    "resource_sharing", "aggression", "sociability",
+    "archetype", "action_type", "alive", "tick",
+    "agent_id",
+})
+
 
 class TrajectoryQuery:
     """Query interface for Parquet trajectory data.
@@ -73,7 +83,7 @@ class TrajectoryQuery:
                 f"union_by_name=true, filename=true)"
             )
 
-    def sql(self, query: str) -> list[dict]:
+    def sql(self, query: str, params: list | None = None) -> list[dict]:
         """Execute raw SQL against trajectory data.
 
         Available tables/views:
@@ -82,6 +92,7 @@ class TrajectoryQuery:
 
         Args:
             query: SQL query string
+            params: Optional list of positional parameters for ? placeholders
 
         Returns:
             List of result dicts (one dict per row)
@@ -90,7 +101,7 @@ class TrajectoryQuery:
             duckdb.Error: If query is invalid or tables don't exist
         """
         try:
-            result = self._conn.execute(query)
+            result = self._conn.execute(query, params or [])
             columns = [desc[0] for desc in result.description]
             return [dict(zip(columns, row, strict=False)) for row in result.fetchall()]
         except Exception as e:
@@ -112,9 +123,11 @@ class TrajectoryQuery:
         Returns:
             List of dicts with tick + all 6 trait values, ordered by tick
         """
-        where = f"WHERE agent_id = '{agent_id}'"
+        params: list = [agent_id]
+        where = "WHERE agent_id = ?"
         if run_id:
-            where += f" AND filename LIKE '%{run_id}%'"
+            where += " AND filename LIKE ?"
+            params.append(f"%{run_id}%")
 
         return self.sql(f"""
             SELECT tick, cooperation_tendency, curiosity, risk_tolerance,
@@ -122,7 +135,7 @@ class TrajectoryQuery:
             FROM snapshots
             {where}
             ORDER BY tick
-        """)
+        """, params)
 
     def action_distribution(
         self,
@@ -140,10 +153,13 @@ class TrajectoryQuery:
             Dict mapping action_type to count
         """
         conditions = []
+        params: list = []
         if archetype:
-            conditions.append(f"archetype = '{archetype}'")
+            conditions.append("archetype = ?")
+            params.append(archetype)
         if run_id:
-            conditions.append(f"filename LIKE '%{run_id}%'")
+            conditions.append("filename LIKE ?")
+            params.append(f"%{run_id}%")
 
         where = "WHERE " + " AND ".join(conditions) if conditions else ""
 
@@ -153,7 +169,7 @@ class TrajectoryQuery:
             {where}
             GROUP BY action_type
             ORDER BY count DESC
-        """)
+        """, params or None)
         return {row["action_type"]: row["count"] for row in rows}
 
     def survival_curve(self, run_id: str) -> list[dict]:
@@ -165,13 +181,13 @@ class TrajectoryQuery:
         Returns:
             List of dicts with tick and agents_alive count
         """
-        return self.sql(f"""
+        return self.sql("""
             SELECT tick, COUNT(*) as agents_alive
             FROM snapshots
-            WHERE alive = true AND filename LIKE '%{run_id}%'
+            WHERE alive = true AND filename LIKE ?
             GROUP BY tick
             ORDER BY tick
-        """)
+        """, [f"%{run_id}%"])
 
     def cross_run_comparison(self, metric: str, group_by: str = "archetype") -> list[dict]:
         """Aggregate a metric across runs grouped by a column.
@@ -183,7 +199,18 @@ class TrajectoryQuery:
 
         Returns:
             List of dicts with group, avg, min, max values
+
+        Raises:
+            ValueError: If metric or group_by are not in the allowlist
         """
+        if metric not in _VALID_COLUMNS:
+            raise ValueError(
+                f"Invalid metric '{metric}'. Must be one of: {sorted(_VALID_COLUMNS)}"
+            )
+        if group_by not in _VALID_COLUMNS:
+            raise ValueError(
+                f"Invalid group_by '{group_by}'. Must be one of: {sorted(_VALID_COLUMNS)}"
+            )
         return self.sql(f"""
             SELECT {group_by},
                    AVG({metric}) as avg_{metric},

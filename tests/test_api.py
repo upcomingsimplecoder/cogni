@@ -746,7 +746,7 @@ def test_run_minimal_experiment_end_to_end(client, tmp_path):
         "replicates": 1,
         "seed_start": 42,
         "base": {"world_width": 16, "world_height": 16},
-        "output_dir": str(tmp_path / "experiments"),
+        "output_dir": "data/test_experiments_integration",
         "formats": ["csv"],
         "record_trajectories": False,
     }
@@ -777,7 +777,7 @@ def test_run_minimal_experiment_async_end_to_end(client, tmp_path):
         "replicates": 1,
         "seed_start": 42,
         "base": {"world_width": 16, "world_height": 16},
-        "output_dir": str(tmp_path / "experiments"),
+        "output_dir": "data/test_experiments_integration",
         "formats": ["csv"],
     }
 

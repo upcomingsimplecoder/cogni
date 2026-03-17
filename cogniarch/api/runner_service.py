@@ -5,7 +5,6 @@ from __future__ import annotations
 import copy
 import logging
 import threading
-import traceback
 from dataclasses import dataclass
 from typing import Any
 
@@ -191,8 +190,11 @@ class RunnerService:
                     self._jobs[experiment_id].progress = None
 
         except Exception as e:
-            # Update job to failed
-            error_msg = f"{type(e).__name__}: {str(e)}\n{traceback.format_exc()}"
+            # Log full traceback for debugging; only store safe summary in job
+            logger.error(
+                "Experiment %s failed: %s", experiment_id, e, exc_info=True
+            )
+            error_msg = f"{type(e).__name__}: {str(e)[:200]}"
             with self._lock:
                 if experiment_id in self._jobs:
                     self._jobs[experiment_id].status = "failed"

@@ -890,7 +890,12 @@ class LanguageEngine:
         Args:
             data: Exported state dict from export_state()
         """
-        from cogniarch.communication.language import Lexicon, SharedConvention, Symbol, SymbolMeaning
+        from cogniarch.communication.language import (
+            Lexicon,
+            SharedConvention,
+            Symbol,
+            SymbolMeaning,
+        )
 
         # Restore lexicons
         for aid, lex_data in data.get("lexicons", {}).items():
