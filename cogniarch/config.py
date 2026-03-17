@@ -61,6 +61,12 @@ class SimulationConfig(BaseSettings):
     territory_radius: int = 5
     territory_sustain_ticks: int = 20
 
+    # Emergence awareness (feedback loop)
+    emergence_awareness_enabled: bool = True
+    emergence_lookback_ticks: int = Field(default=10, ge=1, le=50)
+    emergence_memory_enabled: bool = True
+    emergence_affordance_weight: float = Field(default=1.0, ge=0.0, le=2.0)
+
     # LLM strategy
     llm_strategy_enabled: bool = False
     llm_call_interval: int = 5  # call LLM every N ticks

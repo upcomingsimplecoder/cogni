@@ -193,6 +193,17 @@ class AwarenessLoop:
                 "time_of_day": sensation.time_of_day,
                 "own_traits": sensation.own_traits,
             }
+            if hasattr(sensation, "emergent_context"):
+                ec = sensation.emergent_context
+                result["last_sensation"]["emergence_summary"] = {
+                    "am_in_cluster": ec.am_in_cluster,
+                    "am_in_foreign_territory": ec.am_in_foreign_territory,
+                    "am_territorial": ec.am_territorial,
+                    "am_in_sharing_network": ec.am_in_sharing_network,
+                    "social_density": ec.social_density,
+                    "territorial_pressure": ec.territorial_pressure,
+                    "cooperation_signal": ec.cooperation_signal,
+                }
         else:
             result["last_sensation"] = None
 
@@ -253,6 +264,18 @@ class AwarenessLoop:
                 time_of_day=s["time_of_day"],
                 own_traits=s["own_traits"],
             )
+            from cogniarch.awareness.types import EmergentContext as EC
+            emergence_data = s.get("emergence_summary")
+            if emergence_data:
+                sensation_obj.emergent_context = EC(
+                    am_in_cluster=emergence_data.get("am_in_cluster", False),
+                    am_in_foreign_territory=emergence_data.get("am_in_foreign_territory", False),
+                    am_territorial=emergence_data.get("am_territorial", False),
+                    am_in_sharing_network=emergence_data.get("am_in_sharing_network", False),
+                    social_density=emergence_data.get("social_density", 0.0),
+                    territorial_pressure=emergence_data.get("territorial_pressure", 0.0),
+                    cooperation_signal=emergence_data.get("cooperation_signal", 0.0),
+                )
             self._last_sensation = sensation_obj
         else:
             self._last_sensation = None

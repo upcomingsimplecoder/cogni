@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from collections import deque
 from dataclasses import dataclass, field
 
@@ -17,6 +18,17 @@ class Episode:
     needs_delta: dict[str, float] = field(default_factory=dict)
     location: tuple[int, int] = (0, 0)
     involved_agent: object | None = None  # AgentID at runtime
+
+
+@dataclass
+class EmergenceObservation:
+    """A remembered observation of an emergent pattern."""
+
+    tick: int
+    pattern_type: str  # "cluster", "territory", "sharing_network", "specialization"
+    agents_involved: list[object]
+    location: tuple[float, float]
+    my_role: str  # "member", "observer", "target"
 
 
 @dataclass
@@ -37,10 +49,12 @@ class EpisodicMemory:
 
     MAX_EPISODES = 200
     MAX_INTERACTIONS = 100
+    MAX_EMERGENCE = 100
 
     def __init__(self):
         self._episodes: deque[Episode] = deque(maxlen=self.MAX_EPISODES)
         self._interaction_log: deque[InteractionOutcome] = deque(maxlen=self.MAX_INTERACTIONS)
+        self._emergence_log: deque[EmergenceObservation] = deque(maxlen=self.MAX_EMERGENCE)
 
     def record_episode(
         self,
@@ -108,3 +122,31 @@ class EpisodicMemory:
     @property
     def interaction_count(self) -> int:
         return len(self._interaction_log)
+
+    def record_emergence(self, observation: EmergenceObservation) -> None:
+        """Record an emergence pattern observation."""
+        self._emergence_log.append(observation)
+
+    def recent_emergence(self, n: int = 10) -> list[EmergenceObservation]:
+        """Last N emergence observations."""
+        return list(self._emergence_log)[-n:]
+
+    def emergence_by_type(self, pattern_type: str) -> list[EmergenceObservation]:
+        """All emergence observations of a given type."""
+        return [o for o in self._emergence_log if o.pattern_type == pattern_type]
+
+    def emergence_near(
+        self, location: tuple[float, float], radius: float = 5.0
+    ) -> list[EmergenceObservation]:
+        """Emergence observations near a location."""
+        return [
+            o for o in self._emergence_log
+            if math.sqrt(
+                (o.location[0] - location[0]) ** 2
+                + (o.location[1] - location[1]) ** 2
+            ) <= radius
+        ]
+
+    @property
+    def emergence_count(self) -> int:
+        return len(self._emergence_log)

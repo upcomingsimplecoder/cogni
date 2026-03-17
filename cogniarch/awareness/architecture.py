@@ -54,6 +54,7 @@ def _build_architectures() -> dict[str, CognitiveArchitecture]:
         ReactiveStrategy,
         SocialPriorityStrategy,
     )
+    from cogniarch.cognition.strategies.emergence_strategy import EmergenceAwareStrategy
     from cogniarch.cognition.strategies.mimetic import MimeticStrategy
     from cogniarch.cognition.strategies.planning import PlanningStrategy
     from cogniarch.cognition.strategies.quarantine import QuarantineStrategy
@@ -141,6 +142,14 @@ def _build_architectures() -> dict[str, CognitiveArchitecture]:
             deliberation=None,
             strategy_factory=QuarantineStrategy,
             description="Blacklists aggressive agents and maintains safe distance.",
+        ),
+        "emergence_aware": CognitiveArchitecture(
+            name="emergence_aware",
+            perception=SensationModule(),
+            evaluation=ReflectionModule(),
+            deliberation=ThresholdDeliberation(threat_threshold=0.6),
+            strategy_factory=EmergenceAwareStrategy,
+            description="Emergence-aware: perceives and responds to emergent patterns.",
         ),
     }
 

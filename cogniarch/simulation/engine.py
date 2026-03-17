@@ -1064,7 +1064,11 @@ class SimulationEngine:
             except Exception:
                 pass  # Plugin metrics must not crash the tick loop
 
-        # --- Phase 10.5: Effectiveness scoring (periodic) ---
+        # --- Phase 10.5: Record emergence to agent memory ---
+        if self.config.emergence_memory_enabled:
+            self._record_emergence_to_memory(emergent_events)
+
+        # --- Phase 10.6: Effectiveness scoring (periodic) ---
         if self.effectiveness_engine:
             # Forward new nudge records from trait evolution
             from cogniarch.agents.evolution import TraitNudgeRecord
@@ -1536,3 +1540,38 @@ class SimulationEngine:
     def is_over(self) -> bool:
         """Check if the simulation has ended."""
         return self.registry.count_living == 0 or self.state.tick >= self.config.max_ticks
+
+    def _record_emergence_to_memory(self, events: list) -> None:
+        """Store emergence events in agent episodic memory."""
+        if not self.config.emergence_memory_enabled:
+            return
+        from cogniarch.memory.episodic import EmergenceObservation
+
+        for event in events:
+            center = event.data.get("center", (0.0, 0.0))
+            for agent in self.registry.living_agents():
+                mem = self.registry.get_memory(agent.agent_id)
+                if not mem:
+                    continue
+                episodic, _ = mem
+
+                # Determine role
+                if agent.agent_id in event.agents_involved:
+                    role = "member"
+                else:
+                    # Only record if agent is close enough to observe
+                    dist = (
+                        (agent.x - center[0]) ** 2
+                        + (agent.y - center[1]) ** 2
+                    ) ** 0.5
+                    if dist > self.config.vision_radius * 2:
+                        continue
+                    role = "observer"
+
+                episodic.record_emergence(EmergenceObservation(
+                    tick=event.tick,
+                    pattern_type=event.pattern_type,
+                    agents_involved=list(event.agents_involved),
+                    location=center,
+                    my_role=role,
+                ))

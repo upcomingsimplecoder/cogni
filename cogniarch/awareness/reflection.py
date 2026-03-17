@@ -36,6 +36,9 @@ class ReflectionModule:
             opportunity_score=opportunity,
         )
         self._compute_affordances(sensation, reflection)
+        weight = getattr(engine, "config", None)
+        weight = weight.emergence_affordance_weight if weight and hasattr(weight, "emergence_affordance_weight") else 1.0
+        self._apply_emergence_adjustments(sensation, reflection, weight)
         return reflection
 
     def _check_last_action(self, engine: Any, agent: Agent) -> bool:
@@ -243,3 +246,43 @@ class ReflectionModule:
 
         # Urgency modifier: base is neutral (0.0)
         reflection.urgency_modifier = 0.0
+
+    def _apply_emergence_adjustments(
+        self, sensation: Sensation, reflection: Reflection, weight: float
+    ) -> None:
+        """Adjust affordances based on perceived emergence patterns."""
+        if weight <= 0.0:
+            return
+
+        ctx = sensation.emergent_context
+
+        if ctx.am_in_cluster:
+            reflection.social_affordance = min(
+                1.0, reflection.social_affordance + 0.15 * weight
+            )
+            reflection.rest_affordance = min(
+                1.0, reflection.rest_affordance + 0.1 * weight
+            )
+
+        if ctx.am_in_foreign_territory:
+            reflection.threat_level = min(
+                1.0, reflection.threat_level + 0.2 * weight
+            )
+            reflection.explore_affordance = max(
+                0.0, reflection.explore_affordance - 0.15 * weight
+            )
+
+        if ctx.am_territorial:
+            reflection.combat_affordance = min(
+                1.0, reflection.combat_affordance + 0.1 * weight
+            )
+
+        if ctx.am_in_sharing_network:
+            reflection.sharing_affordance = min(
+                1.0, reflection.sharing_affordance + 0.2 * weight
+            )
+
+        if ctx.nearby_specializations:
+            reflection.opportunity_score = min(
+                1.0, reflection.opportunity_score + 0.1 * weight
+            )

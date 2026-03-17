@@ -2,9 +2,20 @@
 
 from __future__ import annotations
 
+import math
 from typing import TYPE_CHECKING
 
-from cogniarch.awareness.types import AgentSummary, Sensation, TileSummary
+from cogniarch.awareness.types import (
+    AgentSummary,
+    ClusterContext,
+    EmergentContext,
+    NetworkContext,
+    Sensation,
+    SpecializationContext,
+    TerritoryContext,
+    TileSummary,
+)
+from cogniarch.emergence.events import EmergentEvent
 
 if TYPE_CHECKING:
     from cogniarch.simulation.engine import SimulationEngine
@@ -48,6 +59,215 @@ class SensationModule:
             own_traits=agent.profile.traits.as_dict()
             if agent.profile and agent.profile.traits
             else {},
+            emergent_context=self._scan_emergence(
+                agent, engine, vision_radius=engine.config.vision_radius
+            ),
+        )
+
+    def _scan_emergence(
+        self, agent: Agent, engine: SimulationEngine, *, vision_radius: int = 5
+    ) -> EmergentContext:
+        """Scan recent emergence events and build EmergentContext."""
+        if not getattr(engine.config, "emergence_awareness_enabled", True):
+            return EmergentContext()
+
+        lookback = getattr(engine.config, "emergence_lookback_ticks", 10)
+        current_tick = engine.state.tick
+        min_tick = current_tick - lookback
+        agent_id = agent.agent_id
+        ax, ay = agent.x, agent.y
+        max_dist = vision_radius * 2  # Can sense emergence patterns wider than individual tiles
+
+        # Collect recent emergence events from history
+        events: list[EmergentEvent] = []
+        for record in engine.state.history:
+            if record.tick < min_tick:
+                continue
+            if hasattr(record, "emergent_events") and record.emergent_events:
+                events.extend(record.emergent_events)
+
+        clusters: list[ClusterContext] = []
+        territories: list[TerritoryContext] = []
+        networks: list[NetworkContext] = []
+        specializations: list[SpecializationContext] = []
+
+        am_in_cluster = False
+        am_in_foreign_territory = False
+        am_territorial = False
+        am_in_sharing_network = False
+
+        for event in events:
+            if event.pattern_type == "cluster":
+                center = event.data.get("center", (0.0, 0.0))
+                dist = math.sqrt((ax - center[0]) ** 2 + (ay - center[1]) ** 2)
+                # Include if agent is involved OR cluster is within sensing range
+                if agent_id in event.agents_involved or dist <= max_dist:
+                    cluster = ClusterContext(
+                        center=center,
+                        agent_ids=list(event.agents_involved),
+                        duration=event.data.get("duration", 0),
+                        distance_to_me=dist,
+                    )
+                    clusters.append(cluster)
+                    if agent_id in event.agents_involved:
+                        am_in_cluster = True
+
+            elif event.pattern_type == "territory":
+                center = event.data.get("center", (0.0, 0.0))
+                radius = event.data.get("radius", 0.0)
+                dist = math.sqrt((ax - center[0]) ** 2 + (ay - center[1]) ** 2)
+                is_mine = agent_id in event.agents_involved
+                am_inside = dist <= radius
+
+                if is_mine or dist <= max_dist:
+                    territory = TerritoryContext(
+                        owner_id=event.agents_involved[0] if event.agents_involved else None,
+                        center=center,
+                        radius=radius,
+                        is_mine=is_mine,
+                        am_inside=am_inside,
+                        threat_count=event.data.get("threats", 0),
+                    )
+                    territories.append(territory)
+                    if is_mine:
+                        am_territorial = True
+                    elif am_inside:
+                        am_in_foreign_territory = True
+
+            elif event.pattern_type == "sharing_network":
+                if agent_id in event.agents_involved:
+                    partners = [a for a in event.agents_involved if a != agent_id]
+                    network = NetworkContext(
+                        partner_ids=partners,
+                        exchange_count=event.data.get("exchange_count", 0),
+                        am_member=True,
+                    )
+                    networks.append(network)
+                    am_in_sharing_network = True
+
+            elif event.pattern_type == "specialization":
+                spec_agent = event.agents_involved[0] if event.agents_involved else None
+                specializations.append(
+                    SpecializationContext(
+                        agent_id=spec_agent,
+                        category=event.data.get("category", "unknown"),
+                        ratio=event.data.get("ratio", 0.0),
+                        is_me=(spec_agent == agent_id),
+                    )
+                )
+
+        # --- Enrich from episodic memory ---
+        if getattr(engine.config, "emergence_memory_enabled", False):
+            mem = engine.registry.get_memory(agent_id)
+            if mem:
+                episodic_mem, _ = mem
+                if hasattr(episodic_mem, "emergence_near"):
+                    remembered = episodic_mem.emergence_near(
+                        (float(ax), float(ay)), radius=float(max_dist)
+                    )
+                    for obs in remembered:
+                        # Skip if we already have this pattern from current events
+                        # (simple dedup: same type + close location)
+                        already_seen = False
+                        if obs.pattern_type == "cluster":
+                            for c in clusters:
+                                if (abs(c.center[0] - obs.location[0]) < 1.0
+                                        and abs(c.center[1] - obs.location[1]) < 1.0):
+                                    already_seen = True
+                                    break
+                            if not already_seen:
+                                dist = math.sqrt(
+                                    (ax - obs.location[0]) ** 2
+                                    + (ay - obs.location[1]) ** 2
+                                )
+                                clusters.append(ClusterContext(
+                                    center=obs.location,
+                                    agent_ids=list(obs.agents_involved),
+                                    duration=0,  # unknown from memory
+                                    distance_to_me=dist,
+                                ))
+                                if obs.my_role == "member":
+                                    am_in_cluster = True
+
+                        elif obs.pattern_type == "territory":
+                            for t in territories:
+                                if (abs(t.center[0] - obs.location[0]) < 1.0
+                                        and abs(t.center[1] - obs.location[1]) < 1.0):
+                                    already_seen = True
+                                    break
+                            if not already_seen:
+                                dist = math.sqrt(
+                                    (ax - obs.location[0]) ** 2
+                                    + (ay - obs.location[1]) ** 2
+                                )
+                                # Default radius for remembered territory
+                                raw_radius = getattr(
+                                    engine.config, "territory_radius", None
+                                )
+                                default_radius = (
+                                    float(raw_radius)
+                                    if isinstance(raw_radius, (int, float))
+                                    else 5.0
+                                )
+                                is_mine = obs.my_role == "member"
+                                am_inside = dist <= default_radius
+                                owner = (
+                                    obs.agents_involved[0]
+                                    if obs.agents_involved
+                                    else None
+                                )
+                                territories.append(TerritoryContext(
+                                    owner_id=owner,
+                                    center=obs.location,
+                                    radius=float(default_radius),
+                                    is_mine=is_mine,
+                                    am_inside=am_inside,
+                                    threat_count=0,
+                                ))
+                                if is_mine:
+                                    am_territorial = True
+                                elif am_inside:
+                                    am_in_foreign_territory = True
+
+                        elif obs.pattern_type == "sharing_network":
+                            if obs.my_role == "member":
+                                partners = [
+                                    a for a in obs.agents_involved
+                                    if a != agent_id
+                                ]
+                                # Check dedup
+                                for n in networks:
+                                    if set(n.partner_ids) == set(partners):
+                                        already_seen = True
+                                        break
+                                if not already_seen:
+                                    networks.append(NetworkContext(
+                                        partner_ids=partners,
+                                        exchange_count=0,
+                                        am_member=True,
+                                    ))
+                                    am_in_sharing_network = True
+
+        # Summary scores
+        social_density = min(1.0, len(clusters) * 0.3 + (0.2 if am_in_cluster else 0.0))
+        territorial_pressure = min(
+            1.0,
+            sum(t.threat_count * 0.2 for t in territories if not t.is_mine and t.am_inside),
+        )
+        cooperation_signal = min(1.0, sum(n.exchange_count * 0.1 for n in networks))
+
+        return EmergentContext(
+            nearby_clusters=clusters,
+            active_territories=territories,
+            sharing_networks=networks,
+            nearby_specializations=specializations,
+            am_in_cluster=am_in_cluster,
+            am_in_foreign_territory=am_in_foreign_territory,
+            am_territorial=am_territorial,
+            am_in_sharing_network=am_in_sharing_network,
+            social_density=social_density,
+            territorial_pressure=territorial_pressure,
+            cooperation_signal=cooperation_signal,
         )
 
     def _scan_tiles(self, agent: Agent, engine: SimulationEngine) -> list[TileSummary]:

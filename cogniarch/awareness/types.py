@@ -30,6 +30,71 @@ class AgentSummary:
 
 
 @dataclass
+class ClusterContext:
+    """An observed spatial cluster of agents."""
+
+    center: tuple[float, float]
+    agent_ids: list[object]
+    duration: int
+    distance_to_me: float
+
+
+@dataclass
+class TerritoryContext:
+    """An observed territory claim."""
+
+    owner_id: object
+    center: tuple[float, float]
+    radius: float
+    is_mine: bool
+    am_inside: bool
+    threat_count: int
+
+
+@dataclass
+class NetworkContext:
+    """An observed sharing network."""
+
+    partner_ids: list[object]
+    exchange_count: int
+    am_member: bool
+
+
+@dataclass
+class SpecializationContext:
+    """An observed agent specialization."""
+
+    agent_id: object
+    category: str
+    ratio: float
+    is_me: bool
+
+
+@dataclass
+class EmergentContext:
+    """Perceived emergent patterns from the agent's perspective.
+
+    Assembled by SensationModule from recent EmergentEvents and memory.
+    """
+
+    nearby_clusters: list[ClusterContext] = field(default_factory=list)
+    active_territories: list[TerritoryContext] = field(default_factory=list)
+    sharing_networks: list[NetworkContext] = field(default_factory=list)
+    nearby_specializations: list[SpecializationContext] = field(default_factory=list)
+
+    # Convenience booleans
+    am_in_cluster: bool = False
+    am_in_foreign_territory: bool = False
+    am_territorial: bool = False
+    am_in_sharing_network: bool = False
+
+    # Summary scores [0-1] for strategies that want simple signals
+    social_density: float = 0.0
+    territorial_pressure: float = 0.0
+    cooperation_signal: float = 0.0
+
+
+@dataclass
 class Sensation:
     """What the agent perceives this tick.
 
@@ -45,6 +110,7 @@ class Sensation:
     incoming_messages: list[Any] = field(default_factory=list)  # Message objects
     time_of_day: str = "day"
     own_traits: dict[str, float] = field(default_factory=dict)
+    emergent_context: EmergentContext = field(default_factory=EmergentContext)
 
 
 @dataclass
