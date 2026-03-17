@@ -106,7 +106,7 @@ class TestBuildSystemPrompt:
 
     def test_prompt_with_traits(self):
         """Traits should be described in prompt."""
-        traits = {"curiosity": 0.9, "aggression": 0.1}
+        traits = frozenset({"curiosity": 0.9, "aggression": 0.1}.items())
         prompt = build_system_prompt(traits=traits)
 
         # Should contain trait descriptions
@@ -115,7 +115,7 @@ class TestBuildSystemPrompt:
 
     def test_prompt_with_valid_goals(self):
         """Valid goals list should be included."""
-        goals = ["rest", "explore", "attack"]
+        goals = ("rest", "explore", "attack")
         prompt = build_system_prompt(valid_goals=goals)
 
         assert "rest" in prompt
@@ -124,8 +124,8 @@ class TestBuildSystemPrompt:
 
     def test_prompt_with_all_options(self):
         """Prompt with all options should be comprehensive."""
-        traits = {"curiosity": 0.7, "sociability": 0.8}
-        goals = ["rest", "socialize", "explore"]
+        traits = frozenset({"curiosity": 0.7, "sociability": 0.8}.items())
+        goals = ("rest", "socialize", "explore")
 
         prompt = build_system_prompt(
             archetype="diplomat",
@@ -142,8 +142,8 @@ class TestBuildSystemPrompt:
         """Prompt should have clear sections."""
         prompt = build_system_prompt(
             archetype="explorer",
-            traits={"curiosity": 0.9},
-            valid_goals=["explore"],
+            traits=frozenset({"curiosity": 0.9}.items()),
+            valid_goals=("explore",),
         )
 
         # Should have section headers (markdown-style)
@@ -159,14 +159,14 @@ class TestBuildSystemPrompt:
         assert "survival simulation" in prompt.lower()
 
     def test_empty_traits_handled(self):
-        """Empty traits dict should not break prompt."""
-        prompt = build_system_prompt(traits={})
+        """Empty traits frozenset should not break prompt."""
+        prompt = build_system_prompt(traits=frozenset())
         assert isinstance(prompt, str)
         assert len(prompt) > 100
 
     def test_empty_goals_handled(self):
-        """Empty goals list should not break prompt."""
-        prompt = build_system_prompt(valid_goals=[])
+        """Empty goals tuple should not break prompt."""
+        prompt = build_system_prompt(valid_goals=())
         assert isinstance(prompt, str)
         assert len(prompt) > 100
 
@@ -176,8 +176,8 @@ class TestPromptConsistency:
 
     def test_same_inputs_produce_same_output(self):
         """Same inputs should produce identical prompts."""
-        traits = {"curiosity": 0.5, "aggression": 0.3}
-        goals = ["rest", "explore"]
+        traits = frozenset({"curiosity": 0.5, "aggression": 0.3}.items())
+        goals = ("rest", "explore")
 
         prompt1 = build_system_prompt(archetype="gatherer", traits=traits, valid_goals=goals)
         prompt2 = build_system_prompt(archetype="gatherer", traits=traits, valid_goals=goals)
@@ -193,7 +193,7 @@ class TestPromptConsistency:
 
     def test_different_trait_values_produce_different_prompts(self):
         """Different trait values should produce different prompts."""
-        prompt1 = build_system_prompt(traits={"curiosity": 0.2})
-        prompt2 = build_system_prompt(traits={"curiosity": 0.8})
+        prompt1 = build_system_prompt(traits=frozenset({"curiosity": 0.2}.items()))
+        prompt2 = build_system_prompt(traits=frozenset({"curiosity": 0.8}.items()))
 
         assert prompt1 != prompt2

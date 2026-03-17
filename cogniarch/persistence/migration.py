@@ -11,6 +11,8 @@ from __future__ import annotations
 class SchemaMigration:
     """Handle schema version changes in checkpoint format."""
 
+    CURRENT_SCHEMA_VERSION = 3
+
     @staticmethod
     def migrate(data: dict) -> dict:
         """Migrate data to current schema version.
@@ -20,8 +22,20 @@ class SchemaMigration:
 
         Returns:
             Migrated data at current schema version
+
+        Raises:
+            ValueError: If schema version is invalid or newer than supported
         """
         version = SchemaMigration.get_version(data)
+
+        if version < 1:
+            raise ValueError(f"Invalid checkpoint schema version: {version}")
+        if version > SchemaMigration.CURRENT_SCHEMA_VERSION:
+            raise ValueError(
+                f"Checkpoint schema version {version} is newer than supported "
+                f"version {SchemaMigration.CURRENT_SCHEMA_VERSION}. "
+                f"Please upgrade cogniarch."
+            )
 
         # Migration chain
         if version == 1:
@@ -29,10 +43,6 @@ class SchemaMigration:
             version = 2
         if version == 2:
             data = SchemaMigration._migrate_2_to_3(data)
-        # Future migrations:
-        # if version == 3:
-        #     data = SchemaMigration._migrate_3_to_4(data)
-        # etc.
 
         return data
 

@@ -886,7 +886,7 @@ class SimulationEngine:
 
         # --- Phase 5: Decay needs for all living agents ---
         t6 = time.perf_counter()
-        for agent in self.registry.living_agents():
+        for agent in living:
             agent.needs.decay(
                 self.config.hunger_decay,
                 self.config.thirst_decay,
@@ -895,7 +895,7 @@ class SimulationEngine:
             agent.ticks_alive += 1
 
         # --- Phase 5.5: Trait evolution for low-health survival ---
-        for agent in self.registry.living_agents():
+        for agent in living:
             if agent.needs.health < 30 and agent.profile:
                 self.trait_evolution.process_outcome(
                     agent.profile.traits,
@@ -1028,9 +1028,10 @@ class SimulationEngine:
 
         # --- Phase 10: Detect emergence + collect metrics ---
         t10 = time.perf_counter()
+        living_after = self.registry.living_agents()
         emergent_events = self.emergence_detector.detect(
             tick=self.state.tick,
-            agents=self.registry.living_agents(),
+            agents=living_after,
             tick_actions=tick_actions,
             messages=delivered,
         )
@@ -1043,7 +1044,7 @@ class SimulationEngine:
 
         self.metrics_collector.collect(
             tick=self.state.tick,
-            living_agents=self.registry.living_agents(),
+            living_agents=living_after,
             dead_count=self.registry.count_dead,
             tick_actions=[
                 (a.value if hasattr(a, "value") else a, s) for _, a, s, _ in tick_actions

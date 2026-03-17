@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import functools
+
 ARCHETYPE_PERSONAS = {
     "gatherer": (
         "You are a careful forager who prioritizes resource collection and conservation. "
@@ -92,17 +94,19 @@ def _describe_trait(trait_name: str, value: float) -> str:
         return trait_map["high"]
 
 
+@functools.lru_cache(maxsize=64)
 def build_system_prompt(
     archetype: str | None = None,
-    traits: dict[str, float] | None = None,
-    valid_goals: list[str] | None = None,
+    traits: frozenset[tuple[str, float]] | None = None,
+    valid_goals: tuple[str, ...] | None = None,
 ) -> str:
     """Build a system prompt with personality and valid goal list.
 
     Args:
         archetype: Optional archetype key (e.g., "gatherer", "explorer")
-        traits: Optional trait dict (e.g., {"curiosity": 0.8, "aggression": 0.2})
-        valid_goals: Optional list of valid goal strings
+        traits: Optional traits as a frozenset of (name, value) pairs for cacheability.
+                Callers should convert a dict via ``frozenset(traits.items())``.
+        valid_goals: Optional tuple of valid goal strings
 
     Returns:
         Complete system prompt string
@@ -120,7 +124,7 @@ def build_system_prompt(
         sections.append(f"\n## Your Personality\n{ARCHETYPE_PERSONAS[archetype]}")
 
     if traits:
-        trait_lines = [_describe_trait(k, v) for k, v in traits.items()]
+        trait_lines = [_describe_trait(k, v) for k, v in traits]
         if trait_lines:
             sections.append("\n## Your Traits\n" + "\n".join(f"- {line}" for line in trait_lines))
 

@@ -81,6 +81,37 @@ class SocialMemory:
         """All agent IDs we have relationships with."""
         return list(self._relationships.keys())
 
+    def prune(self, living_ids: set) -> int:
+        """Remove relationships with agents no longer alive.
+
+        Also evicts the least-recently-updated entries if the relationship
+        table exceeds 200 entries, keeping memory bounded long-term.
+
+        Args:
+            living_ids: Set of agent IDs that are still alive
+
+        Returns:
+            Number of relationships removed
+        """
+        dead_ids = [aid for aid in self._relationships if aid not in living_ids]
+        for aid in dead_ids:
+            del self._relationships[aid]
+        removed = len(dead_ids)
+
+        # Hard cap: evict oldest-interaction entries above 200
+        cap = 200
+        if len(self._relationships) > cap:
+            overflow = len(self._relationships) - cap
+            oldest = sorted(
+                self._relationships.keys(),
+                key=lambda aid: self._relationships[aid].last_interaction_tick,
+            )[:overflow]
+            for aid in oldest:
+                del self._relationships[aid]
+            removed += overflow
+
+        return removed
+
     @property
     def relationship_count(self) -> int:
         return len(self._relationships)

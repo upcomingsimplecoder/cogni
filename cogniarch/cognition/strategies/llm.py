@@ -208,6 +208,64 @@ class LLMStrategy:
         # Default to standard
         return "standard"
 
+    def _call_with_retry(
+        self,
+        client: object,
+        model: str,
+        messages: list[dict],
+        max_tokens: int,
+        max_retries: int = 2,
+    ) -> str | None:
+        """Call the LLM with exponential backoff retry on transient errors.
+
+        Args:
+            client: OpenAI-compatible client instance
+            model: Model name to use
+            messages: Chat messages list
+            max_tokens: Max tokens for completion
+            max_retries: Number of retry attempts after first failure
+
+        Returns:
+            Response text, or None if all attempts fail
+        """
+        delays = [1.0, 3.0]
+        last_error: Exception | None = None
+
+        for attempt in range(max_retries + 1):
+            try:
+                response = client.chat.completions.create(
+                    model=model,
+                    messages=messages,
+                    max_tokens=max_tokens,
+                    temperature=0.7,
+                )
+                if response.choices and response.choices[0].message.content:
+                    return response.choices[0].message.content
+                return None
+            except Exception as e:
+                last_error = e
+                error_type = type(e).__name__
+                is_transient = any(
+                    kw in error_type.lower() or kw in str(e).lower()
+                    for kw in ("timeout", "connection", "rate", "503", "429", "502")
+                )
+                if is_transient and attempt < max_retries:
+                    delay = delays[attempt] if attempt < len(delays) else delays[-1]
+                    logger.warning(
+                        "LLM call attempt %d/%d failed (%s), retrying in %.1fs",
+                        attempt + 1,
+                        max_retries + 1,
+                        error_type,
+                        delay,
+                    )
+                    time.sleep(delay)
+                    continue
+                # Non-transient error or final attempt — stop retrying
+                break
+
+        logger.warning("LLM call failed after %d attempts: %s", max_retries + 1, last_error)
+        return None
+
     def _llm_form_intention(
         self, sensation: Sensation, reflection: Reflection, tier: str
     ) -> Intention:
@@ -272,13 +330,9 @@ class LLMStrategy:
                     self._prefill_supported = False
                 # Fall through to no-prefill path
 
-        response = client.chat.completions.create(
-            model=model,
-            messages=messages,
-            max_tokens=max_tokens,
-            temperature=0.7,
-        )
-        text = response.choices[0].message.content or ""
+        text = self._call_with_retry(client, model, messages, max_tokens)
+        if text is None:
+            return self._fallback.form_intention(sensation, reflection)
         return self._parse_to_intention(text, sensation)
 
     def _get_or_build_system_prompt(self, traits: dict[str, float]) -> str:
@@ -299,8 +353,8 @@ class LLMStrategy:
         ):
             self._cached_system_prompt = build_system_prompt(
                 archetype=self.archetype,
-                traits=traits,
-                valid_goals=VALID_GOALS,
+                traits=frozenset(traits.items()),
+                valid_goals=tuple(VALID_GOALS),
             )
             self._cached_system_prompt_time = now
             logger.debug("Built new system prompt (cache miss)")

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import math
-from collections import defaultdict
+from collections import defaultdict, deque
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -59,7 +59,7 @@ class EmergenceDetector:
         self._agent_positions: dict[object, list[tuple[int, int]]] = defaultdict(list)
         self._agent_actions: dict[object, list[str]] = defaultdict(list)
         self._threats_sent: dict[object, int] = defaultdict(int)
-        self._detected_events: list[EmergentEvent] = []
+        self._detected_events: deque[EmergentEvent] = deque(maxlen=500)
 
     def detect(
         self,
@@ -124,31 +124,69 @@ class EmergenceDetector:
                     self._threats_sent[msg.sender_id] = self._threats_sent.get(msg.sender_id, 0) + 1
 
     def _detect_clusters(self, tick: int, agents: list[Any]) -> list[EmergentEvent]:
-        """Detect spatial clustering: 2+ agents within distance threshold sustained."""
+        """Detect spatial clustering using cell-based spatial indexing."""
         if len(agents) < 2:
             return []
 
         events = []
-
-        # Find current clusters using simple distance-based grouping
-        clusters: list[set] = []
         agent_map = {a.agent_id: a for a in agents}
-        used = set()
 
-        for i, a1 in enumerate(agents):
-            if a1.agent_id in used:
-                continue
-            cluster = {a1.agent_id}
-            for j, a2 in enumerate(agents):
-                if i == j or a2.agent_id in used:
-                    continue
-                dist = math.sqrt((a1.x - a2.x) ** 2 + (a1.y - a2.y) ** 2)
-                if dist <= self.cluster_distance:
-                    cluster.add(a2.agent_id)
+        # --- Spatial binning (replaces O(n²) double loop) ---
+        cell_size = max(1, self.cluster_distance)
+        cells: dict[tuple[int, int], list] = defaultdict(list)
+        for agent in agents:
+            cell_key = (agent.x // cell_size, agent.y // cell_size)
+            cells[cell_key].append(agent)
 
-            if len(cluster) >= 2:
-                clusters.append(cluster)
-                used.update(cluster)
+        # Collect nearby pairs via neighbor-cell scan
+        checked_pairs: set[tuple] = set()
+        nearby_pairs: list[tuple] = []
+
+        for (cx, cy), cell_agents in cells.items():
+            for dx in range(-1, 2):
+                for dy in range(-1, 2):
+                    neighbor_key = (cx + dx, cy + dy)
+                    if neighbor_key not in cells:
+                        continue
+                    neighbor_agents = cells[neighbor_key]
+                    for a1 in cell_agents:
+                        for a2 in neighbor_agents:
+                            if id(a1) >= id(a2):
+                                continue  # Skip self-pairs and process each pair once
+                            pair_key = (id(a1), id(a2))
+                            if pair_key in checked_pairs:
+                                continue
+                            checked_pairs.add(pair_key)
+                            dist = math.sqrt((a1.x - a2.x) ** 2 + (a1.y - a2.y) ** 2)
+                            if dist <= self.cluster_distance:
+                                nearby_pairs.append((a1, a2))
+
+        # Build clusters from nearby pairs (union-find via set merging)
+        clusters: list[set] = []
+        used: set = set()
+
+        for a1, a2 in nearby_pairs:
+            if a1.agent_id in used and a2.agent_id in used:
+                # Merge the two clusters that contain them
+                c1 = next((c for c in clusters if a1.agent_id in c), None)
+                c2 = next((c for c in clusters if a2.agent_id in c), None)
+                if c1 is not None and c2 is not None and c1 is not c2:
+                    c1.update(c2)
+                    clusters.remove(c2)
+            elif a1.agent_id in used:
+                c = next((c for c in clusters if a1.agent_id in c), None)
+                if c is not None:
+                    c.add(a2.agent_id)
+                    used.add(a2.agent_id)
+            elif a2.agent_id in used:
+                c = next((c for c in clusters if a2.agent_id in c), None)
+                if c is not None:
+                    c.add(a1.agent_id)
+                    used.add(a1.agent_id)
+            else:
+                clusters.append({a1.agent_id, a2.agent_id})
+                used.add(a1.agent_id)
+                used.add(a2.agent_id)
 
         # Check against sustained clusters
         new_active = []

@@ -68,6 +68,10 @@ class RunCatalog:
         Returns:
             Number of runs indexed
         """
+        import logging
+
+        _logger = logging.getLogger(__name__)
+
         # Clear existing data
         self._conn.execute("DELETE FROM runs")
 
@@ -79,8 +83,8 @@ class RunCatalog:
                     try:
                         self.register_run(str(run_dir))
                         count += 1
-                    except Exception:
-                        pass  # Skip malformed runs
+                    except Exception as e:
+                        _logger.warning("Skipping malformed run %s: %s", run_dir.name, e)
         return count
 
     def register_run(self, run_dir: str) -> None:

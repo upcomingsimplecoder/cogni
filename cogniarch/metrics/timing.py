@@ -1,6 +1,6 @@
 """Performance timing instrumentation for AUTOCOG simulations."""
 
-from collections import defaultdict
+from collections import defaultdict, deque
 from dataclasses import dataclass
 
 
@@ -21,7 +21,7 @@ class PerformanceMonitor:
     """Tracks per-phase timing and strategy-specific metrics."""
 
     def __init__(self):
-        self._tick_timings: list[TickTiming] = []
+        self._tick_timings: deque[TickTiming] = deque(maxlen=1000)
         self._strategy_call_counts: dict[str, int] = defaultdict(int)
         self._strategy_total_ms: dict[str, float] = defaultdict(float)
         self._llm_call_count: int = 0
