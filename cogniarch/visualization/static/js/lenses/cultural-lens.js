@@ -6,6 +6,7 @@
 
 import { LensBase } from './lens-base.js';
 import { ARCHETYPE_COLORS, getCulturalGroupColor, CULTURAL_GROUP_COLORS, BIAS_COLORS, withAlpha } from '../core/colors.js';
+import { escapeHTML } from '../utils/escape.js';
 import { GridRenderer } from '../renderers/grid-renderer.js';
 import { AgentRenderer } from '../renderers/agent-renderer.js';
 import { OverlayRenderer } from '../renderers/overlay-renderer.js';
@@ -270,8 +271,8 @@ export class CulturalLens extends LensBase {
       <div class="agent-header-info">
         <div class="agent-color-dot" style="background: ${color};"></div>
         <div class="agent-name-archetype">
-          <div class="name">${agent.name}</div>
-          <div class="archetype">${agent.archetype}</div>
+          <div class="name">${escapeHTML(agent.name)}</div>
+          <div class="archetype">${escapeHTML(agent.archetype)}</div>
         </div>
       </div>
 
@@ -280,7 +281,7 @@ export class CulturalLens extends LensBase {
         <div style="display: flex; flex-direction: column; gap: 4px; font-size: 12px;">
           <div style="display: flex; justify-content: space-between;">
             <span style="color: #888;">Learning Style:</span>
-            <span style="color: ${biasColor}; font-weight: bold;">${learningStyle}</span>
+            <span style="color: ${biasColor}; font-weight: bold;">${escapeHTML(learningStyle)}</span>
           </div>
           <div style="display: flex; justify-content: space-between;">
             <span style="color: #888;">Repertoire Size:</span>
@@ -330,8 +331,8 @@ export class CulturalLens extends LensBase {
           return `
             <div style="margin-bottom: 6px; padding: 4px; background: #1a1a1a; border-radius: 2px;">
               <div style="display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 2px;">
-                <span style="color: #fff; font-family: monospace;">${sym.form || '?'}</span>
-                <span style="color: #888;">${sym.meaning || 'unknown'}</span>
+                <span style="color: #fff; font-family: monospace;">${escapeHTML(sym.form || '?')}</span>
+                <span style="color: #888;">${escapeHTML(sym.meaning || 'unknown')}</span>
               </div>
               <div style="display: flex; justify-content: space-between; font-size: 10px; color: #666; margin-bottom: 2px;">
                 <span>Used: ${sym.times_used || 0}</span>
@@ -404,7 +405,7 @@ export class CulturalLens extends LensBase {
           </div>
           <div style="display: flex; justify-content: space-between; color: #ccc;">
             <span>Role: <span style="color: #fff;">${role}</span></span>
-            <span>Bias: <span style="color: ${biasColor};">${event.bias}</span></span>
+            <span>Bias: <span style="color: ${biasColor};">${escapeHTML(event.bias)}</span></span>
           </div>
         </div>
       `;
@@ -495,7 +496,7 @@ export class CulturalLens extends LensBase {
       const percentage = (freq / maxFreq) * 100;
       return `
         <div style="display: flex; align-items: center; gap: 4px; margin-bottom: 4px; font-size: 11px;">
-          <span style="color: #888; width: 80px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${variant}</span>
+          <span style="color: #888; width: 80px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escapeHTML(variant)}</span>
           <div style="flex: 1; background: #2a2a2a; height: 12px; border-radius: 2px; overflow: hidden;">
             <div style="background: #3b82f6; height: 12px; width: ${percentage}%;"></div>
           </div>

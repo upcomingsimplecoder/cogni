@@ -6,6 +6,7 @@
 
 import { LensBase } from './lens-base.js';
 import { ARCHETYPE_COLORS, getCulturalGroupColor, BIAS_COLORS } from '../core/colors.js';
+import { escapeHTML } from '../utils/escape.js';
 import { GridRenderer } from '../renderers/grid-renderer.js';
 import { AgentRenderer } from '../renderers/agent-renderer.js';
 import { OverlayRenderer } from '../renderers/overlay-renderer.js';
@@ -123,14 +124,14 @@ export class PhysicalLens extends LensBase {
     const traitsHtml = agent.traits
       ? Object.entries(agent.traits).map(([key, value]) => {
           const shortKey = key.replace('_tendency', '').replace('_', '').substring(0, 6);
-          return `<span class="trait-item"><span class="trait-key">${shortKey}</span>:${typeof value === 'number' ? value.toFixed(2) : value}</span>`;
+          return `<span class="trait-item"><span class="trait-key">${escapeHTML(shortKey)}</span>:${typeof value === 'number' ? value.toFixed(2) : escapeHTML(value)}</span>`;
         }).join('')
       : '<span style="color: #666;">No traits data</span>';
 
     // Build inventory display
     const inventoryHtml = agent.inventory && Object.keys(agent.inventory).length > 0
       ? Object.entries(agent.inventory).map(([item, count]) =>
-          `<div class="inventory-item">${item}<span class="count">×${count}</span></div>`
+          `<div class="inventory-item">${escapeHTML(item)}<span class="count">×${count}</span></div>`
         ).join('')
       : '<div style="color: #666; font-size: 11px;">Empty</div>';
 
@@ -138,8 +139,8 @@ export class PhysicalLens extends LensBase {
       <div class="agent-header-info">
         <div class="agent-color-dot" style="background: ${color};"></div>
         <div class="agent-name-archetype">
-          <div class="name">${agent.name}</div>
-          <div class="archetype">${agent.archetype}</div>
+          <div class="name">${escapeHTML(agent.name)}</div>
+          <div class="archetype">${escapeHTML(agent.archetype)}</div>
         </div>
       </div>
 
@@ -191,7 +192,7 @@ export class PhysicalLens extends LensBase {
       <div class="intention-section">
         <h3 style="font-size: 11px; color: #888; margin-bottom: 6px; text-transform: uppercase;">Current Intention</h3>
         <div class="intention-content">
-          ${agent.intention}
+          ${escapeHTML(agent.intention)}
           ${agent.confidence !== undefined ? `<div class="confidence">Confidence: ${(agent.confidence * 100).toFixed(0)}%</div>` : ''}
         </div>
       </div>
@@ -200,7 +201,7 @@ export class PhysicalLens extends LensBase {
       ${agent.monologue ? `
       <div class="monologue-section">
         <h3 style="font-size: 11px; color: #888; margin-bottom: 6px; text-transform: uppercase;">Internal Monologue</h3>
-        <div class="monologue-content">${agent.monologue}</div>
+        <div class="monologue-content">${escapeHTML(agent.monologue)}</div>
       </div>
       ` : ''}
 
@@ -212,7 +213,7 @@ export class PhysicalLens extends LensBase {
       ${agent.action_type ? `
       <div class="action-section">
         <span style="color: #888;">Last Action:</span>
-        <span class="action-type">${agent.action_type}</span>
+        <span class="action-type">${escapeHTML(agent.action_type)}</span>
         <span class="${agent.action_success ? 'action-success' : 'action-fail'}">${agent.action_success ? '✓' : '✗'}</span>
       </div>
       ` : ''}

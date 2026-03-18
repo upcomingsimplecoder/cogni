@@ -6,6 +6,7 @@
 
 import { LensBase } from './lens-base.js';
 import { ARCHETYPE_COLORS, NEED_COLORS, withAlpha } from '../core/colors.js';
+import { escapeHTML } from '../utils/escape.js';
 import { GridRenderer } from '../renderers/grid-renderer.js';
 import { AgentRenderer } from '../renderers/agent-renderer.js';
 
@@ -222,8 +223,8 @@ export class TemporalLens extends LensBase {
       <div class="agent-header-info">
         <div class="agent-color-dot" style="background: ${color};"></div>
         <div class="agent-name-archetype">
-          <div class="name">${agent.name}</div>
-          <div class="archetype">${agent.archetype}</div>
+          <div class="name">${escapeHTML(agent.name)}</div>
+          <div class="archetype">${escapeHTML(agent.archetype)}</div>
         </div>
       </div>
 
@@ -405,7 +406,7 @@ export class TemporalLens extends LensBase {
       return `
         <div style="display: flex; justify-content: space-between; align-items: center; padding: 4px; background: #1a1a1a; border-radius: 2px; margin-bottom: 4px; font-size: 11px;">
           <span style="color: #888;">Tick ${action.tick}</span>
-          <span style="color: #fff;">${icon} ${action.type}</span>
+          <span style="color: #fff;">${icon} ${escapeHTML(action.type)}</span>
           <span style="color: ${statusColor}; font-weight: bold;">${statusIcon}</span>
         </div>
       `;
@@ -478,7 +479,7 @@ export class TemporalLens extends LensBase {
           </div>
           <div style="display: flex; justify-content: space-between;">
             <span style="color: #888;">Time of Day:</span>
-            <span style="color: #fff;">${timeOfDay}</span>
+            <span style="color: #fff;">${escapeHTML(timeOfDay)}</span>
           </div>
         </div>
       </div>
@@ -538,7 +539,7 @@ export class TemporalLens extends LensBase {
     return events.map(event => `
       <div style="padding: 4px; background: #1a1a1a; border-radius: 2px; margin-bottom: 4px; font-size: 11px;">
         <div style="color: #888; font-size: 10px; margin-bottom: 2px;">Tick ${event.tick}</div>
-        <div style="color: #fff;">${event.text}</div>
+        <div style="color: #fff;">${escapeHTML(event.text)}</div>
       </div>
     `).join('');
   }

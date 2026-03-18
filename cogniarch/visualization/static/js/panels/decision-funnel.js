@@ -4,6 +4,8 @@
  * The "microscope mode" for understanding a single agent's reasoning.
  */
 
+import { escapeHTML } from '../utils/escape.js';
+
 export class DecisionFunnel {
   /**
    * Render the SRIE decision funnel as HTML.
@@ -33,8 +35,8 @@ export class DecisionFunnel {
 
     const agentHeader = agent
       ? `<div class="funnel-header">
-          <h2>${this._escapeHtml(agent.name || 'Agent')}</h2>
-          <span class="archetype-badge">${this._escapeHtml(agent.archetype || 'Unknown')}</span>
+          <h2>${escapeHTML(agent.name || 'Agent')}</h2>
+          <span class="archetype-badge">${escapeHTML(agent.archetype || 'Unknown')}</span>
         </div>`
       : '';
 
@@ -237,7 +239,7 @@ export class DecisionFunnel {
       </div>
       <div class="srie-field">
         <div class="srie-field-label">Last Action</div>
-        <div class="srie-field-value">${this._escapeHtml(lastResult)}</div>
+        <div class="srie-field-value">${escapeHTML(lastResult)}</div>
       </div>
     `;
 
@@ -260,7 +262,7 @@ export class DecisionFunnel {
     const content = `
       <div class="srie-field">
         <div class="srie-field-label">Goal</div>
-        <div class="srie-field-value">${this._escapeHtml(goal)}</div>
+        <div class="srie-field-value">${escapeHTML(goal)}</div>
       </div>
       <div class="srie-field">
         <div class="srie-field-label">Confidence</div>
@@ -295,18 +297,18 @@ export class DecisionFunnel {
     const content = `
       <div class="srie-field">
         <div class="srie-field-label">Action</div>
-        <div class="srie-field-value">${this._escapeHtml(action)}</div>
+        <div class="srie-field-value">${escapeHTML(action)}</div>
       </div>
       ${message ? `
         <div class="srie-field">
           <div class="srie-field-label">Message</div>
-          <div class="srie-field-value">"${this._escapeHtml(message)}"</div>
+          <div class="srie-field-value">"${escapeHTML(message)}"</div>
         </div>
       ` : ''}
       ${targetAgent ? `
         <div class="srie-field">
           <div class="srie-field-label">Target</div>
-          <div class="srie-field-value">${this._escapeHtml(targetAgent)}</div>
+          <div class="srie-field-value">${escapeHTML(targetAgent)}</div>
         </div>
       ` : ''}
     `;
@@ -396,12 +398,12 @@ export class DecisionFunnel {
         <span class="srie-compact-arrow">→</span>
         <div class="srie-compact-stage">
           <span class="srie-compact-label" style="color: #fbbf24;">I</span>
-          <span class="srie-compact-value">${this._escapeHtml(intention)}</span>
+          <span class="srie-compact-value">${escapeHTML(intention)}</span>
         </div>
         <span class="srie-compact-arrow">→</span>
         <div class="srie-compact-stage">
           <span class="srie-compact-label" style="color: #34d399;">E</span>
-          <span class="srie-compact-value">${this._escapeHtml(expression)}</span>
+          <span class="srie-compact-value">${escapeHTML(expression)}</span>
         </div>
       </div>
       <style>
@@ -449,7 +451,7 @@ export class DecisionFunnel {
     return `
       <div class="decision-funnel">
         <div class="empty-state" style="text-align: center; padding: 40px;">
-          ${this._escapeHtml(message)}
+          ${escapeHTML(message)}
         </div>
       </div>
       <style>
@@ -471,12 +473,4 @@ export class DecisionFunnel {
     `;
   }
 
-  /**
-   * Escape HTML entities
-   */
-  static _escapeHtml(text) {
-    const div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
-  }
 }

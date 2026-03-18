@@ -3,6 +3,8 @@
  * Simple Sankey-style diagram for strategy transitions.
  */
 
+import { escapeHTML } from '../utils/escape.js';
+
 export class SankeyWidget {
   /**
    * Render a simplified Sankey/flow diagram as SVG.
@@ -148,7 +150,7 @@ export class SankeyWidget {
 
     // Label
     html += `<text x="${labelX}" y="${labelY}" font-size="10" fill="#ccc" ` +
-      `text-anchor="${labelAnchor}" font-family="Inter, system-ui, sans-serif">${this._escapeHtml(node.name)}</text>`;
+      `text-anchor="${labelAnchor}" font-family="Inter, system-ui, sans-serif">${escapeHTML(node.name)}</text>`;
 
     // Count label (on box)
     const countX = node.x + boxWidth / 2;
@@ -194,16 +196,7 @@ export class SankeyWidget {
       <rect width="${width}" height="${height}" fill="#0a0a0a" />
       <text x="${width / 2}" y="${height / 2}"
         font-size="11" fill="#666" text-anchor="middle"
-        font-family="Inter, system-ui, sans-serif">${message}</text>
+        font-family="Inter, system-ui, sans-serif">${escapeHTML(message)}</text>
     </svg>`;
-  }
-
-  /**
-   * Escape HTML entities
-   */
-  static _escapeHtml(text) {
-    const div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
   }
 }

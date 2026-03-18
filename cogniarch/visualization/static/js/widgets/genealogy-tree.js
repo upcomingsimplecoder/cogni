@@ -4,6 +4,7 @@
  */
 
 import { BIAS_COLORS, withAlpha } from '../core/colors.js';
+import { escapeHTML } from '../utils/escape.js';
 
 export class GenealogyTree {
   /**
@@ -104,7 +105,7 @@ export class GenealogyTree {
 
       svgContent += `<text x="${labelX}" y="${labelY}" ` +
         `font-size="${fontSize}" fill="${textColor}" text-anchor="middle" ` +
-        `font-family="Inter, system-ui, sans-serif">${this._escapeHtml(symbol.form)}</text>`;
+        `font-family="Inter, system-ui, sans-serif">${escapeHTML(symbol.form)}</text>`;
     });
 
     // Draw time axis
@@ -177,16 +178,7 @@ export class GenealogyTree {
       <rect width="${width}" height="${height}" fill="#0a0a0a" />
       <text x="${width / 2}" y="${height / 2}"
         font-size="11" fill="#666" text-anchor="middle"
-        font-family="Inter, system-ui, sans-serif">${message}</text>
+        font-family="Inter, system-ui, sans-serif">${escapeHTML(message)}</text>
     </svg>`;
-  }
-
-  /**
-   * Escape HTML entities
-   */
-  static _escapeHtml(text) {
-    const div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
   }
 }

@@ -6,6 +6,7 @@
 
 import { LensBase } from './lens-base.js';
 import { ARCHETYPE_COLORS, CULTURAL_GROUP_COLORS, interpolate, withAlpha } from '../core/colors.js';
+import { escapeHTML } from '../utils/escape.js';
 import { GridRenderer } from '../renderers/grid-renderer.js';
 import { AgentRenderer } from '../renderers/agent-renderer.js';
 import { OverlayRenderer } from '../renderers/overlay-renderer.js';
@@ -170,8 +171,8 @@ export class CognitiveLens extends LensBase {
       <div class="agent-header-info">
         <div class="agent-color-dot" style="background: ${color};"></div>
         <div class="agent-name-archetype">
-          <div class="name">${agent.name}</div>
-          <div class="archetype">${agent.archetype}</div>
+          <div class="name">${escapeHTML(agent.name)}</div>
+          <div class="archetype">${escapeHTML(agent.archetype)}</div>
         </div>
       </div>
     `;
@@ -242,7 +243,7 @@ export class CognitiveLens extends LensBase {
       html += `
         <div style="margin-bottom: 8px;">
           <div style="color: #f59e0b; font-size: 10px; margin-bottom: 3px;">INTENTION</div>
-          <div style="font-size: 11px; color: #ccc;">Goal: ${i.primary_goal ?? 'none'}</div>
+          <div style="font-size: 11px; color: #ccc;">Goal: ${escapeHTML(i.primary_goal ?? 'none')}</div>
           ${i.confidence !== undefined ? `
             <div style="margin-top: 3px;">
               <div style="background: #1a1a1a; height: 4px; border-radius: 2px; overflow: hidden;">
@@ -250,7 +251,7 @@ export class CognitiveLens extends LensBase {
               </div>
             </div>
           ` : ''}
-          ${i.target_agent_id ? `<div style="font-size: 10px; color: #888;">Target: ${i.target_agent_id}</div>` : ''}
+          ${i.target_agent_id ? `<div style="font-size: 10px; color: #888;">Target: ${escapeHTML(i.target_agent_id)}</div>` : ''}
         </div>
       `;
     }
@@ -387,11 +388,11 @@ export class CognitiveLens extends LensBase {
 
         html += `
           <div style="background: #1a1a1a; padding: 6px; margin-bottom: 6px; border-radius: 3px; border-left: 3px solid ${trustColor};">
-            <div style="font-size: 11px; color: #fff; margin-bottom: 3px;">${otherName}</div>
+            <div style="font-size: 11px; color: #fff; margin-bottom: 3px;">${escapeHTML(otherName)}</div>
             <div style="font-size: 10px; color: #888; margin-bottom: 3px;">
               Trust: ${trust.toFixed(2)} &nbsp; Threat: ${threat.toFixed(2)}
             </div>
-            ${model.estimated_disposition ? `<div style="font-size: 9px; color: #888;">Disposition: ${model.estimated_disposition}</div>` : ''}
+            ${model.estimated_disposition ? `<div style="font-size: 9px; color: #888;">Disposition: ${escapeHTML(model.estimated_disposition)}</div>` : ''}
             ${model.prediction_accuracy !== undefined ? `<div style="font-size: 9px; color: #888;">Accuracy: ${(model.prediction_accuracy * 100).toFixed(0)}%</div>` : ''}
             ${model.times_helped_me !== undefined || model.times_attacked_me !== undefined ? `
               <div style="font-size: 9px; color: #888;">
@@ -416,7 +417,7 @@ export class CognitiveLens extends LensBase {
     let html = `
       <div class="plan-section" style="margin-top: 12px;">
         <h3 style="font-size: 11px; color: #888; margin-bottom: 6px; text-transform: uppercase;">Plan</h3>
-        <div style="font-size: 11px; color: #ccc; margin-bottom: 6px;">${plan.goal ?? 'No goal'}</div>
+        <div style="font-size: 11px; color: #ccc; margin-bottom: 6px;">${escapeHTML(plan.goal ?? 'No goal')}</div>
     `;
 
     if (plan.steps && plan.current_step !== undefined) {
@@ -433,7 +434,7 @@ export class CognitiveLens extends LensBase {
         failed: '#ef4444',
       };
       const statusColor = statusColors[plan.status] || '#888';
-      html += `<div style="font-size: 10px; color: ${statusColor}; margin-top: 3px;">Status: ${plan.status}</div>`;
+      html += `<div style="font-size: 10px; color: ${statusColor}; margin-top: 3px;">Status: ${escapeHTML(plan.status)}</div>`;
     }
 
     if (plan.progress !== undefined) {

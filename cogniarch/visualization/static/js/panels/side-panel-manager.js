@@ -3,6 +3,8 @@
  * Manages side panel content routing to active lens.
  */
 
+import { escapeHTML } from '../utils/escape.js';
+
 export class SidePanelManager {
   /**
    * @param {HTMLElement} container - Side panel container
@@ -72,7 +74,7 @@ export class SidePanelManager {
 
     feed.innerHTML = events.slice(-20).reverse().map((event, index) => {
       const isNew = index === 0;
-      return `<div class="event-item ${isNew ? 'new' : ''}">${event}</div>`;
+      return `<div class="event-item ${isNew ? 'new' : ''}">${escapeHTML(event)}</div>`;
     }).join('');
   }
 }

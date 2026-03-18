@@ -6,6 +6,7 @@
 
 import { LensBase } from './lens-base.js';
 import { ARCHETYPE_COLORS, CULTURAL_GROUP_COLORS, getCulturalGroupColor, interpolate, withAlpha } from '../core/colors.js';
+import { escapeHTML } from '../utils/escape.js';
 import { GridRenderer } from '../renderers/grid-renderer.js';
 import { AgentRenderer } from '../renderers/agent-renderer.js';
 import { OverlayRenderer } from '../renderers/overlay-renderer.js';
@@ -232,8 +233,8 @@ export class SocialLens extends LensBase {
       <div class="agent-header-info">
         <div class="agent-color-dot" style="background: ${color};"></div>
         <div class="agent-name-archetype">
-          <div class="name">${agent.name}</div>
-          <div class="archetype">${agent.archetype}</div>
+          <div class="name">${escapeHTML(agent.name)}</div>
+          <div class="archetype">${escapeHTML(agent.archetype)}</div>
         </div>
       </div>
     `;
@@ -283,16 +284,16 @@ export class SocialLens extends LensBase {
     const roleColor = roleColors[coalition.role] || '#888';
     html += `
       <div style="display: inline-block; padding: 3px 8px; background: ${roleColor}; color: #fff; font-size: 10px; border-radius: 3px; margin-bottom: 8px; text-transform: uppercase;">
-        ${coalition.role || 'member'}
+        ${escapeHTML(coalition.role || 'member')}
       </div>
     `;
 
     html += `
       <div style="font-size: 11px; color: #ccc; margin-bottom: 6px;">
-        ${coalitionName}
+        ${escapeHTML(coalitionName)}
       </div>
       <div style="font-size: 10px; color: #888; margin-bottom: 6px;">
-        Goal: ${coalitionGoal}
+        Goal: ${escapeHTML(coalitionGoal)}
       </div>
     `;
 
@@ -338,7 +339,7 @@ export class SocialLens extends LensBase {
 
         html += `
           <div style="background: #1a1a1a; padding: 4px 6px; margin-bottom: 4px; border-radius: 2px;">
-            <div style="font-size: 10px; color: #ccc;">${memberName}</div>
+            <div style="font-size: 10px; color: #ccc;">${escapeHTML(memberName)}</div>
             ${trustInfo}
           </div>
         `;
@@ -382,7 +383,7 @@ export class SocialLens extends LensBase {
 
         html += `
           <div style="background: #1a1a1a; padding: 6px; margin-bottom: 6px; border-radius: 3px; border-left: 3px solid ${trustColor};">
-            <div style="font-size: 11px; color: #fff; margin-bottom: 3px;">${otherName}</div>
+            <div style="font-size: 11px; color: #fff; margin-bottom: 3px;">${escapeHTML(otherName)}</div>
             <div style="font-size: 10px; color: #888;">
               Trust: ${trust.toFixed(2)} &nbsp; Interactions: ${rel.interaction_count ?? 0}
             </div>
@@ -426,7 +427,7 @@ export class SocialLens extends LensBase {
 
         html += `
           <div style="background: #0a0a0a; padding: 4px 6px; margin-bottom: 4px; border-radius: 2px; display: flex; justify-content: space-between; align-items: center;">
-            <div style="font-size: 10px; color: #ccc; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${otherName}</div>
+            <div style="font-size: 10px; color: #ccc; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escapeHTML(otherName)}</div>
             <div style="display: flex; gap: 6px; align-items: center;">
               <div style="font-size: 9px; color: #22c55e;">T:${trust.toFixed(1)}</div>
               <div style="font-size: 9px; color: #ef4444;">⚠:${threat.toFixed(1)}</div>
@@ -471,11 +472,11 @@ export class SocialLens extends LensBase {
 
           html += `
             <div style="background: #1a1a1a; padding: 8px; margin-bottom: 6px; border-radius: 3px; border-left: 3px solid ${color};">
-              <div style="font-size: 11px; color: #fff; margin-bottom: 3px;">${coalition.name || coalition.id}</div>
+              <div style="font-size: 11px; color: #fff; margin-bottom: 3px;">${escapeHTML(coalition.name || coalition.id)}</div>
               <div style="font-size: 10px; color: #888;">
                 Members: ${memberCount} &nbsp; Cohesion: ${cohesion.toFixed(2)}
               </div>
-              ${coalition.goal ? `<div style="font-size: 9px; color: #666; margin-top: 2px;">Goal: ${coalition.goal}</div>` : ''}
+              ${coalition.goal ? `<div style="font-size: 9px; color: #666; margin-top: 2px;">Goal: ${escapeHTML(coalition.goal)}</div>` : ''}
             </div>
           `;
         }
@@ -519,7 +520,7 @@ export class SocialLens extends LensBase {
           <div style="font-size: 11px; color: #ccc;">
             <div>Total Relationships: ${totalRelationships}</div>
             <div>Average Trust: ${avgTrust.toFixed(2)}</div>
-            ${mostConnectedAgent ? `<div>Most Connected: ${mostConnectedAgent.name} (${maxConnections})</div>` : ''}
+            ${mostConnectedAgent ? `<div>Most Connected: ${escapeHTML(mostConnectedAgent.name)} (${maxConnections})</div>` : ''}
           </div>
         </div>
       `;
