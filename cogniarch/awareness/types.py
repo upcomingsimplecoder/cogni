@@ -143,6 +143,11 @@ class Reflection:
     explore_affordance: float = 0.5  # Perceived exploration value
     urgency_modifier: float = 0.0  # Architecture bias on need urgency [-0.3, 0.3]
 
+    # Optional: Bayesian metadata (set by BayesianEvaluation, read by BayesianStrategy).
+    # None for non-Bayesian architectures. No impact on existing code.
+    belief_entropy: float | None = None  # Overall belief uncertainty [0-1]
+    threat_variance: float | None = None  # Variance in hostility assessments
+
 
 @dataclass
 class Intention:
