@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Any
 from cogniarch.awareness.deliberation import (
     ConsensusDeliberation,
     ThresholdDeliberation,
+    UncertaintyDeliberation,
 )
 from cogniarch.awareness.protocols import (
     DeliberationStrategy,
@@ -45,6 +46,8 @@ def _build_architectures() -> dict[str, CognitiveArchitecture]:
 
     Import PersonalityStrategy here to avoid circular imports.
     """
+    from cogniarch.awareness.bayesian_reflection import BayesianEvaluation
+    from cogniarch.cognition.strategies.bayesian_strategy import BayesianStrategy
     from cogniarch.cognition.strategies.architecture_strategies import (
         AdaptiveResponseStrategy,
         CautiousStrategy,
@@ -150,6 +153,14 @@ def _build_architectures() -> dict[str, CognitiveArchitecture]:
             deliberation=ThresholdDeliberation(threat_threshold=0.6),
             strategy_factory=EmergenceAwareStrategy,
             description="Emergence-aware: perceives and responds to emergent patterns.",
+        ),
+        "bayesian": CognitiveArchitecture(
+            name="bayesian",
+            perception=SensationModule(),
+            evaluation=BayesianEvaluation(prior_alpha=1.0, prior_beta=1.0, decay_rate=0.01),
+            deliberation=UncertaintyDeliberation(entropy_threshold=0.7),
+            strategy_factory=BayesianStrategy,
+            description="Bayesian belief updating with uncertainty-driven exploration.",
         ),
     }
 
