@@ -218,3 +218,70 @@ class ConsensusDeliberation:
             urgency_modifier=reflection.urgency_modifier,
         )
         return refined
+
+
+class UncertaintyDeliberation:
+    """Escalates to System 2 when belief uncertainty is high.
+
+    Triggers deeper analysis when the agent is too uncertain to rely on
+    fast System 1 decisions. System 2 dampens uncertainty-amplified
+    threat/opportunity and boosts exploration.
+
+    Used by the 'bayesian' cognitive architecture.
+    """
+
+    def __init__(
+        self,
+        entropy_threshold: float = 0.7,
+        variance_threshold: float = 0.15,
+        registry: AgentRegistry | None = None,
+    ):
+        self.entropy_threshold = entropy_threshold
+        self.variance_threshold = variance_threshold
+        self.registry = registry
+
+    def should_escalate(self, sensation: Sensation, reflection: Reflection) -> bool:
+        """Escalate when belief entropy or threat variance exceeds threshold."""
+        entropy = getattr(reflection, "belief_entropy", None)
+        variance = getattr(reflection, "threat_variance", None)
+        if entropy is not None and entropy > self.entropy_threshold:
+            return True
+        if variance is not None and variance > self.variance_threshold:
+            return True
+        return False
+
+    def deliberate(
+        self, agent: Agent, sensation: Sensation, reflection: Reflection
+    ) -> Reflection:
+        """Dampen uncertainty-amplified signals, boost exploration.
+
+        Cross-references social memory when registry is available:
+        known allies reduce threat further.
+        """
+        refined = Reflection(
+            last_action_succeeded=reflection.last_action_succeeded,
+            need_trends=reflection.need_trends,
+            recent_interaction_outcomes=reflection.recent_interaction_outcomes,
+            threat_level=reflection.threat_level * 0.8,
+            opportunity_score=reflection.opportunity_score,
+            combat_affordance=reflection.combat_affordance * 0.85,
+            sharing_affordance=reflection.sharing_affordance,
+            social_affordance=reflection.social_affordance,
+            rest_affordance=reflection.rest_affordance,
+            explore_affordance=min(1.0, reflection.explore_affordance + 0.1),
+            urgency_modifier=reflection.urgency_modifier,
+            belief_entropy=getattr(reflection, "belief_entropy", None),
+            threat_variance=getattr(reflection, "threat_variance", None),
+        )
+
+        # Cross-reference social memory if available
+        if self.registry is not None and agent.profile is not None:
+            memory_tuple = self.registry.get_memory(agent.profile.agent_id)
+            if memory_tuple is not None:
+                _, social_memory = memory_tuple
+                for visible_agent in sensation.visible_agents:
+                    relationship = social_memory.get(visible_agent.agent_id)
+                    if relationship is not None and relationship.trust > 0.7:
+                        refined.threat_level = max(0.0, refined.threat_level - 0.1)
+
+        return refined
