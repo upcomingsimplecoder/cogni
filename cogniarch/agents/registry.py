@@ -25,6 +25,7 @@ class AgentRegistry:
         self._memories: dict[AgentID, tuple[Any, Any]] = {}  # (EpisodicMemory, SocialMemory)
         self._planners: dict[AgentID, Any] = {}  # HierarchicalPlanner
         self._death_causes: dict[AgentID, str] = {}
+        self._cognitive_states: dict[AgentID, dict[str, Any]] = {}
 
     def spawn(
         self,
@@ -116,6 +117,42 @@ class AgentRegistry:
         if isinstance(agent_id, AgentIDClass):
             return self._planners.get(agent_id)
         return None
+
+    def register_cognitive_state(self, agent_id: AgentID, state_type: str, state: Any) -> None:
+        """Register a cognitive state for an agent.
+
+        Args:
+            agent_id: Agent to register state for
+            state_type: Key identifying the state type (e.g., "bayesian")
+            state: CognitiveState instance
+        """
+        if agent_id not in self._cognitive_states:
+            self._cognitive_states[agent_id] = {}
+        self._cognitive_states[agent_id][state_type] = state
+
+    def get_cognitive_state(self, agent_id: AgentID | object, state_type: str) -> Any | None:
+        """Get a cognitive state by type for an agent.
+
+        Returns None if agent has no state of this type registered.
+        """
+        from cogniarch.agents.identity import AgentID as AgentIDClass
+
+        if isinstance(agent_id, AgentIDClass):
+            states = self._cognitive_states.get(agent_id)
+            if states is not None:
+                return states.get(state_type)
+        return None
+
+    def get_all_cognitive_states(self, agent_id: AgentID | object) -> dict[str, Any]:
+        """Get all cognitive states for an agent.
+
+        Returns empty dict if no states registered.
+        """
+        from cogniarch.agents.identity import AgentID as AgentIDClass
+
+        if isinstance(agent_id, AgentIDClass):
+            return dict(self._cognitive_states.get(agent_id, {}))
+        return {}
 
     def death_cause(self, agent_id: AgentID) -> str:
         """Get the cause of death for a dead agent."""
