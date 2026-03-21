@@ -177,6 +177,16 @@ class StateSerializer:
                     else:
                         break
 
+        # Serialize cognitive states from registry
+        cognitive_states_data: dict[str, Any] = {}
+        for agent_id, states in engine.registry._cognitive_states.items():
+            agent_states: dict[str, Any] = {}
+            for state_type, state in states.items():
+                if hasattr(state, "export_state"):
+                    agent_states[state_type] = state.export_state()
+            if agent_states:
+                cognitive_states_data[str(agent_id)] = agent_states
+
         # Build full state
         return {
             "schema_version": self.SCHEMA_VERSION,
@@ -201,6 +211,7 @@ class StateSerializer:
             "language": language_data,
             "coalitions": coalition_data,
             "theory_of_mind": tom_data,
+            "cognitive_states": cognitive_states_data,
         }
 
     def deserialize(self, data: dict, config_override: dict | None = None) -> SimulationEngine:
@@ -381,6 +392,10 @@ class StateSerializer:
                                 strategy = strategy._inner
                             else:
                                 break
+
+        # Restore cognitive states
+        if "cognitive_states" in data:
+            self._restore_cognitive_states(engine, data["cognitive_states"])
 
         # Restore simulation state
         engine.state.tick = data["state"]["tick"]
@@ -816,4 +831,28 @@ class StateSerializer:
                     loop = engine.registry.get_awareness_loop(agent.agent_id)
                     if loop:
                         loop.srie_cache_from_dict(cache_data)
+                    break
+
+    def _restore_cognitive_states(
+        self, engine: SimulationEngine, cog_data: dict[str, Any]
+    ) -> None:
+        """Restore cognitive states from checkpoint data."""
+        from cogniarch.cognition.beliefs import BeliefState
+
+        STATE_FACTORIES: dict[str, type] = {
+            "bayesian": BeliefState,
+        }
+
+        for agent_id_str, agent_states in cog_data.items():
+            # Find matching agent
+            for agent in engine.registry.living_agents():
+                if str(agent.agent_id) == agent_id_str:
+                    for state_type, state_data in agent_states.items():
+                        factory = STATE_FACTORIES.get(state_type)
+                        if factory:
+                            state = factory()
+                            state.import_state(state_data)
+                            engine.registry.register_cognitive_state(
+                                agent.agent_id, state_type, state
+                            )
                     break
