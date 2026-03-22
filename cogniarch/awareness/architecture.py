@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Any
 
 from cogniarch.awareness.deliberation import (
     ConsensusDeliberation,
+    EmotionalRegulation,
     ThresholdDeliberation,
     UncertaintyDeliberation,
 )
@@ -46,7 +47,9 @@ def _build_architectures() -> dict[str, CognitiveArchitecture]:
 
     Import PersonalityStrategy here to avoid circular imports.
     """
+    from cogniarch.awareness.affective_reflection import AffectiveEvaluation
     from cogniarch.awareness.bayesian_reflection import BayesianEvaluation
+    from cogniarch.cognition.strategies.affective_strategy import AffectiveStrategy
     from cogniarch.cognition.strategies.bayesian_strategy import BayesianStrategy
     from cogniarch.cognition.strategies.architecture_strategies import (
         AdaptiveResponseStrategy,
@@ -161,6 +164,17 @@ def _build_architectures() -> dict[str, CognitiveArchitecture]:
             deliberation=UncertaintyDeliberation(entropy_threshold=0.7),
             strategy_factory=BayesianStrategy,
             description="Bayesian belief updating with uncertainty-driven exploration.",
+        ),
+        "affective": CognitiveArchitecture(
+            name="affective",
+            perception=SensationModule(),
+            evaluation=AffectiveEvaluation(),
+            deliberation=EmotionalRegulation(
+                intensity_threshold=0.3,
+                regulation_threshold=0.5,
+            ),
+            strategy_factory=AffectiveStrategy,
+            description="Emotion-modulated cognition with regulation capacity and prior-pull decay.",
         ),
     }
 

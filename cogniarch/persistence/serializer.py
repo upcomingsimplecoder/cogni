@@ -837,10 +837,12 @@ class StateSerializer:
         self, engine: SimulationEngine, cog_data: dict[str, Any]
     ) -> None:
         """Restore cognitive states from checkpoint data."""
+        from cogniarch.cognition.affect import AffectiveState
         from cogniarch.cognition.beliefs import BeliefState
 
         STATE_FACTORIES: dict[str, type] = {
             "bayesian": BeliefState,
+            "affective": AffectiveState,
         }
 
         for agent_id_str, agent_states in cog_data.items():
