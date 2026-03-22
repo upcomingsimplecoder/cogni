@@ -39,15 +39,15 @@ class AffectiveEvaluation:
         """Build a Reflection with emotion-modulated affordances."""
         affect = self._get_or_create_affect(agent, engine, sensation)
 
-        # 1. Extract events from this tick and update emotions
-        events = self._extract_events(agent, sensation)
+        # 1. Delegate base computation first (need interaction outcomes for events)
+        base = self._base.evaluate(agent, engine, sensation)
+
+        # 2. Extract events from sensation + base reflection, update emotions
+        events = self._extract_events(agent, sensation, base)
         affect.update_from_events(events)
 
-        # 2. Decay emotions toward baselines (regulation-modulated)
+        # 3. Decay emotions toward baselines (regulation-modulated)
         affect.decay()
-
-        # 3. Delegate base computation for need_trends, interactions, base affordances
-        base = self._base.evaluate(agent, engine, sensation)
 
         # 4. Modulate affordances multiplicatively
         threat_level = min(1.0, base.threat_level * (1 + affect.threat_sensitivity * 0.5))
@@ -89,20 +89,25 @@ class AffectiveEvaluation:
             engine.registry.register_cognitive_state(agent.agent_id, "affective", affect)
         return affect  # type: ignore[return-value]
 
-    def _extract_events(self, agent: Agent, sensation: Sensation) -> list[str]:
-        """Map Sensation data to emotion event strings."""
+    def _extract_events(
+        self, agent: Agent, sensation: Sensation, base: Reflection
+    ) -> list[str]:
+        """Map Sensation + Reflection data to emotion event strings."""
         events: list[str] = []
 
+        # Attacked by visible agent targeting self
         for vis_agent in sensation.visible_agents:
             if vis_agent.last_action == "attack":
                 if vis_agent.last_action_target == agent.agent_id:
                     events.append("attacked")
 
+        # Witnessed suffering (critically injured agent nearby)
         for vis_agent in sensation.visible_agents:
             if vis_agent.apparent_health == "critical":
-                events.append("witnessed_death")
+                events.append("witnessed_suffering")
                 break
 
+        # Found resources on adjacent tiles
         own_x, own_y = sensation.own_position
         for tile in sensation.visible_tiles:
             dist = abs(tile.x - own_x) + abs(tile.y - own_y)
@@ -110,10 +115,25 @@ class AffectiveEvaluation:
                 events.append("found_resources")
                 break
 
+        # Critical needs
         critical_needs = sum(1 for v in sensation.own_needs.values() if v < 20)
         if critical_needs >= 1:
             events.append("needs_critical")
 
+        # Interaction outcomes from base Reflection
+        for outcome in base.recent_interaction_outcomes:
+            if outcome.interaction_type in ("trade", "shared_info", "was_helped"):
+                if outcome.was_positive:
+                    events.append("received")
+                else:
+                    events.append("rejected")
+            elif outcome.interaction_type == "attacked":
+                if outcome.was_positive:
+                    events.append("attack_succeeded")
+                else:
+                    events.append("attack_failed")
+
+        # Default: nothing happened
         if not events:
             events.append("nothing_happened")
 

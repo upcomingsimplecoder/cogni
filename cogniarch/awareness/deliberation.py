@@ -258,11 +258,22 @@ class UncertaintyDeliberation:
         Cross-references social memory when registry is available:
         known allies reduce threat further.
         """
+        # Cross-reference social memory if available — compute adjustment first
+        ally_threat_reduction = 0.0
+        if self.registry is not None and agent.profile is not None:
+            memory_tuple = self.registry.get_memory(agent.profile.agent_id)
+            if memory_tuple is not None:
+                _, social_memory = memory_tuple
+                for visible_agent in sensation.visible_agents:
+                    relationship = social_memory.get(visible_agent.agent_id)
+                    if relationship is not None and relationship.trust > 0.7:
+                        ally_threat_reduction += 0.1
+
         refined = Reflection(
             last_action_succeeded=reflection.last_action_succeeded,
             need_trends=reflection.need_trends,
             recent_interaction_outcomes=reflection.recent_interaction_outcomes,
-            threat_level=reflection.threat_level * 0.8,
+            threat_level=max(0.0, reflection.threat_level * 0.8 - ally_threat_reduction),
             opportunity_score=reflection.opportunity_score,
             combat_affordance=reflection.combat_affordance * 0.85,
             sharing_affordance=reflection.sharing_affordance,
@@ -273,16 +284,6 @@ class UncertaintyDeliberation:
             belief_entropy=getattr(reflection, "belief_entropy", None),
             threat_variance=getattr(reflection, "threat_variance", None),
         )
-
-        # Cross-reference social memory if available
-        if self.registry is not None and agent.profile is not None:
-            memory_tuple = self.registry.get_memory(agent.profile.agent_id)
-            if memory_tuple is not None:
-                _, social_memory = memory_tuple
-                for visible_agent in sensation.visible_agents:
-                    relationship = social_memory.get(visible_agent.agent_id)
-                    if relationship is not None and relationship.trust > 0.7:
-                        refined.threat_level = max(0.0, refined.threat_level - 0.1)
 
         return refined
 
@@ -329,16 +330,22 @@ class EmotionalRegulation:
         self, agent: Agent, sensation: Sensation, reflection: Reflection
     ) -> Reflection:
         """Spend regulation to dampen emotions, or amplify if exhausted."""
-        regulation = getattr(reflection, "regulation_level", None) or 1.0
-        valence = getattr(reflection, "emotional_valence", None) or 0.0
+        _regulation = getattr(reflection, "regulation_level", None)
+        regulation: float = _regulation if _regulation is not None else 1.0
+        _valence = getattr(reflection, "emotional_valence", None)
+        valence: float = _valence if _valence is not None else 0.0
 
         threat_level = reflection.threat_level
         combat_affordance = reflection.combat_affordance
         explore_affordance = reflection.explore_affordance
         sharing_affordance = reflection.sharing_affordance
 
+        # Track regulation after potential spend
+        regulation_after = regulation
+
         if regulation > self.regulation_cost:
-            # Can regulate: dampen emotional amplification
+            # Can regulate: spend capacity to dampen emotional amplification
+            regulation_after = regulation - self.regulation_cost
             threat_level *= 0.85
             combat_affordance *= 0.9
             explore_affordance = min(1.0, explore_affordance + 0.05)
@@ -362,5 +369,5 @@ class EmotionalRegulation:
             explore_affordance=explore_affordance,
             urgency_modifier=reflection.urgency_modifier,
             emotional_valence=getattr(reflection, "emotional_valence", None),
-            regulation_level=getattr(reflection, "regulation_level", None),
+            regulation_level=max(0.0, regulation_after) if _regulation is not None else None,
         )

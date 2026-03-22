@@ -310,7 +310,8 @@ def test_nothing_happened_when_no_events(engine, agent):
         visible_agents=[],
         visible_tiles=[],
     )
-    events = ev._extract_events(agent, sensation)
+    base = ev._base.evaluate(agent, engine, sensation)
+    events = ev._extract_events(agent, sensation, base)
     assert events == ["nothing_happened"]
 
 
@@ -326,7 +327,8 @@ def test_needs_critical_event_when_need_below_20(engine, agent):
         visible_agents=[],
         visible_tiles=[],
     )
-    events = ev._extract_events(agent, sensation)
+    base = ev._base.evaluate(agent, engine, sensation)
+    events = ev._extract_events(agent, sensation, base)
     assert "needs_critical" in events
 
 
@@ -342,7 +344,8 @@ def test_found_resources_event_for_adjacent_tile(engine, agent):
         own_position=(8, 8),
         visible_tiles=[adjacent_tile],
     )
-    events = ev._extract_events(agent, sensation)
+    base = ev._base.evaluate(agent, engine, sensation)
+    events = ev._extract_events(agent, sensation, base)
     assert "found_resources" in events
 
 
@@ -360,20 +363,22 @@ def test_found_resources_not_triggered_for_distant_tile(engine, agent):
         visible_agents=[],
         own_needs={"hunger": 80, "thirst": 80, "energy": 80, "health": 100},
     )
-    events = ev._extract_events(agent, sensation)
+    base = ev._base.evaluate(agent, engine, sensation)
+    events = ev._extract_events(agent, sensation, base)
     assert "found_resources" not in events
 
 
 # ---------------------------------------------------------------------------
-# Test 15: witnessed_death event on seeing a critical-health agent
+# Test 15: witnessed_suffering event on seeing a critical-health agent
 # ---------------------------------------------------------------------------
 
 
-def test_witnessed_death_event_on_critical_agent(engine, agent):
+def test_witnessed_suffering_event_on_critical_agent(engine, agent):
     ev = AffectiveEvaluation()
     dying = make_agent_summary(agent_id="dying_1", apparent_health="critical")
     sensation = make_sensation(visible_agents=[dying])
-    events = ev._extract_events(agent, sensation)
-    assert "witnessed_death" in events
+    base = ev._base.evaluate(agent, engine, sensation)
+    events = ev._extract_events(agent, sensation, base)
+    assert "witnessed_suffering" in events
     # Should appear only once even if multiple critical agents visible
-    assert events.count("witnessed_death") == 1
+    assert events.count("witnessed_suffering") == 1

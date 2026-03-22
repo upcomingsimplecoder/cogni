@@ -23,7 +23,7 @@ _EVENT_DELTAS: dict[str, list[tuple[str, float]]] = {
     "attacked": [("threat_sensitivity", 0.3), ("social_bonding", -0.1)],
     "attack_succeeded": [("threat_sensitivity", -0.1), ("reward_sensitivity", 0.1)],
     "attack_failed": [("threat_sensitivity", 0.2), ("reward_sensitivity", -0.1)],
-    "witnessed_death": [("threat_sensitivity", 0.2), ("social_bonding", -0.05)],
+    "witnessed_suffering": [("threat_sensitivity", 0.2), ("social_bonding", -0.05)],
     "fled": [("threat_sensitivity", 0.1)],
     "found_resources": [("reward_sensitivity", 0.15)],
     "explored_nothing": [("reward_sensitivity", -0.05)],

@@ -60,13 +60,13 @@ class BayesianEvaluation:
         # 3. Compute opportunity from nearby resource beliefs
         opportunity_score = self._compute_opportunity(beliefs, sensation)
 
-        # 4. Compute and cache entropy + threat_variance
-        beliefs.entropy = beliefs.compute_entropy()
-        beliefs.threat_variance = beliefs.compute_threat_variance()
-
-        # 5. Maintain beliefs: decay toward prior, evict stale entries
+        # 4. Maintain beliefs: decay toward prior, evict stale entries
         beliefs.decay()
         beliefs.evict_stale()
+
+        # 5. Compute and cache entropy + threat_variance (after decay for freshness)
+        beliefs.entropy = beliefs.compute_entropy()
+        beliefs.threat_variance = beliefs.compute_threat_variance()
 
         # 6. Delegate base computation for need_trends, interactions, base affordances
         base = self._base.evaluate(agent, engine, sensation)
@@ -160,7 +160,7 @@ class BayesianEvaluation:
                 if hostility > 0.6:  # Only worry about agents believed hostile
                     last_seen = beliefs.agent_last_seen.get(aid, 0)
                     staleness = tick - last_seen
-                    decay_factor = max(0.0, 1.0 - staleness / 100.0)
+                    decay_factor = max(0.0, min(1.0, 1.0 - staleness / 100.0))
                     ambient = hostility * decay_factor * 0.3
                     ambient_threat = max(ambient_threat, ambient)
 

@@ -158,15 +158,16 @@ class TestDeliberate:
         assert result.threat_level == pytest.approx(0.5)
         assert result.sharing_affordance == pytest.approx(0.5)
 
-    def test_preserves_affective_metadata_in_output(self):
-        """emotional_valence and regulation_level are forwarded to the returned Reflection."""
-        delib = EmotionalRegulation()
+    def test_regulation_deducted_in_output(self):
+        """regulation_level is reduced by regulation_cost when System 2 fires."""
+        delib = EmotionalRegulation()  # regulation_cost=0.1
         reflection = _make_reflection(
             emotional_valence=-0.4, regulation_level=0.3
         )
         result = delib.deliberate(FakeAgent(), _make_sensation(), reflection)
         assert result.emotional_valence == pytest.approx(-0.4)
-        assert result.regulation_level == pytest.approx(0.3)
+        # 0.3 > 0.1 (cost), so regulation is spent: 0.3 - 0.1 = 0.2
+        assert result.regulation_level == pytest.approx(0.2)
 
     def test_preserves_affective_metadata_when_none(self):
         """None metadata is forwarded unchanged (non-affective architecture path)."""
