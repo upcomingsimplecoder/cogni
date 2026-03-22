@@ -27,7 +27,7 @@ def test_affective_agents_run_without_error(affective_engine):
         if affective_engine.is_over():
             break
         affective_engine.step_all()
-    assert affective_engine.current_tick > 0
+    assert affective_engine.state.tick > 0
 
 
 def test_affective_agents_have_emotional_state(affective_engine):
