@@ -148,6 +148,11 @@ class Reflection:
     belief_entropy: float | None = None  # Overall belief uncertainty [0-1]
     threat_variance: float | None = None  # Variance in hostility assessments
 
+    # Optional: Affective metadata (set by AffectiveEvaluation, read by AffectiveStrategy).
+    # None for non-affective architectures. No impact on existing code.
+    emotional_valence: float | None = None  # Derived mood [-0.5, 1.0]
+    regulation_level: float | None = None   # Current regulation capacity [0, 1]
+
 
 @dataclass
 class Intention:
