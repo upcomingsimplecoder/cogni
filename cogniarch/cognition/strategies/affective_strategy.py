@@ -158,18 +158,6 @@ class AffectiveStrategy(PersonalityStrategy):
                         confidence=confidence * 0.7,
                     )
 
-            # Approach + threaten: combat affordance + moderate aggression
-            if reflection.combat_affordance > self.COMBAT_GATE and aggression_val > 0.5:
-                nearest = self._nearest_agent(sensation)
-                if nearest:
-                    return Intention(
-                        primary_goal="approach_threaten",
-                        target_agent_id=nearest.agent_id,
-                        target_position=nearest.position,
-                        planned_actions=["move_toward_agent", "threaten"],
-                        confidence=confidence * 0.6,
-                    )
-
             # Share: affordance gate + valence-shifted trait gate
             sharing = traits.get("resource_sharing", 0.5)
             effective_sharing = sharing * coop

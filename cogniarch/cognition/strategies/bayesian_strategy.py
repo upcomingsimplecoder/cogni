@@ -34,8 +34,10 @@ class BayesianStrategy(PersonalityStrategy):
         needs = sensation.own_needs
 
         # Read Bayesian metadata — None when architecture is non-Bayesian
-        entropy: float = getattr(reflection, "belief_entropy", None) or 0.0
-        threat_var: float = getattr(reflection, "threat_variance", None) or 0.0
+        _entropy = getattr(reflection, "belief_entropy", None)
+        entropy: float = _entropy if _entropy is not None else 0.0
+        _threat_var = getattr(reflection, "threat_variance", None)
+        threat_var: float = _threat_var if _threat_var is not None else 0.0
 
         # Confidence scalar: certain agents commit fully, uncertain agents hedge
         confidence = max(0.1, 1.0 - entropy)
@@ -137,18 +139,6 @@ class BayesianStrategy(PersonalityStrategy):
                         target_position=target.position,
                         planned_actions=["attack_target"],
                         confidence=confidence * 0.7,
-                    )
-
-            # Approach + threaten: combat affordance + moderate aggression
-            if reflection.combat_affordance > self.COMBAT_GATE and aggression_val > 0.5:
-                nearest = self._nearest_agent(sensation)
-                if nearest:
-                    return Intention(
-                        primary_goal="approach_threaten",
-                        target_agent_id=nearest.agent_id,
-                        target_position=nearest.position,
-                        planned_actions=["move_toward_agent", "threaten"],
-                        confidence=confidence * 0.6,
                     )
 
             # Share: affordance gate + trait gate
