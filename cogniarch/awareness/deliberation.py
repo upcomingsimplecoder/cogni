@@ -285,3 +285,82 @@ class UncertaintyDeliberation:
                         refined.threat_level = max(0.0, refined.threat_level - 0.1)
 
         return refined
+
+
+class EmotionalRegulation:
+    """Deliberation triggered by depleted regulation + high emotional intensity.
+
+    Escalates to System 2 only when BOTH conditions are met:
+    - regulation_level < regulation_threshold (depleted)
+    - |emotional_valence| > intensity_threshold (high emotion)
+
+    System 2 spends regulation capacity to dampen emotions ("count to ten").
+    When regulation is exhausted, emotions run unchecked and amplify behavior.
+
+    Used by the 'affective' cognitive architecture.
+    """
+
+    def __init__(
+        self,
+        intensity_threshold: float = 0.3,
+        regulation_threshold: float = 0.5,
+        regulation_cost: float = 0.1,
+        registry: AgentRegistry | None = None,
+    ):
+        self.intensity_threshold = intensity_threshold
+        self.regulation_threshold = regulation_threshold
+        self.regulation_cost = regulation_cost
+        self.registry = registry
+
+    def should_escalate(self, sensation: Sensation, reflection: Reflection) -> bool:
+        """Escalate when regulation is depleted AND emotional intensity is high."""
+        regulation = getattr(reflection, "regulation_level", None)
+        valence = getattr(reflection, "emotional_valence", None)
+
+        if regulation is None or valence is None:
+            return False
+
+        return (
+            regulation < self.regulation_threshold
+            and abs(valence) > self.intensity_threshold
+        )
+
+    def deliberate(
+        self, agent: Agent, sensation: Sensation, reflection: Reflection
+    ) -> Reflection:
+        """Spend regulation to dampen emotions, or amplify if exhausted."""
+        regulation = getattr(reflection, "regulation_level", None) or 1.0
+        valence = getattr(reflection, "emotional_valence", None) or 0.0
+
+        threat_level = reflection.threat_level
+        combat_affordance = reflection.combat_affordance
+        explore_affordance = reflection.explore_affordance
+        sharing_affordance = reflection.sharing_affordance
+
+        if regulation > self.regulation_cost:
+            # Can regulate: dampen emotional amplification
+            threat_level *= 0.85
+            combat_affordance *= 0.9
+            explore_affordance = min(1.0, explore_affordance + 0.05)
+        else:
+            # Regulation exhausted — emotions run unchecked
+            if valence < -0.2:
+                threat_level = min(1.0, threat_level + 0.15)
+            elif valence > 0.2:
+                sharing_affordance = min(1.0, sharing_affordance + 0.1)
+
+        return Reflection(
+            last_action_succeeded=reflection.last_action_succeeded,
+            need_trends=reflection.need_trends,
+            recent_interaction_outcomes=reflection.recent_interaction_outcomes,
+            threat_level=threat_level,
+            opportunity_score=reflection.opportunity_score,
+            combat_affordance=combat_affordance,
+            sharing_affordance=sharing_affordance,
+            social_affordance=reflection.social_affordance,
+            rest_affordance=reflection.rest_affordance,
+            explore_affordance=explore_affordance,
+            urgency_modifier=reflection.urgency_modifier,
+            emotional_valence=getattr(reflection, "emotional_valence", None),
+            regulation_level=getattr(reflection, "regulation_level", None),
+        )
