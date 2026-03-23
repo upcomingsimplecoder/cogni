@@ -153,6 +153,11 @@ class Reflection:
     emotional_valence: float | None = None  # Derived mood [-0.5, 1.0]
     regulation_level: float | None = None   # Current regulation capacity [0, 1]
 
+    # Optional: Normative metadata (set by NormativeEvaluation, read by NormativeStrategy).
+    # None for non-normative architectures. No impact on existing code.
+    norm_conformity: float | None = None        # Current conformity pressure [0, 1]
+    norm_violation_observed: bool | None = None  # Were norm violations seen this tick?
+
 
 @dataclass
 class Intention:
