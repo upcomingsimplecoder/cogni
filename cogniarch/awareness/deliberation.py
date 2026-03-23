@@ -371,3 +371,60 @@ class EmotionalRegulation:
             emotional_valence=getattr(reflection, "emotional_valence", None),
             regulation_level=max(0.0, regulation_after) if _regulation is not None else None,
         )
+
+
+class NormDeliberation:
+    """Escalates when norm violations observed by conformist agents.
+
+    Triggers System 2 when BOTH conditions met:
+    - norm_violation_observed is True
+    - norm_conformity > conformity_threshold (agent cares about norms)
+
+    System 2: dampens social affordance (don't cooperate with violators),
+    mildly boosts exploration (move away from norm-breaking area).
+
+    Used by the 'normative' cognitive architecture.
+    """
+
+    def __init__(
+        self,
+        conformity_threshold: float = 0.5,
+        registry: AgentRegistry | None = None,
+    ):
+        self.conformity_threshold = conformity_threshold
+        self.registry = registry
+
+    def should_escalate(self, sensation: Sensation, reflection: Reflection) -> bool:
+        violation = getattr(reflection, "norm_violation_observed", None)
+        conformity = getattr(reflection, "norm_conformity", None)
+
+        if violation is None or conformity is None:
+            return False
+
+        return violation is True and conformity > self.conformity_threshold
+
+    def deliberate(
+        self, agent: Agent, sensation: Sensation, reflection: Reflection
+    ) -> Reflection:
+        _conformity = getattr(reflection, "norm_conformity", None)
+        conformity: float = _conformity if _conformity is not None else 0.5
+
+        sharing_affordance = reflection.sharing_affordance * 0.8
+        social_affordance = reflection.social_affordance * 0.85
+        explore_affordance = min(1.0, reflection.explore_affordance + 0.05)
+
+        return Reflection(
+            last_action_succeeded=reflection.last_action_succeeded,
+            need_trends=reflection.need_trends,
+            recent_interaction_outcomes=reflection.recent_interaction_outcomes,
+            threat_level=reflection.threat_level,
+            opportunity_score=reflection.opportunity_score,
+            combat_affordance=reflection.combat_affordance,
+            sharing_affordance=sharing_affordance,
+            social_affordance=social_affordance,
+            rest_affordance=reflection.rest_affordance,
+            explore_affordance=explore_affordance,
+            urgency_modifier=reflection.urgency_modifier,
+            norm_conformity=getattr(reflection, "norm_conformity", None),
+            norm_violation_observed=getattr(reflection, "norm_violation_observed", None),
+        )
