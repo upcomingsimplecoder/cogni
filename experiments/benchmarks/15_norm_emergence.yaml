@@ -1,0 +1,33 @@
+name: norm_emergence
+description: Test norm emergence and cooperation stabilization across architectures
+base:
+  num_agents: 8
+  max_ticks: 500
+  world_width: 32
+  world_height: 32
+
+conditions:
+  - name: normative
+    overrides:
+      default_architecture: normative
+  - name: reactive_baseline
+    overrides:
+      default_architecture: reactive
+  - name: affective_baseline
+    overrides:
+      default_architecture: affective
+  - name: bayesian_baseline
+    overrides:
+      default_architecture: bayesian
+
+replicates: 100
+seed_start: 4000
+metrics:
+  - agents_alive_at_end
+  - avg_survival_ticks
+  - total_cooperation_events
+  - total_aggression_events
+output_dir: data/experiments/norm_emergence
+formats:
+  - csv
+  - markdown
