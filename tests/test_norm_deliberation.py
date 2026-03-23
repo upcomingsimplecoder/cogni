@@ -83,31 +83,34 @@ class TestShouldEscalate:
 
 class TestDeliberate:
     def test_dampens_sharing_affordance(self):
-        """System 2 reduces sharing by 0.8 factor — don't share with violators."""
+        """System 2 reduces sharing scaled by conformity — don't share with violators."""
         delib = NormDeliberation()
         reflection = _make_reflection(
             sharing_affordance=0.5, norm_violation_observed=True, norm_conformity=0.8
         )
         result = delib.deliberate(FakeAgent(), _make_sensation(), reflection)
-        assert result.sharing_affordance == pytest.approx(0.5 * 0.8)
+        # sharing *= (1 - 0.2 * 0.8) = 0.5 * 0.84 = 0.42
+        assert result.sharing_affordance == pytest.approx(0.5 * (1 - 0.2 * 0.8))
 
-    def test_dampens_social_affordance(self):
-        """System 2 reduces social affordance by 0.85 factor — avoid norm-breakers."""
+    def test_boosts_social_affordance(self):
+        """System 2 boosts social affordance — seek norm-followers instead."""
         delib = NormDeliberation()
         reflection = _make_reflection(
             social_affordance=0.6, norm_violation_observed=True, norm_conformity=0.8
         )
         result = delib.deliberate(FakeAgent(), _make_sensation(), reflection)
-        assert result.social_affordance == pytest.approx(0.6 * 0.85)
+        # social *= (1 + 0.1 * 0.8) = 0.6 * 1.08 = 0.648
+        assert result.social_affordance == pytest.approx(0.6 * (1 + 0.1 * 0.8))
 
     def test_boosts_explore_affordance(self):
-        """System 2 adds +0.05 to exploration — move away from norm-breaking area."""
+        """System 2 boosts exploration scaled by conformity — move away from violations."""
         delib = NormDeliberation()
         reflection = _make_reflection(
             explore_affordance=0.3, norm_violation_observed=True, norm_conformity=0.8
         )
         result = delib.deliberate(FakeAgent(), _make_sensation(), reflection)
-        assert result.explore_affordance == pytest.approx(0.3 + 0.05)
+        # explore += 0.05 * 0.8 = 0.3 + 0.04 = 0.34
+        assert result.explore_affordance == pytest.approx(0.3 + 0.05 * 0.8)
 
     def test_explore_capped_at_one(self):
         """Explore boost is capped at 1.0."""

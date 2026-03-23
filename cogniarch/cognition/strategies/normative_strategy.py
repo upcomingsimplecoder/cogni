@@ -41,6 +41,12 @@ class NormativeStrategy(PersonalityStrategy):
         _violation = getattr(reflection, "norm_violation_observed", None)
         violation_observed: bool = _violation if _violation is not None else False
 
+        # Read norm expected action for compliance gate
+        _expected = getattr(reflection, "norm_expected_action", None)
+        norm_expected: str | None = _expected if _expected is not None else None
+        _norm_conf = getattr(reflection, "norm_confidence", None)
+        norm_confidence: float = _norm_conf if _norm_conf is not None else 0.0
+
         # Confidence from conformity: conformist agents commit more fully
         confidence = max(0.15, conformity * 0.7 + 0.3)
 
@@ -151,13 +157,14 @@ class NormativeStrategy(PersonalityStrategy):
             ):
                 target = self._agent_on_same_tile(sensation)
                 if target:
-                    return Intention(
+                    candidate = Intention(
                         primary_goal="attack",
                         target_agent_id=target.agent_id,
                         target_position=target.position,
                         planned_actions=["attack_target"],
                         confidence=confidence * 0.7,
                     )
+                    return self._norm_check(candidate, norm_expected, conformity, norm_confidence, confidence)
 
             # Share: affordance gate + conformity-shifted trait gate
             sharing = traits.get("resource_sharing", 0.5)
@@ -175,13 +182,14 @@ class NormativeStrategy(PersonalityStrategy):
                         agent_sum.apparent_health in ("injured", "critical")
                         or effective_sharing > 0.6
                     ):
-                        return Intention(
+                        candidate = Intention(
                             primary_goal="share_resources",
                             target_agent_id=agent_sum.agent_id,
                             target_position=agent_sum.position,
                             planned_actions=["give_item"],
                             confidence=confidence * 0.7,
                         )
+                        return self._norm_check(candidate, norm_expected, conformity, norm_confidence, confidence)
 
             # Socialize: affordance gate + conformity-shifted trait gate (only if NOT adjacent)
             effective_sociability = sociability * max(0.3, coop)
@@ -195,29 +203,16 @@ class NormativeStrategy(PersonalityStrategy):
                         nearest.position[1] - sensation.own_position[1]
                     )
                     if dist > 1:
-                        return Intention(
+                        candidate = Intention(
                             primary_goal="socialize",
                             target_agent_id=nearest.agent_id,
                             target_position=nearest.position,
                             planned_actions=["move_toward_agent", "communicate"],
                             confidence=confidence * 0.6,
                         )
+                        return self._norm_check(candidate, norm_expected, conformity, norm_confidence, confidence)
 
-        # Priority 4: Gather from adjacent tiles
-        for tile in sensation.visible_tiles:
-            tx, ty = tile.x, tile.y
-            dist = abs(tx - sensation.own_position[0]) + abs(ty - sensation.own_position[1])
-            if dist <= 1 and tile.resources:
-                kind, qty = tile.resources[0]
-                if qty > 0:
-                    return Intention(
-                        primary_goal="gather_opportunistic",
-                        target_position=(tx, ty),
-                        planned_actions=["gather"],
-                        confidence=confidence * 0.5,
-                    )
-
-        # Priority 5: Explore — affordance gate + curiosity gate
+        # Priority 4: Explore — affordance gate + curiosity gate (before gather, matching PersonalityStrategy)
         curiosity = traits.get("curiosity", 0.5)
         opportunity = reflection.opportunity_score
         needs_declining = (
@@ -231,11 +226,26 @@ class NormativeStrategy(PersonalityStrategy):
             reflection.explore_affordance > self.EXPLORE_GATE
             and effective_curiosity > self.thresholds.explore_curiosity
         ) or needs_declining:
-            return Intention(
+            candidate = Intention(
                 primary_goal="explore",
                 planned_actions=["move_explore"],
                 confidence=confidence * 0.5,
             )
+            return self._norm_check(candidate, norm_expected, conformity, norm_confidence, confidence)
+
+        # Priority 5: Gather from adjacent tiles
+        for tile in sensation.visible_tiles:
+            tx, ty = tile.x, tile.y
+            dist = abs(tx - sensation.own_position[0]) + abs(ty - sensation.own_position[1])
+            if dist <= 1 and tile.resources:
+                kind, qty = tile.resources[0]
+                if qty > 0:
+                    return Intention(
+                        primary_goal="gather_opportunistic",
+                        target_position=(tx, ty),
+                        planned_actions=["gather"],
+                        confidence=confidence * 0.5,
+                    )
 
         # Default: explore if energy allows, otherwise rest
         if needs.get("energy", 100) > 30:
@@ -251,3 +261,56 @@ class NormativeStrategy(PersonalityStrategy):
                 confidence=confidence * 0.4,
             )
         return Intention(primary_goal="wait", planned_actions=["wait"], confidence=confidence * 0.2)
+
+    # ------------------------------------------------------------------
+    # Norm compliance gate
+    # ------------------------------------------------------------------
+
+    def _norm_check(
+        self,
+        candidate: Intention,
+        norm_expected: str | None,
+        conformity: float,
+        norm_confidence: float,
+        base_confidence: float,
+    ) -> Intention:
+        """Check if candidate action violates norm; maybe swap to norm-compliant.
+
+        Only overrides when norm_pressure (conformity × norm_confidence) > 0.4
+        and the candidate doesn't match the expected action.
+        """
+        if norm_expected is None:
+            return candidate  # No norm → no constraint
+
+        # Map norm expected actions to primary_goal prefixes
+        goal = candidate.primary_goal
+        if self._goal_matches_norm(goal, norm_expected):
+            return candidate  # Already compliant
+
+        # How strong is the override pressure?
+        norm_pressure = conformity * norm_confidence
+        if norm_pressure > 0.4:
+            # Strong enough to override — create norm-compliant intention
+            return Intention(
+                primary_goal=norm_expected,
+                planned_actions=[norm_expected],
+                confidence=base_confidence * norm_pressure,
+            )
+
+        return candidate
+
+    @staticmethod
+    def _goal_matches_norm(goal: str, norm_expected: str) -> bool:
+        """Check if a primary_goal is compatible with the norm-expected action."""
+        # Direct match
+        if goal == norm_expected:
+            return True
+        # Prefix matches: "share_resources" matches "share", "gather_food" matches "gather"
+        if goal.startswith(norm_expected):
+            return True
+        # "consume_hunger" and similar are survival actions, not norm-comparable
+        if goal.startswith("consume_") or goal.startswith("seek_"):
+            return True  # Survival actions are always "compliant"
+        if goal == "flee":
+            return True  # Fleeing is always acceptable
+        return False

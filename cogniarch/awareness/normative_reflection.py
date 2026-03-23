@@ -90,6 +90,7 @@ class NormativeEvaluation:
             # "attack" norm does NOT boost combat_affordance
 
         # 6. Build Reflection with norm metadata
+        norm_conf = norms.get_confidence(context) if expected else 0.0
         return Reflection(
             last_action_succeeded=base.last_action_succeeded,
             need_trends=base.need_trends,
@@ -104,6 +105,8 @@ class NormativeEvaluation:
             urgency_modifier=base.urgency_modifier,
             norm_conformity=norms.conformity_pressure,
             norm_violation_observed=any_violation,
+            norm_expected_action=expected,
+            norm_confidence=norm_conf,
         )
 
     def _get_or_create_norms(

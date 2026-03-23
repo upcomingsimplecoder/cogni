@@ -23,7 +23,8 @@ CONTEXT_PRIORITY = [
     ("desperate", lambda s, r: any(v < 20 for v in s.own_needs.values())),
     ("crowded", lambda s, r: len(s.visible_agents) >= 3),
     ("resource_nearby", lambda s, r: any(
-        abs(t.x - s.own_position[0]) + abs(t.y - s.own_position[1]) <= 2 and t.resources
+        abs(t.x - s.own_position[0]) + abs(t.y - s.own_position[1]) <= 2
+        and any(qty > 0 for _, qty in t.resources)
         for t in s.visible_tiles
     )),
     ("isolated", lambda s, r: len(s.visible_agents) == 0),
@@ -100,6 +101,11 @@ class NormState:
         # Initialise context dict if new
         context_norms = self.norms.setdefault(context, {})
 
+        # Snapshot violation status BEFORE EMA update
+        # First-ever actions (not in norms yet) are never violations
+        was_violation = self.is_violation(context, action)
+        expected_before = self.get_expected_action(context)
+
         # EMA update: observed action moves toward 1, others toward 0
         old_freq = context_norms.get(action, 0.0)
         context_norms[action] = old_freq * (1 - lr) + lr
@@ -111,14 +117,13 @@ class NormState:
         # Increment observation count for this context
         self.observation_counts[context] = self.observation_counts.get(context, 0) + 1
 
-        # Reputation update
+        # Reputation update — uses pre-update violation status
         current_rep = self.reputation.get(agent_id, 0.5)
-        expected = self.get_expected_action(context)
 
-        if expected is not None and action == expected:
+        if expected_before is not None and action == expected_before:
             # Compliance: reward
             current_rep = min(1.0, current_rep + self.reputation_gain)
-        elif self.is_violation(context, action):
+        elif was_violation:
             # Norm violation: penalise
             current_rep = max(0.0, current_rep - self.reputation_loss)
 
@@ -182,6 +187,7 @@ class NormState:
             (self.conformity_baseline - self.conformity_pressure)
             * self.conformity_decay_rate
         )
+        self.conformity_pressure = max(0.1, min(0.9, self.conformity_pressure))
 
     def evict_stale(self) -> None:
         """Evict entries that exceed capacity limits.

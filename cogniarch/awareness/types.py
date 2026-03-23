@@ -157,6 +157,8 @@ class Reflection:
     # None for non-normative architectures. No impact on existing code.
     norm_conformity: float | None = None        # Current conformity pressure [0, 1]
     norm_violation_observed: bool | None = None  # Were norm violations seen this tick?
+    norm_expected_action: str | None = None      # Norm-expected action for current context
+    norm_confidence: float | None = None         # Confidence in the norm [0, 1]
 
 
 @dataclass

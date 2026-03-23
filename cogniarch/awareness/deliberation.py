@@ -406,12 +406,16 @@ class NormDeliberation:
     def deliberate(
         self, agent: Agent, sensation: Sensation, reflection: Reflection
     ) -> Reflection:
+        """Dampen sharing (avoid violators), boost social (seek norm-followers)."""
         _conformity = getattr(reflection, "norm_conformity", None)
         conformity: float = _conformity if _conformity is not None else 0.5
 
-        sharing_affordance = reflection.sharing_affordance * 0.8
-        social_affordance = reflection.social_affordance * 0.85
-        explore_affordance = min(1.0, reflection.explore_affordance + 0.05)
+        # Scale adjustments by conformity — conformist agents react more strongly
+        scale = conformity
+
+        sharing_affordance = reflection.sharing_affordance * (1 - 0.2 * scale)
+        social_affordance = min(1.0, reflection.social_affordance * (1 + 0.1 * scale))
+        explore_affordance = min(1.0, reflection.explore_affordance + 0.05 * scale)
 
         return Reflection(
             last_action_succeeded=reflection.last_action_succeeded,
