@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Any
 from cogniarch.awareness.deliberation import (
     ConsensusDeliberation,
     EmotionalRegulation,
+    NormDeliberation,
     ThresholdDeliberation,
     UncertaintyDeliberation,
 )
@@ -49,8 +50,10 @@ def _build_architectures() -> dict[str, CognitiveArchitecture]:
     """
     from cogniarch.awareness.affective_reflection import AffectiveEvaluation
     from cogniarch.awareness.bayesian_reflection import BayesianEvaluation
+    from cogniarch.awareness.normative_reflection import NormativeEvaluation
     from cogniarch.cognition.strategies.affective_strategy import AffectiveStrategy
     from cogniarch.cognition.strategies.bayesian_strategy import BayesianStrategy
+    from cogniarch.cognition.strategies.normative_strategy import NormativeStrategy
     from cogniarch.cognition.strategies.architecture_strategies import (
         AdaptiveResponseStrategy,
         CautiousStrategy,
@@ -175,6 +178,14 @@ def _build_architectures() -> dict[str, CognitiveArchitecture]:
             ),
             strategy_factory=AffectiveStrategy,
             description="Emotion-modulated cognition with regulation capacity and prior-pull decay.",
+        ),
+        "normative": CognitiveArchitecture(
+            name="normative",
+            perception=SensationModule(),
+            evaluation=NormativeEvaluation(),
+            deliberation=NormDeliberation(conformity_threshold=0.5),
+            strategy_factory=NormativeStrategy,
+            description="Frequency-based norm learning with reputation tracking and conformity pressure.",
         ),
     }
 
