@@ -105,6 +105,10 @@ class AwarenessLoop:
 
         self._last_reflection = reflection
 
+        # 3b. Provide agent/engine context to strategies that need it (e.g. EnsembleStrategy)
+        if hasattr(self.strategy, "set_context"):
+            self.strategy.set_context(self.agent, engine)
+
         # 4. Intention (strategy-specific)
         intention: Intention = self.strategy.form_intention(sensation, reflection)
         self._last_intention = intention

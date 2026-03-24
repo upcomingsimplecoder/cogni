@@ -54,6 +54,8 @@ def _build_architectures() -> dict[str, CognitiveArchitecture]:
     from cogniarch.cognition.strategies.affective_strategy import AffectiveStrategy
     from cogniarch.cognition.strategies.bayesian_strategy import BayesianStrategy
     from cogniarch.cognition.strategies.normative_strategy import NormativeStrategy
+    from cogniarch.cognition.strategies.arbitration import ContextualArbitrator, MajorityArbitrator
+    from cogniarch.cognition.strategies.ensemble_strategy import EnsembleStrategy, SubModule
     from cogniarch.cognition.strategies.architecture_strategies import (
         AdaptiveResponseStrategy,
         CautiousStrategy,
@@ -187,6 +189,40 @@ def _build_architectures() -> dict[str, CognitiveArchitecture]:
             strategy_factory=NormativeStrategy,
             description="Frequency-based norm learning with reputation tracking and conformity pressure.",
         ),
+        "ensemble_cognitive": CognitiveArchitecture(
+            name="ensemble_cognitive",
+            perception=SensationModule(),
+            evaluation=ReflectionModule(),
+            deliberation=None,
+            strategy_factory=lambda: EnsembleStrategy(
+                sub_modules=[
+                    SubModule(
+                        "bayesian",
+                        BayesianEvaluation(prior_alpha=1.0, prior_beta=1.0, decay_rate=0.01),
+                        BayesianStrategy(),
+                    ),
+                    SubModule("affective", AffectiveEvaluation(), AffectiveStrategy()),
+                    SubModule("normative", NormativeEvaluation(), NormativeStrategy()),
+                ],
+                arbitrator=ContextualArbitrator(),
+            ),
+            description="Full-pipeline ensemble: Bayesian + Affective + Normative with contextual arbitration.",
+        ),
+        "ensemble_balanced": CognitiveArchitecture(
+            name="ensemble_balanced",
+            perception=SensationModule(),
+            evaluation=ReflectionModule(),
+            deliberation=None,
+            strategy_factory=lambda: EnsembleStrategy(
+                sub_modules=[
+                    SubModule("reactive", ReflectionModule(), ReactiveStrategy()),
+                    SubModule("cautious", PessimisticReflection(), CautiousStrategy()),
+                    SubModule("optimistic", OptimisticReflection(), OptimisticStrategy()),
+                ],
+                arbitrator=MajorityArbitrator(),
+            ),
+            description="Balanced ensemble: Reactive + Cautious + Optimistic with majority vote.",
+        ),
     }
 
 
@@ -260,7 +296,7 @@ def build_awareness_loop(
 
         planner = HierarchicalPlanner(agent_id=str(agent.agent_id))
         strategy = arch.strategy_factory(planner=planner)
-    elif thresholds is not None and issubclass(arch.strategy_factory, PersonalityStrategy):
+    elif thresholds is not None and isinstance(arch.strategy_factory, type) and issubclass(arch.strategy_factory, PersonalityStrategy):
         strategy = arch.strategy_factory(thresholds=thresholds)
     else:
         strategy = arch.strategy_factory()
