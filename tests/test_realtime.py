@@ -6,9 +6,9 @@ import json
 
 import pytest
 
-from src.config import SimulationConfig
-from src.simulation.engine import SimulationEngine
-from src.visualization.realtime import (
+from cogniarch.config import SimulationConfig
+from cogniarch.simulation.engine import SimulationEngine
+from cogniarch.visualization.realtime import (
     ARCHETYPE_COLORS,
     LiveServer,
     tick_to_json,
@@ -227,60 +227,63 @@ class TestLiveHtmlTemplate:
     """Tests that the live dashboard HTML template exists and is valid."""
 
     def test_template_exists(self) -> None:
-        """live.html template file exists."""
+        """live_new.html template file exists."""
         from pathlib import Path
 
         template_path = (
-            Path(__file__).parent.parent / "src" / "visualization" / "templates" / "live.html"
+            Path(__file__).parent.parent / "cogniarch" / "visualization" / "templates" / "live_new.html"
         )
         assert template_path.exists(), f"Template not found at {template_path}"
 
     def test_template_has_websocket(self) -> None:
-        """Template contains WebSocket client code."""
+        """Template references WebSocket client code (via external module)."""
         from pathlib import Path
 
         template_path = (
-            Path(__file__).parent.parent / "src" / "visualization" / "templates" / "live.html"
+            Path(__file__).parent.parent / "cogniarch" / "visualization" / "templates" / "live_new.html"
         )
         content = template_path.read_text(encoding="utf-8")
 
-        assert "WebSocket" in content
-        assert "/ws" in content
-        assert "onmessage" in content
+        # New template loads WebSocket logic via ES module; check for ws-status indicator
+        assert "ws-status" in content
+        assert "app.js" in content
 
     def test_template_has_canvas(self) -> None:
-        """Template contains canvas rendering code."""
+        """Template contains canvas element for rendering."""
         from pathlib import Path
 
         template_path = (
-            Path(__file__).parent.parent / "src" / "visualization" / "templates" / "live.html"
+            Path(__file__).parent.parent / "cogniarch" / "visualization" / "templates" / "live_new.html"
         )
         content = template_path.read_text(encoding="utf-8")
 
         assert "<canvas" in content
-        assert "getContext" in content
+        # getContext is in the external JS module, not the template
+        assert "world-canvas" in content
 
     def test_template_has_inspector(self) -> None:
         """Template contains agent inspector UI."""
         from pathlib import Path
 
         template_path = (
-            Path(__file__).parent.parent / "src" / "visualization" / "templates" / "live.html"
+            Path(__file__).parent.parent / "cogniarch" / "visualization" / "templates" / "live_new.html"
         )
         content = template_path.read_text(encoding="utf-8")
 
         assert "inspector" in content.lower() or "Inspector" in content
 
     def test_template_has_auto_reconnect(self) -> None:
-        """Template contains auto-reconnect logic."""
+        """Template loads external JS module that contains auto-reconnect logic."""
         from pathlib import Path
 
         template_path = (
-            Path(__file__).parent.parent / "src" / "visualization" / "templates" / "live.html"
+            Path(__file__).parent.parent / "cogniarch" / "visualization" / "templates" / "live_new.html"
         )
         content = template_path.read_text(encoding="utf-8")
 
-        assert "reconnect" in content.lower() or "setTimeout" in content
+        # New template delegates reconnect logic to the ES module app.js
+        assert 'type="module"' in content
+        assert "app.js" in content
 
 
 class TestMainCLIIntegration:
@@ -293,7 +296,7 @@ class TestMainCLIIntegration:
         # We can verify the help text includes --live
         import inspect
 
-        import src.main as main_module
+        import cogniarch.main as main_module
 
         source = inspect.getsource(main_module.main)
         assert "--live" in source
@@ -302,7 +305,7 @@ class TestMainCLIIntegration:
         """--live-port flag is handled."""
         import inspect
 
-        import src.main as main_module
+        import cogniarch.main as main_module
 
         source = inspect.getsource(main_module.main)
         assert "--live-port=" in source

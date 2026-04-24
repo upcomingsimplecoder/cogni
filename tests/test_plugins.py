@@ -6,10 +6,10 @@ from pathlib import Path
 
 import pytest
 
-from src.awareness.types import Expression, Intention, Reflection
-from src.plugins.loader import PluginLoader
-from src.plugins.registry import PluginRegistry
-from src.simulation.actions import Action, ActionResult, ActionType
+from cogniarch.awareness.types import Expression, Intention, Reflection
+from cogniarch.plugins.loader import PluginLoader
+from cogniarch.plugins.registry import PluginRegistry
+from cogniarch.simulation.actions import Action, ActionResult, ActionType
 
 
 # Test fixtures
@@ -148,7 +148,7 @@ def test_load_plugin_file_simple(temp_plugin_dir):
     plugin_file = temp_plugin_dir / "simple_plugin.py"
     plugin_file.write_text(
         """
-from src.plugins import PluginRegistry
+from cogniarch.plugins import PluginRegistry
 
 @PluginRegistry.register_strategy("simple_strategy")
 class SimpleStrategy:
@@ -184,7 +184,7 @@ def test_load_from_directory(temp_plugin_dir):
     # Create multiple plugin files
     (temp_plugin_dir / "plugin1.py").write_text(
         """
-from src.plugins import PluginRegistry
+from cogniarch.plugins import PluginRegistry
 
 @PluginRegistry.register_strategy("strategy1")
 class Strategy1:
@@ -195,7 +195,7 @@ class Strategy1:
 
     (temp_plugin_dir / "plugin2.py").write_text(
         """
-from src.plugins import PluginRegistry
+from cogniarch.plugins import PluginRegistry
 
 @PluginRegistry.register_strategy("strategy2")
 class Strategy2:
@@ -227,7 +227,7 @@ def test_load_from_directory_with_errors(temp_plugin_dir):
     # Good plugin
     (temp_plugin_dir / "good.py").write_text(
         """
-from src.plugins import PluginRegistry
+from cogniarch.plugins import PluginRegistry
 
 @PluginRegistry.register_strategy("good")
 class GoodStrategy:
@@ -239,7 +239,7 @@ class GoodStrategy:
     # Bad plugin with syntax error
     (temp_plugin_dir / "bad.py").write_text(
         """
-from src.plugins import PluginRegistry
+from cogniarch.plugins import PluginRegistry
 
 @PluginRegistry.register_strategy("bad")
 class BadStrategy:
@@ -280,7 +280,7 @@ def test_load_all_custom_directories(temp_plugin_dir):
 
     (plugin_dir1 / "plugin1.py").write_text(
         """
-from src.plugins import PluginRegistry
+from cogniarch.plugins import PluginRegistry
 
 @PluginRegistry.register_strategy("strategy_dir1")
 class Strategy1:
@@ -291,7 +291,7 @@ class Strategy1:
 
     (plugin_dir2 / "plugin2.py").write_text(
         """
-from src.plugins import PluginRegistry
+from cogniarch.plugins import PluginRegistry
 
 @PluginRegistry.register_strategy("strategy_dir2")
 class Strategy2:
@@ -339,7 +339,7 @@ def test_plugin_with_multiple_registrations(temp_plugin_dir):
     plugin_file = temp_plugin_dir / "multi.py"
     plugin_file.write_text(
         """
-from src.plugins import PluginRegistry
+from cogniarch.plugins import PluginRegistry
 
 @PluginRegistry.register_strategy("multi_strategy")
 class MultiStrategy:
@@ -379,7 +379,7 @@ def test_loader_stats_accumulation(temp_plugin_dir):
     """Test that loader correctly accumulates statistics."""
     (temp_plugin_dir / "p1.py").write_text(
         """
-from src.plugins import PluginRegistry
+from cogniarch.plugins import PluginRegistry
 
 @PluginRegistry.register_strategy("s1")
 class S1:
@@ -390,7 +390,7 @@ class S1:
 
     (temp_plugin_dir / "p2.py").write_text(
         """
-from src.plugins import PluginRegistry
+from cogniarch.plugins import PluginRegistry
 
 @PluginRegistry.register_strategy("s2")
 class S2:

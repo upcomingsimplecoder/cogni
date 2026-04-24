@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from src.awareness.reflection import ReflectionModule
-from src.awareness.sensation import SensationModule
-from src.config import SimulationConfig
-from src.simulation.engine import SimulationEngine
+from cogniarch.awareness.reflection import ReflectionModule
+from cogniarch.awareness.sensation import SensationModule
+from cogniarch.config import SimulationConfig
+from cogniarch.simulation.engine import SimulationEngine
 from tests.conftest import spawn_test_agent
 
 
@@ -71,8 +71,8 @@ class TestSensationModule:
         agent = spawn_test_agent(engine, name="test", archetype="survivalist", x=8, y=8)
 
         # Send a message to the agent
-        from src.agents.identity import AgentID
-        from src.communication.protocol import MessageType, create_message
+        from cogniarch.agents.identity import AgentID
+        from cogniarch.communication.protocol import MessageType, create_message
 
         sender = AgentID("sender_123")
         msg = create_message(
@@ -230,7 +230,7 @@ class TestAwarenessLoop:
         expression = awareness_loop.tick(engine)
 
         assert expression.action is not None
-        from src.simulation.actions import ActionType
+        from cogniarch.simulation.actions import ActionType
 
         assert isinstance(expression.action.type, ActionType)
 
@@ -240,7 +240,7 @@ class TestAwarenessLoop:
         engine = SimulationEngine(config)
 
         # Create a very social agent to encourage message sending
-        from src.agents.identity import PersonalityTraits
+        from cogniarch.agents.identity import PersonalityTraits
 
         social_traits = PersonalityTraits(
             sociability=0.95,

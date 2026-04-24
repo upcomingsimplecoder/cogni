@@ -2,7 +2,7 @@
 
 import pytest
 
-from src.errors import (
+from cogniarch.errors import (
     AutocogError,
     EngineStateError,
     LLMError,

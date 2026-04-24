@@ -4,13 +4,13 @@ from __future__ import annotations
 
 import pytest
 
-from src.awareness.types import Reflection, Sensation, TileSummary
-from src.cognition.strategies.planning import PlanningStrategy
-from src.planning.goal import Goal, GoalPriority, GoalStatus
-from src.planning.monitor import PlanMonitor
-from src.planning.plan import Plan, PlanStep
-from src.planning.planner import HierarchicalPlanner
-from src.simulation.actions import ActionType
+from cogniarch.awareness.types import Reflection, Sensation, TileSummary
+from cogniarch.cognition.strategies.planning import PlanningStrategy
+from cogniarch.planning.goal import Goal, GoalPriority, GoalStatus
+from cogniarch.planning.monitor import PlanMonitor
+from cogniarch.planning.plan import Plan, PlanStep
+from cogniarch.planning.planner import HierarchicalPlanner
+from cogniarch.simulation.actions import ActionType
 
 
 @pytest.fixture

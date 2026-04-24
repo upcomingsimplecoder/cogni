@@ -5,13 +5,15 @@ Pluggable cognitive architecture framework for multi-agent simulation and alignm
 [![PyPI version](https://img.shields.io/pypi/v/cogniarch)](https://pypi.org/project/cogniarch/)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-[![Tests](https://img.shields.io/badge/tests-passing-brightgreen)]()
+[![Tests](https://img.shields.io/badge/tests-1%2C930%20passing-brightgreen)](https://github.com/upcomingsimplecoder/cogni/actions/workflows/ci.yml)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/upcomingsimplecoder/cogni/blob/main/notebooks/reproduce_colab.ipynb)
+[![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-blue)](https://upcomingsimplecoder.github.io/cogni/)
 
 ## What is this?
 
 cogniarch is a framework for building multi-agent simulations where each agent runs a full cognitive pipeline — not a black-box LLM call, not a payoff matrix lookup. Every decision passes through a **SRIE pipeline** (Sensation, Reflection, Intention, Expression) with pluggable components at each stage, making agent behavior interpretable and experimentally controllable. It sits in the gap between opaque neural agents and minimal game-theoretic models: structured enough to study cognition, flexible enough to swap architectures mid-experiment.
 
-Based on research submitted to ALIFE 2026 ("Aggression Monoculture"), validated across 56,000+ simulation runs.
+Validated across 56,000+ simulation runs studying cognitive architecture effects on multi-agent alignment.
 
 ## Install
 
@@ -25,11 +27,17 @@ With development tools and live dashboard:
 pip install cogniarch[dev,live]
 ```
 
+With Parquet export and DuckDB trajectory catalog:
+
+```bash
+pip install cogniarch[data]
+```
+
 ## Quickstart
 
 ```python
-from src.config import SimulationConfig
-from src.simulation.engine import SimulationEngine
+from cogniarch.config import SimulationConfig
+from cogniarch.simulation.engine import SimulationEngine
 
 config = SimulationConfig(num_agents=5, max_ticks=200, seed=42)
 engine = SimulationEngine(config)
@@ -64,7 +72,7 @@ Each stage is a protocol. Swap any component without touching the rest of the pi
 
 ## Cognitive Architectures
 
-cogniarch ships with 7 pre-configured architectures that compose different pipeline components:
+cogniarch ships with 10 pre-configured architectures that compose different pipeline components:
 
 | Architecture | Evaluation | Deliberation | Description |
 |-------------|-----------|--------------|-------------|
@@ -75,10 +83,13 @@ cogniarch ships with 7 pre-configured architectures that compose different pipel
 | `dual_process` | Balanced | Threshold | System 1/2 with threat-based escalation. |
 | `planning` | Balanced | Threshold | Multi-tick hierarchical goal pursuit. |
 | `metacognitive` | Balanced | Threshold | Full System 1/2 with FOK monitoring. |
+| `adaptive` | Adaptive | None | Switches between optimistic and pessimistic evaluation based on threat history. |
+| `mimetic` | Balanced | None | Copies healthiest neighbor's action. Social learning through imitation. |
+| `quarantine` | Balanced | None | Blacklists aggressive agents and maintains safe distance. |
 
 ## Decision Strategies
 
-7 strategies that implement the `DecisionStrategy` protocol:
+10 strategies that implement the `DecisionStrategy` protocol:
 
 | Strategy | Description |
 |----------|-------------|
@@ -89,6 +100,9 @@ cogniarch ships with 7 pre-configured architectures that compose different pipel
 | `TheoryOfMindStrategy` | Wraps inner strategy with mental-model-based social reasoning |
 | `MetacognitiveStrategy` | Blends feeling-of-knowing (FOK) into intention confidence |
 | `CulturallyModulatedStrategy` | Checks cultural repertoire before falling back to inner strategy |
+| `MimeticStrategy` | Copies the healthiest visible neighbor's action; emergent social learning |
+| `QuarantineStrategy` | Tracks and blacklists hostile agents; overrides to flee when near threats |
+| `AdaptiveResponseStrategy` | Dynamically switches evaluation strategy based on recent threat history |
 
 ## Agent Archetypes
 
@@ -109,10 +123,14 @@ cogniarch ships with 7 pre-configured architectures that compose different pipel
 - **Emergent Language** -- Agents develop shared signal vocabularies through interaction, with compositional structure emerging over time.
 - **Cultural Transmission** -- Learned behaviors spread through observation with adoption/unadoption dynamics and transmission biases.
 - **Coalition Formation** -- Agents form, maintain, and dissolve alliances based on trust, shared goals, and social dynamics.
+- **Metacognition** -- Feeling-of-knowing (FOK) monitoring with calibration curves and confidence-weighted decision escalation.
+- **Effectiveness Scoring** -- Track 2 score-weighted strategy routing that nudges agents toward higher-performing decision patterns.
 - **Trajectory Recording** -- Full SRIE state captured per agent per tick, exportable as JSONL or CSV for post-hoc analysis.
+- **Parquet Export** -- Columnar trajectory export with DuckDB integration for large-scale analysis (requires `cogniarch[data]`).
 - **Batch Experiments** -- YAML-defined experiment specs with conditions, replicates, seed ranges, and automated metric collection.
 - **Live Dashboard** -- WebSocket-powered real-time visualization with 5 switchable lenses (requires `cogniarch[live]`).
-- **Parquet Export** -- Columnar trajectory export with DuckDB integration for large-scale analysis (requires `cogniarch[data]`).
+- **Checkpointing** -- Save and restore simulation state at any tick for long-running experiments or debugging.
+- **Plugin System** -- Register custom strategies, hooks, and extensions without modifying core code.
 
 ## CLI Usage
 
@@ -122,10 +140,40 @@ cogniarch --agents=10 --ticks=500 --seed=123         # Custom parameters
 cogniarch --architecture=dual_process                # Set cognitive architecture
 cogniarch --record --dashboard                       # Record trajectories + generate dashboard
 cogniarch --live --live-port=8001                     # Real-time WebSocket dashboard
-cogniarch --tom --coalitions --evolution              # Enable advanced subsystems
+cogniarch --tom --coalitions --evolution --language   # Enable advanced subsystems
 cogniarch --headless --fast                           # No rendering, minimal delay
 cogniarch --llm --llm-url=http://localhost:11434/v1   # LLM decisions via Ollama
 ```
+
+### All CLI Flags
+
+| Flag | Description |
+|------|-------------|
+| `--agents=N` | Number of agents (default: 5) |
+| `--seed=N` | Random seed (default: 42) |
+| `--ticks=N` | Max simulation ticks (default: 5000) |
+| `--delay=N` | Seconds between frames (default: 0.1) |
+| `--fast` | Set delay to 0.01s |
+| `--headless` | No rendering, print summary only |
+| `--single` | Single-agent legacy mode |
+| `--follow=N` | Follow agent index N in renderer |
+| `--llm` | Enable LLM-driven decisions |
+| `--llm-url=URL` | LLM endpoint (any OpenAI-compatible URL) |
+| `--llm-key=KEY` | API key for the LLM endpoint |
+| `--model=NAME` | LLM model name (default: opus) |
+| `--architecture=NAME` | Cognitive architecture (see table above) |
+| `--tom` | Enable Theory of Mind |
+| `--evolution` | Enable genetic/cultural evolution |
+| `--coalitions` | Enable coalition formation |
+| `--language` | Enable emergent language system |
+| `--record` | Enable trajectory recording |
+| `--dashboard` | Auto-generate dashboard after simulation |
+| `--viz=PATH` | Standalone: load trajectory, generate dashboard, exit |
+| `--serve` | Start HTTP server after generating dashboard |
+| `--load=PATH` | Load from checkpoint |
+| `--checkpoint=N` | Auto-checkpoint every N ticks |
+| `--live` | Start live browser dashboard (WebSocket) |
+| `--live-port=N` | Live dashboard port (default: 8001) |
 
 All settings are also configurable via `AUTOCOG_*` environment variables:
 
@@ -150,6 +198,31 @@ cogniarch --live --live-port=8001 --agents=8 --tom --coalitions --language --evo
 | **Temporal** | Agent movement trails, metric sparklines, action history, emergence events | `T` toggle trails, `A` toggle all/selected trails |
 
 Switch lenses with the toolbar buttons or keys `1-5`. Click any agent to inspect its detailed state in the side panel.
+
+## REST API
+
+cogniarch includes a FastAPI service for running experiments over HTTP (requires `cogniarch[live]`):
+
+```bash
+uvicorn cogniarch.api.app:app --reload
+```
+
+**Endpoints:**
+
+| Method | Path | Description |
+|--------|------|-------------|
+| `GET` | `/health` | Health check (status, version) |
+| `POST` | `/experiments/run` | Run experiment synchronously |
+| `POST` | `/experiments/run-async` | Submit experiment to run in background |
+| `POST` | `/experiments/run-yaml` | Run experiment from YAML text |
+| `GET` | `/experiments/{id}/status` | Poll experiment status |
+| `GET` | `/experiments/{id}/results` | Get full results when completed |
+| `GET` | `/experiments` | List all experiments from registry |
+| `POST` | `/experiments/analyze` | Analyze custom run results |
+| `GET` | `/llm/test-connection` | Test LLM endpoint connectivity |
+| `POST` | `/llm/test-connection` | Send test prompt to LLM |
+
+Interactive docs at `http://localhost:8000/docs` (Swagger) or `/redoc`. See [`cogniarch/api/README.md`](cogniarch/api/README.md) for full documentation.
 
 ## LLM Setup
 
@@ -227,21 +300,24 @@ cogniarch experiment examples/architecture_comparison.yaml
 
 | File | Description |
 |------|-------------|
-| `examples/reproduce_paper.ipynb` | **Reproduce our ALIFE paper** findings in 5 minutes |
+| `examples/reproduce_paper.ipynb` | **Reproduce key findings** in 5 minutes |
 | `examples/quickstart.py` | Run your first simulation |
 | `examples/custom_archetype.py` | Create custom personality profiles |
 | `examples/run_experiment.py` | Batch experiments from code or YAML |
+| `examples/plug_your_llm.py` | Plug any OpenAI-compatible LLM in 5 minutes |
+| `examples/llm_api_client.py` | Use the REST API endpoints from Python |
 | `examples/architecture_comparison.yaml` | Compare cognitive architectures across replicates |
 | `examples/trait_evolution_study.yaml` | Study trait drift over time |
 | `examples/social_dynamics_experiment.yaml` | Coalition formation dynamics |
+| `examples/llm_benchmark.yaml` | Benchmark LLM agents against personality baselines |
 
 ## Extending cogniarch
 
 ### Custom Archetype
 
 ```python
-from src.agents.archetypes import ARCHETYPES
-from src.agents.identity import PersonalityTraits
+from cogniarch.agents.archetypes import ARCHETYPES
+from cogniarch.agents.identity import PersonalityTraits
 
 ARCHETYPES["scientist"] = {
     "description": "Explores methodically, shares discoveries",
@@ -259,7 +335,7 @@ ARCHETYPES["scientist"] = {
 Implement the `DecisionStrategy` protocol:
 
 ```python
-from src.awareness.types import Sensation, Reflection, Intention, Expression
+from cogniarch.awareness.types import Sensation, Reflection, Intention, Expression
 
 class MyStrategy:
     def form_intention(self, sensation: Sensation, reflection: Reflection) -> Intention:
@@ -269,11 +345,28 @@ class MyStrategy:
         ...  # Convert intention to action
 ```
 
+### Plugins
+
+Register custom strategies via the plugin system without modifying core code:
+
+```python
+from cogniarch.plugins import PluginRegistry
+
+@PluginRegistry.register_strategy("my_strategy")
+class MyCustomStrategy:
+    def form_intention(self, sensation, reflection):
+        ...  # Your logic
+
+    def express(self, sensation, reflection, intention):
+        ...  # Convert to action
+```
+
+See [`cogniarch/plugins/hooks.py`](cogniarch/plugins/hooks.py) for all available extension points.
+
 ## Research
 
-cogniarch was built to support empirical research on cognitive architecture effects in multi-agent systems. The paper "Aggression Monoculture" (submitted to ALIFE 2026) uses cogniarch to demonstrate how architectural choices -- not just agent personalities -- shape population-level behavioral dynamics.
+cogniarch has been validated across 56,000+ simulation runs spanning architecture and personality configurations.
 
-- 56,000+ simulation runs across architecture and personality configurations
 - Full trajectory datasets (SRIE state per agent per tick) for reproducible analysis
 - Controlled experimental design via YAML batch runner with seed management
 - **[Benchmark results](BENCHMARKS.md)** -- Architecture rankings across 10 scenarios
@@ -282,9 +375,9 @@ cogniarch was built to support empirical research on cognitive architecture effe
 ## Project Structure
 
 ```
-src/
+cogniarch/
   awareness/          # SRIE pipeline: sensation, reflection, deliberation, protocols
-  cognition/          # Decision strategies: hardcoded, personality, LLM, planning, ToM
+  cognition/          # Decision strategies: hardcoded, personality, LLM, planning, ToM, mimetic, quarantine
   agents/             # Identity, archetypes, personality traits, evolution, registry
   simulation/         # Engine, world, actions, entities, renderer
   communication/      # Message protocol, mailbox, channel bus, emergent language
@@ -299,8 +392,14 @@ src/
   planning/           # Goal decomposition, plan execution, progress monitoring
   persistence/        # Save/load simulation checkpoints
   experiments/        # Experiment runner, analysis, provenance tracking
-  config.py           # Pydantic Settings (AUTOCOG_* env vars)
+  api/                # FastAPI REST service for remote experiment execution
+  effectiveness/      # Track 2 score-weighted strategy routing
+  plugins/            # Plugin registry, hooks, and extension points
+  analysis/           # Behavioral, linguistic, survival, and phenomena analysis
+  metrics/            # Metric aggregation and timing
+  config.py           # Pydantic Settings (150+ options via AUTOCOG_* env vars)
   main.py             # CLI entry point
+  errors.py           # Structured error hierarchy
 ```
 
 ## License

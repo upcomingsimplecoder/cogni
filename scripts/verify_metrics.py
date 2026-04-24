@@ -3,8 +3,8 @@
 This script verifies that all new metrics can be extracted without errors.
 """
 
-from src.experiments.config import ExperimentConfig, ExperimentCondition
-from src.experiments.runner import ExperimentRunner
+from cogniarch.experiments.config import ExperimentConfig, ExperimentCondition
+from cogniarch.experiments.runner import ExperimentRunner
 
 
 def main():

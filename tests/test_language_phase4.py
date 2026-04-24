@@ -15,8 +15,8 @@ import random
 
 import pytest
 
-from src.analysis.linguistic import LinguisticEvolutionAnalyzer
-from src.communication.language import (
+from cogniarch.analysis.linguistic import LinguisticEvolutionAnalyzer
+from cogniarch.communication.language import (
     CommunicationOutcome,
     Lexicon,
     MeaningType,
@@ -26,7 +26,7 @@ from src.communication.language import (
     SymbolMeaning,
     SymbolMessage,
 )
-from src.communication.language_engine import (
+from cogniarch.communication.language_engine import (
     ACTION_MEANINGS,
     CONTEXT_MEANINGS,
     DIRECTION_MEANINGS,
@@ -1036,25 +1036,25 @@ class TestLanguageEngineIntegration:
     """Integration tests for the language engine with SimulationEngine."""
 
     def test_language_engine_created_when_enabled(self):
-        from src.config import SimulationConfig
+        from cogniarch.config import SimulationConfig
 
         config = SimulationConfig(language_enabled=True)
-        from src.simulation.engine import SimulationEngine
+        from cogniarch.simulation.engine import SimulationEngine
 
         engine = SimulationEngine(config)
         assert engine.language_engine is not None
 
     def test_language_engine_not_created_when_disabled(self):
-        from src.config import SimulationConfig
+        from cogniarch.config import SimulationConfig
 
         config = SimulationConfig(language_enabled=False)
-        from src.simulation.engine import SimulationEngine
+        from cogniarch.simulation.engine import SimulationEngine
 
         engine = SimulationEngine(config)
         assert engine.language_engine is None
 
     def test_language_config_wired(self):
-        from src.config import SimulationConfig
+        from cogniarch.config import SimulationConfig
 
         config = SimulationConfig(
             language_enabled=True,
@@ -1062,7 +1062,7 @@ class TestLanguageEngineIntegration:
             language_bandwidth_limit=5,
             language_communication_range=12,
         )
-        from src.simulation.engine import SimulationEngine
+        from cogniarch.simulation.engine import SimulationEngine
 
         engine = SimulationEngine(config)
         assert engine.language_engine.innovation_rate == 0.1
@@ -1070,7 +1070,7 @@ class TestLanguageEngineIntegration:
         assert engine.language_engine.communication_range == 12
 
     def test_agents_registered_with_language_engine(self):
-        from src.config import SimulationConfig
+        from cogniarch.config import SimulationConfig
 
         config = SimulationConfig(
             language_enabled=True,
@@ -1078,7 +1078,7 @@ class TestLanguageEngineIntegration:
             max_ticks=10,
             seed=42,
         )
-        from src.simulation.engine import SimulationEngine
+        from cogniarch.simulation.engine import SimulationEngine
 
         engine = SimulationEngine(config)
         engine.setup_multi_agent()
@@ -1090,7 +1090,7 @@ class TestLanguageEngineIntegration:
             assert lex is not None
 
     def test_step_all_calls_language_tick(self):
-        from src.config import SimulationConfig
+        from cogniarch.config import SimulationConfig
 
         config = SimulationConfig(
             language_enabled=True,
@@ -1098,7 +1098,7 @@ class TestLanguageEngineIntegration:
             max_ticks=10,
             seed=42,
         )
-        from src.simulation.engine import SimulationEngine
+        from cogniarch.simulation.engine import SimulationEngine
 
         engine = SimulationEngine(config)
         engine.setup_multi_agent()
@@ -1113,7 +1113,7 @@ class TestLanguageEngineIntegration:
         assert len(engine.language_engine.snapshots) > 0
 
     def test_tick_to_json_includes_language_data(self):
-        from src.config import SimulationConfig
+        from cogniarch.config import SimulationConfig
 
         config = SimulationConfig(
             language_enabled=True,
@@ -1121,8 +1121,8 @@ class TestLanguageEngineIntegration:
             max_ticks=10,
             seed=42,
         )
-        from src.simulation.engine import SimulationEngine
-        from src.visualization.realtime import tick_to_json
+        from cogniarch.simulation.engine import SimulationEngine
+        from cogniarch.visualization.realtime import tick_to_json
 
         engine = SimulationEngine(config)
         engine.setup_multi_agent()
@@ -1135,7 +1135,7 @@ class TestLanguageEngineIntegration:
         assert "established_conventions" in data["language"]
 
     def test_tick_to_json_no_language_when_disabled(self):
-        from src.config import SimulationConfig
+        from cogniarch.config import SimulationConfig
 
         config = SimulationConfig(
             language_enabled=False,
@@ -1143,8 +1143,8 @@ class TestLanguageEngineIntegration:
             max_ticks=10,
             seed=42,
         )
-        from src.simulation.engine import SimulationEngine
-        from src.visualization.realtime import tick_to_json
+        from cogniarch.simulation.engine import SimulationEngine
+        from cogniarch.visualization.realtime import tick_to_json
 
         engine = SimulationEngine(config)
         engine.setup_multi_agent()
@@ -1155,7 +1155,7 @@ class TestLanguageEngineIntegration:
         assert data["language"] == {}
 
     def test_language_config_defaults(self):
-        from src.config import SimulationConfig
+        from cogniarch.config import SimulationConfig
 
         config = SimulationConfig()
         assert config.language_enabled is False

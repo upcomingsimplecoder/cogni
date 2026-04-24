@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import pytest
 
-from src.awareness.types import AgentSummary, Reflection, Sensation
-from src.cognition.strategies.tom_strategy import TheoryOfMindStrategy
-from src.theory_of_mind.agent_model import AgentModel, MindState
-from src.theory_of_mind.modeler import MindModeler
-from src.theory_of_mind.predictor import IntentionPredictor
-from src.theory_of_mind.strategic import StrategicReasoner
+from cogniarch.awareness.types import AgentSummary, Reflection, Sensation
+from cogniarch.cognition.strategies.tom_strategy import TheoryOfMindStrategy
+from cogniarch.theory_of_mind.agent_model import AgentModel, MindState
+from cogniarch.theory_of_mind.modeler import MindModeler
+from cogniarch.theory_of_mind.predictor import IntentionPredictor
+from cogniarch.theory_of_mind.strategic import StrategicReasoner
 
 
 class TestAgentModel:

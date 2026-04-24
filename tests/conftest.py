@@ -4,15 +4,15 @@ from __future__ import annotations
 
 import pytest
 
-from src.agents.identity import AgentID, AgentProfile, PersonalityTraits
-from src.agents.registry import AgentRegistry
-from src.communication.channel import MessageBus
-from src.config import SimulationConfig
-from src.memory.episodic import EpisodicMemory
-from src.memory.social import SocialMemory
-from src.simulation.engine import SimulationEngine
-from src.simulation.entities import Agent
-from src.simulation.world import TileType, World
+from cogniarch.agents.identity import AgentID, AgentProfile, PersonalityTraits
+from cogniarch.agents.registry import AgentRegistry
+from cogniarch.communication.channel import MessageBus
+from cogniarch.config import SimulationConfig
+from cogniarch.memory.episodic import EpisodicMemory
+from cogniarch.memory.social import SocialMemory
+from cogniarch.simulation.engine import SimulationEngine
+from cogniarch.simulation.entities import Agent
+from cogniarch.simulation.world import TileType, World
 
 
 @pytest.fixture
@@ -117,7 +117,7 @@ def spawn_test_agent(
     traits: PersonalityTraits | None = None,
 ) -> Agent:
     """Spawn a test agent on the engine with full awareness loop + memory."""
-    from src.agents.archetypes import find_valid_spawn, spawn_archetype
+    from cogniarch.agents.archetypes import find_valid_spawn, spawn_archetype
 
     if x is None or y is None:
         x, y = find_valid_spawn(engine.world)
@@ -129,3 +129,43 @@ def spawn_test_agent(
         x=x,
         y=y,
     )
+
+
+@pytest.fixture
+def config_all_features() -> SimulationConfig:
+    """Config with all optional features enabled for integration testing."""
+    return SimulationConfig(
+        world_width=16,
+        world_height=16,
+        seed=42,
+        max_ticks=50,
+        num_agents=4,
+        agent_archetypes=["gatherer", "explorer", "diplomat", "survivalist"],
+        theory_of_mind_enabled=True,
+        evolution_enabled=True,
+        coalitions_enabled=True,
+        metacognition_enabled=True,
+        language_enabled=True,
+    )
+
+
+@pytest.fixture
+def engine_all_features(config_all_features: SimulationConfig) -> SimulationEngine:
+    """Engine with all optional features enabled."""
+    engine = SimulationEngine(config_all_features)
+    engine.setup_multi_agent()
+    return engine
+
+
+@pytest.fixture
+def single_agent_engine(config: SimulationConfig) -> SimulationEngine:
+    """Create an engine with a single agent (replaces setup_legacy_mode).
+
+    This uses setup_multi_agent() with num_agents=1, giving the agent
+    a full awareness loop. Tests that need legacy mode behavior should
+    call setup_legacy_mode() explicitly and document why.
+    """
+    config.num_agents = 1
+    engine = SimulationEngine(config)
+    engine.setup_multi_agent()
+    return engine

@@ -5,7 +5,7 @@ from io import StringIO
 
 # Test that help can be generated without errors
 try:
-    from src.experiments.__main__ import main
+    from cogniarch.experiments.__main__ import main
 
     # Capture help output
     old_argv = sys.argv

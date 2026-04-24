@@ -5,12 +5,12 @@ from pathlib import Path
 
 import pytest
 
-from src.analysis.aggregator import DatasetAggregator
-from src.analysis.behavioral import BehavioralAnalyzer
-from src.analysis.correlations import TraitBehaviorAnalyzer
-from src.analysis.reports import AnalysisReportGenerator
-from src.analysis.survival import SurvivalAnalyzer
-from src.trajectory.schema import (
+from cogniarch.analysis.aggregator import DatasetAggregator
+from cogniarch.analysis.behavioral import BehavioralAnalyzer
+from cogniarch.analysis.correlations import TraitBehaviorAnalyzer
+from cogniarch.analysis.reports import AnalysisReportGenerator
+from cogniarch.analysis.survival import SurvivalAnalyzer
+from cogniarch.trajectory.schema import (
     AgentSnapshot,
     RunMetadata,
     TrajectoryDataset,

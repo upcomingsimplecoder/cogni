@@ -20,12 +20,12 @@ from __future__ import annotations
 
 import pytest
 
-from src.awareness.types import Intention
-from src.cognition.strategies.metacognitive_strategy import MetacognitiveStrategy
-from src.metacognition.controller import MetacognitiveController
-from src.metacognition.monitor import MetacognitiveMonitor
-from src.metacognition.self_model import CognitiveSelfModel
-from src.metacognition.types import (
+from cogniarch.awareness.types import Intention
+from cogniarch.cognition.strategies.metacognitive_strategy import MetacognitiveStrategy
+from cogniarch.metacognition.controller import MetacognitiveController
+from cogniarch.metacognition.monitor import MetacognitiveMonitor
+from cogniarch.metacognition.self_model import CognitiveSelfModel
+from cogniarch.metacognition.types import (
     AgentMetacogState,
     CalibrationTracker,
     CapabilityRating,
@@ -34,7 +34,7 @@ from src.metacognition.types import (
     StrategyOutcomeRecord,
     StrategyPerformance,
 )
-from src.simulation.actions import Action, ActionResult, ActionType
+from cogniarch.simulation.actions import Action, ActionResult, ActionType
 from tests.helpers import MockReflection, MockSensation, MockStrategy
 
 # ============================================================================
@@ -1618,7 +1618,7 @@ class TestMetacognitiveEngineUnit:
 
     def test_register_agent_creates_state(self):
         """Registering agent should create AgentMetacogState."""
-        from src.metacognition.engine import MetacognitiveEngine
+        from cogniarch.metacognition.engine import MetacognitiveEngine
 
         engine = MetacognitiveEngine()
         engine.register_agent(
@@ -1635,8 +1635,8 @@ class TestMetacognitiveEngineUnit:
 
     def test_register_agent_preserves_state_on_reregistration(self):
         """Re-registering agent should preserve calibration and performance data."""
-        from src.metacognition.engine import MetacognitiveEngine
-        from src.metacognition.types import PredictionRecord
+        from cogniarch.metacognition.engine import MetacognitiveEngine
+        from cogniarch.metacognition.types import PredictionRecord
 
         engine = MetacognitiveEngine()
         engine.register_agent(
@@ -1674,21 +1674,21 @@ class TestMetacognitiveEngineUnit:
 
     def test_unregistered_agent_returns_none(self):
         """Getting state for unregistered agent should return None."""
-        from src.metacognition.engine import MetacognitiveEngine
+        from cogniarch.metacognition.engine import MetacognitiveEngine
 
         engine = MetacognitiveEngine()
         assert engine.get_agent_state("nonexistent") is None
 
     def test_snapshots_accumulate(self):
         """Snapshots should accumulate across ticks."""
-        from src.metacognition.engine import MetacognitiveEngine
+        from cogniarch.metacognition.engine import MetacognitiveEngine
 
         engine = MetacognitiveEngine()
         assert len(engine.snapshots) == 0
 
     def test_get_metacognitive_stats_empty(self):
         """Empty engine should return zero stats."""
-        from src.metacognition.engine import MetacognitiveEngine
+        from cogniarch.metacognition.engine import MetacognitiveEngine
 
         engine = MetacognitiveEngine()
         stats = engine.get_metacognitive_stats()
@@ -1700,7 +1700,7 @@ class TestMetacognitiveEngineUnit:
 
     def test_get_metacognitive_stats_with_agents(self):
         """Should return aggregated stats across registered agents."""
-        from src.metacognition.engine import MetacognitiveEngine
+        from cogniarch.metacognition.engine import MetacognitiveEngine
 
         engine = MetacognitiveEngine()
         engine.register_agent(
@@ -1722,7 +1722,7 @@ class TestMetacognitiveEngineUnit:
 
     def test_action_type_to_domain_mappings(self):
         """Should map action types to correct domains."""
-        from src.metacognition.engine import MetacognitiveEngine
+        from cogniarch.metacognition.engine import MetacognitiveEngine
 
         engine = MetacognitiveEngine()
 
@@ -1744,24 +1744,24 @@ class TestArchitectureRegistration:
 
     def test_metacognitive_architecture_exists(self):
         """Architecture registry should contain 'metacognitive' entry."""
-        from src.awareness.architecture import get_architectures
+        from cogniarch.awareness.architecture import get_architectures
 
         archs = get_architectures()
         assert "metacognitive" in archs
 
     def test_metacognitive_architecture_has_deliberation(self):
         """Metacognitive architecture should include ThresholdDeliberation."""
-        from src.awareness.architecture import get_architectures
-        from src.awareness.deliberation import ThresholdDeliberation
+        from cogniarch.awareness.architecture import get_architectures
+        from cogniarch.awareness.deliberation import ThresholdDeliberation
 
         arch = get_architectures()["metacognitive"]
         assert isinstance(arch.deliberation, ThresholdDeliberation)
 
     def test_metacognitive_architecture_build_succeeds(self):
         """Should successfully build an awareness loop from metacognitive arch."""
-        from src.agents.identity import AgentID, AgentProfile, PersonalityTraits
-        from src.awareness.architecture import build_awareness_loop
-        from src.simulation.entities import Agent
+        from cogniarch.agents.identity import AgentID, AgentProfile, PersonalityTraits
+        from cogniarch.awareness.architecture import build_awareness_loop
+        from cogniarch.simulation.entities import Agent
 
         profile = AgentProfile(
             agent_id=AgentID(),
@@ -1786,14 +1786,14 @@ class TestConfigFlags:
 
     def test_metacognition_disabled_by_default(self):
         """Metacognition should be disabled by default in config."""
-        from src.config import SimulationConfig
+        from cogniarch.config import SimulationConfig
 
         config = SimulationConfig()
         assert config.metacognition_enabled is False
 
     def test_metacognition_config_fields_exist(self):
         """All metacognition config fields should be accessible."""
-        from src.config import SimulationConfig
+        from cogniarch.config import SimulationConfig
 
         config = SimulationConfig()
         assert hasattr(config, "metacognition_enabled")
@@ -1807,7 +1807,7 @@ class TestConfigFlags:
 
     def test_metacognition_config_defaults(self):
         """Config defaults should match plan values."""
-        from src.config import SimulationConfig
+        from cogniarch.config import SimulationConfig
 
         config = SimulationConfig()
         assert config.metacognition_switch_threshold == 0.3
@@ -1820,8 +1820,8 @@ class TestConfigFlags:
 
     def test_engine_no_metacognition_when_disabled(self):
         """SimulationEngine should not create metacognition_engine when disabled."""
-        from src.config import SimulationConfig
-        from src.simulation.engine import SimulationEngine
+        from cogniarch.config import SimulationConfig
+        from cogniarch.simulation.engine import SimulationEngine
 
         config = SimulationConfig(metacognition_enabled=False)
         engine = SimulationEngine(config)
@@ -1830,13 +1830,13 @@ class TestConfigFlags:
 
     def test_engine_creates_metacognition_when_enabled(self):
         """SimulationEngine should create metacognition_engine when enabled."""
-        from src.config import SimulationConfig
-        from src.simulation.engine import SimulationEngine
+        from cogniarch.config import SimulationConfig
+        from cogniarch.simulation.engine import SimulationEngine
 
         config = SimulationConfig(metacognition_enabled=True)
         engine = SimulationEngine(config)
         assert engine.metacognition_engine is not None
-        assert engine.metacognition_analyzer is None  # Analyzer created separately
+        assert engine.metacognition_analyzer is not None  # Analyzer created alongside engine
 
 
 # ============================================================================
@@ -1849,7 +1849,7 @@ class TestMetacognitiveAnalyzer:
 
     def test_empty_history(self):
         """New analyzer should have empty history."""
-        from src.metacognition.metrics import MetacognitiveAnalyzer
+        from cogniarch.metacognition.metrics import MetacognitiveAnalyzer
 
         analyzer = MetacognitiveAnalyzer()
         assert len(analyzer.history) == 0
@@ -1857,8 +1857,8 @@ class TestMetacognitiveAnalyzer:
 
     def test_record_tick_creates_snapshot(self):
         """Recording a tick should add to history."""
-        from src.metacognition.engine import MetacognitiveEngine
-        from src.metacognition.metrics import MetacognitiveAnalyzer
+        from cogniarch.metacognition.engine import MetacognitiveEngine
+        from cogniarch.metacognition.metrics import MetacognitiveAnalyzer
 
         engine = MetacognitiveEngine()
         engine.register_agent(
@@ -1877,8 +1877,8 @@ class TestMetacognitiveAnalyzer:
 
     def test_population_calibration_returns_tuples(self):
         """Should return (tick, calibration_score) tuples."""
-        from src.metacognition.engine import MetacognitiveEngine
-        from src.metacognition.metrics import MetacognitiveAnalyzer
+        from cogniarch.metacognition.engine import MetacognitiveEngine
+        from cogniarch.metacognition.metrics import MetacognitiveAnalyzer
 
         engine = MetacognitiveEngine()
         engine.register_agent(
@@ -1899,7 +1899,7 @@ class TestMetacognitiveAnalyzer:
 
     def test_to_summary_empty(self):
         """Empty analyzer should return zero summary."""
-        from src.metacognition.metrics import MetacognitiveAnalyzer
+        from cogniarch.metacognition.metrics import MetacognitiveAnalyzer
 
         analyzer = MetacognitiveAnalyzer()
         summary = analyzer.to_summary()
@@ -1918,8 +1918,8 @@ class TestMetacognitionIntegration:
 
     def test_metacognition_enabled_runs_cleanly(self):
         """SimulationEngine with metacognition should run ticks without error."""
-        from src.config import SimulationConfig
-        from src.simulation.engine import SimulationEngine
+        from cogniarch.config import SimulationConfig
+        from cogniarch.simulation.engine import SimulationEngine
 
         config = SimulationConfig(
             metacognition_enabled=True,
@@ -1937,9 +1937,9 @@ class TestMetacognitionIntegration:
 
     def test_metacognition_wraps_all_agents(self):
         """All agents should have MetacognitiveStrategy wrapper after setup."""
-        from src.cognition.strategies.metacognitive_strategy import MetacognitiveStrategy
-        from src.config import SimulationConfig
-        from src.simulation.engine import SimulationEngine
+        from cogniarch.cognition.strategies.metacognitive_strategy import MetacognitiveStrategy
+        from cogniarch.config import SimulationConfig
+        from cogniarch.simulation.engine import SimulationEngine
 
         config = SimulationConfig(
             metacognition_enabled=True,
@@ -1955,8 +1955,8 @@ class TestMetacognitionIntegration:
 
     def test_metacognition_registers_all_agents(self):
         """All agents should be registered in metacognition engine after setup."""
-        from src.config import SimulationConfig
-        from src.simulation.engine import SimulationEngine
+        from cogniarch.config import SimulationConfig
+        from cogniarch.simulation.engine import SimulationEngine
 
         config = SimulationConfig(
             metacognition_enabled=True,
@@ -1971,8 +1971,8 @@ class TestMetacognitionIntegration:
 
     def test_metacognition_produces_snapshots(self):
         """Running ticks should produce metacognitive snapshots."""
-        from src.config import SimulationConfig
-        from src.simulation.engine import SimulationEngine
+        from cogniarch.config import SimulationConfig
+        from cogniarch.simulation.engine import SimulationEngine
 
         config = SimulationConfig(
             metacognition_enabled=True,
@@ -1991,8 +1991,8 @@ class TestMetacognitionIntegration:
 
     def test_metacognition_disabled_no_overhead(self):
         """Disabled metacognition should not affect engine behavior."""
-        from src.config import SimulationConfig
-        from src.simulation.engine import SimulationEngine
+        from cogniarch.config import SimulationConfig
+        from cogniarch.simulation.engine import SimulationEngine
 
         config = SimulationConfig(
             metacognition_enabled=False,
@@ -2010,9 +2010,9 @@ class TestMetacognitionIntegration:
 
     def test_cultural_and_metacognition_compose(self):
         """Cultural transmission and metacognition should work together."""
-        from src.cognition.strategies.metacognitive_strategy import MetacognitiveStrategy
-        from src.config import SimulationConfig
-        from src.simulation.engine import SimulationEngine
+        from cogniarch.cognition.strategies.metacognitive_strategy import MetacognitiveStrategy
+        from cogniarch.config import SimulationConfig
+        from cogniarch.simulation.engine import SimulationEngine
 
         config = SimulationConfig(
             metacognition_enabled=True,
@@ -2030,7 +2030,7 @@ class TestMetacognitionIntegration:
             assert isinstance(loop.strategy, MetacognitiveStrategy)
 
             # Inner should be CulturallyModulatedStrategy
-            from src.cognition.strategies.cultural_strategy import CulturallyModulatedStrategy
+            from cogniarch.cognition.strategies.cultural_strategy import CulturallyModulatedStrategy
 
             assert isinstance(loop.strategy.inner, CulturallyModulatedStrategy)
 
@@ -2040,8 +2040,8 @@ class TestMetacognitionIntegration:
 
     def test_dead_agents_skipped(self):
         """Dead agents should be skipped in metacognitive processing."""
-        from src.config import SimulationConfig
-        from src.simulation.engine import SimulationEngine
+        from cogniarch.config import SimulationConfig
+        from cogniarch.simulation.engine import SimulationEngine
 
         config = SimulationConfig(
             metacognition_enabled=True,

@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from src.emergence.detector import EmergenceDetector
-from src.emergence.events import EmergentEvent
-from src.emergence.metrics import MetricsCollector, TickMetrics
-from src.simulation.entities import AgentNeeds
+from cogniarch.emergence.detector import EmergenceDetector
+from cogniarch.emergence.events import EmergentEvent
+from cogniarch.emergence.metrics import MetricsCollector, TickMetrics
+from cogniarch.simulation.entities import AgentNeeds
 
 
 class MockAgent:

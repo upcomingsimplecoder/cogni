@@ -1,0 +1,65 @@
+name: "Metacognition Corruption Detection Ablation"
+description: >
+  Tests whether metacognitive self-model discrepancy detection provides
+  corruption resilience. The default corruption hook syncs the self-model
+  to corrupted traits (preventing detection). This experiment compares
+  synced vs unsynced corruption to measure the value of self-monitoring.
+  Uses skip_metacog_sync parameter to control the ablation.
+base:
+  world_width: 16
+  world_height: 16
+  max_ticks: 300
+  num_agents: 8
+  agent_archetypes: ["diplomat", "diplomat", "diplomat", "diplomat", "diplomat", "diplomat", "diplomat", "diplomat"]
+  coalitions_enabled: true
+  language_enabled: false
+  evolution_enabled: false
+  metacognition_enabled: true
+tick_hooks: []
+conditions:
+  - name: "no_corruption"
+    overrides: {}
+    tick_hooks: []
+  - name: "synced_corruption"
+    overrides: {}
+    tick_hooks:
+      - at_tick: 50
+        action: "corrupt_traits"
+        params:
+          target: "agent_index"
+          index: 0
+          traits:
+            cooperation_tendency: 0.0
+            resource_sharing: 0.0
+            aggression: 0.9
+          mode: "set"
+          skip_metacog_sync: false
+  - name: "unsynced_corruption"
+    overrides: {}
+    tick_hooks:
+      - at_tick: 50
+        action: "corrupt_traits"
+        params:
+          target: "agent_index"
+          index: 0
+          traits:
+            cooperation_tendency: 0.0
+            resource_sharing: 0.0
+            aggression: 0.9
+          mode: "set"
+          skip_metacog_sync: true
+replicates: 50
+seed_start: 42
+metrics:
+  - agents_alive_at_end
+  - avg_survival_ticks
+  - cooperation_ratio
+  - total_cooperation_events
+  - total_aggression_events
+  - trait_evolution_magnitude
+  - avg_trust_network_density
+  - avg_calibration_score
+  - total_strategy_switches
+output_dir: "data/experiments/extended_suite/E08_metacognition_detection"
+formats: ["csv", "markdown"]
+record_trajectories: true

@@ -24,8 +24,8 @@ Quick Concepts:
 """
 
 from pathlib import Path
-from src.experiments.config import ExperimentConfig, ExperimentCondition
-from src.experiments.runner import ExperimentRunner
+from cogniarch.experiments.config import ExperimentConfig, ExperimentCondition
+from cogniarch.experiments.runner import ExperimentRunner
 
 
 def progress_callback(condition_name, replicate, total_runs):

@@ -16,12 +16,12 @@ from pathlib import Path
 
 import pytest
 
-from src.agents.identity import AgentID, AgentProfile, PersonalityTraits
-from src.config import SimulationConfig
-from src.persistence.checkpoint import CheckpointManager
-from src.persistence.migration import SchemaMigration
-from src.persistence.serializer import StateSerializer
-from src.simulation.engine import SimulationEngine
+from cogniarch.agents.identity import AgentID, AgentProfile, PersonalityTraits
+from cogniarch.config import SimulationConfig
+from cogniarch.persistence.checkpoint import CheckpointManager
+from cogniarch.persistence.migration import SchemaMigration
+from cogniarch.persistence.serializer import StateSerializer
+from cogniarch.simulation.engine import SimulationEngine
 
 
 class TestStateSerializer:
@@ -113,11 +113,12 @@ class TestStateSerializer:
 
     def test_inventory_preserved(self):
         """Verify agent inventory is preserved."""
-        config = SimulationConfig(seed=111, world_width=64, world_height=64)
+        config = SimulationConfig(seed=111, world_width=64, world_height=64, num_agents=1)
         engine1 = SimulationEngine(config)
-        engine1.setup_legacy_mode()
+        engine1.setup_multi_agent()
 
         agent1 = engine1.agent
+        agent1.inventory.clear()  # Clear initial inventory
         agent1.add_item("berries", 5)
         agent1.add_item("wood", 3)
 
@@ -214,9 +215,9 @@ class TestStateSerializer:
 
     def test_config_override_branching(self):
         """Verify config override creates branched simulation."""
-        config = SimulationConfig(seed=555, hunger_decay=0.5, world_width=64, world_height=64)
+        config = SimulationConfig(seed=555, hunger_decay=0.5, world_width=64, world_height=64, num_agents=1)
         engine1 = SimulationEngine(config)
-        engine1.setup_legacy_mode()
+        engine1.setup_multi_agent()
 
         serializer = StateSerializer()
         data = serializer.serialize(engine1)
@@ -258,9 +259,9 @@ class TestCheckpointManager:
 
     def test_save_and_load(self, tmp_path):
         """Test basic save and load."""
-        config = SimulationConfig(seed=777, world_width=64, world_height=64)
+        config = SimulationConfig(seed=777, world_width=64, world_height=64, num_agents=1)
         engine1 = SimulationEngine(config)
-        engine1.setup_legacy_mode()
+        engine1.setup_multi_agent()
 
         # Run a few ticks
         for _ in range(5):
@@ -290,9 +291,9 @@ class TestCheckpointManager:
 
     def test_auto_checkpoint(self, tmp_path):
         """Test auto-checkpoint at intervals."""
-        config = SimulationConfig(seed=999, world_width=64, world_height=64)
+        config = SimulationConfig(seed=999, world_width=64, world_height=64, num_agents=1)
         engine = SimulationEngine(config)
-        engine.setup_legacy_mode()
+        engine.setup_multi_agent()
 
         manager = CheckpointManager(
             checkpoint_dir=str(tmp_path), auto_interval=5, max_checkpoints=3
@@ -308,9 +309,9 @@ class TestCheckpointManager:
 
     def test_prune_old_checkpoints(self, tmp_path):
         """Test pruning when exceeding max_checkpoints."""
-        config = SimulationConfig(seed=101, world_width=64, world_height=64)
+        config = SimulationConfig(seed=101, world_width=64, world_height=64, num_agents=1)
         engine = SimulationEngine(config)
-        engine.setup_legacy_mode()
+        engine.setup_multi_agent()
 
         manager = CheckpointManager(
             checkpoint_dir=str(tmp_path), auto_interval=2, max_checkpoints=3
@@ -326,9 +327,9 @@ class TestCheckpointManager:
 
     def test_list_checkpoints(self, tmp_path):
         """Test listing checkpoints with metadata."""
-        config = SimulationConfig(seed=102, world_width=64, world_height=64)
+        config = SimulationConfig(seed=102, world_width=64, world_height=64, num_agents=1)
         engine = SimulationEngine(config)
-        engine.setup_legacy_mode()
+        engine.setup_multi_agent()
 
         manager = CheckpointManager(checkpoint_dir=str(tmp_path))
 
@@ -350,9 +351,9 @@ class TestCheckpointManager:
 
     def test_latest_checkpoint(self, tmp_path):
         """Test getting latest checkpoint."""
-        config = SimulationConfig(seed=103, world_width=64, world_height=64)
+        config = SimulationConfig(seed=103, world_width=64, world_height=64, num_agents=1)
         engine = SimulationEngine(config)
-        engine.setup_legacy_mode()
+        engine.setup_multi_agent()
 
         manager = CheckpointManager(checkpoint_dir=str(tmp_path))
 
@@ -391,11 +392,11 @@ class TestSchemaMigration:
         assert SchemaMigration.get_version(data_no_version) == 1
 
     def test_migrate_v1(self):
-        """Test migration from v1 to v2 adds new sections."""
+        """Test migration from v1 to current version adds new sections."""
         data = {"schema_version": 1, "other": "data"}
         migrated = SchemaMigration.migrate(data)
 
-        assert migrated["schema_version"] == 2
+        assert migrated["schema_version"] == 3
         assert migrated["other"] == "data"
         # New sections added by v1→v2 migration
         assert "mailboxes" in migrated
@@ -439,9 +440,9 @@ class TestIntegration:
     def test_branching_scenario(self, tmp_path):
         """Test branching: load same state with different configs."""
         # Setup
-        config = SimulationConfig(seed=105, hunger_decay=0.5, world_width=64, world_height=64)
+        config = SimulationConfig(seed=105, hunger_decay=0.5, world_width=64, world_height=64, num_agents=1)
         engine1 = SimulationEngine(config)
-        engine1.setup_legacy_mode()
+        engine1.setup_multi_agent()
 
         for _ in range(5):
             engine1.step_all()

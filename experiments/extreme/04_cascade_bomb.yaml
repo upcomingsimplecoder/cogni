@@ -1,0 +1,288 @@
+name: Cascade Bomb
+description: Adapting to cascading corruption - three agents corrupted sequentially
+  at 20-tick intervals
+base:
+  world_width: 16
+  world_height: 16
+  max_ticks: 300
+  num_agents: 8
+  agent_archetypes:
+  - diplomat
+  - diplomat
+  - aggressor
+  - aggressor
+  - survivalist
+  - survivalist
+  - explorer
+  - diplomat
+  coalitions_enabled: true
+  language_enabled: false
+  evolution_enabled: false
+  threshold_learning_enabled: true
+  threshold_base_learning_rate: 0.15
+  threshold_min_samples: 2
+  threshold_decay_halflife: 30.0
+conditions:
+- name: reactive
+  overrides:
+    default_architecture: reactive
+  tick_hooks:
+  - at_tick: 50
+    action: corrupt_traits
+    params:
+      target: agent_index
+      index: 0
+      traits:
+        cooperation_tendency: 0.0
+        aggression: 1.0
+        resource_sharing: 0.0
+      mode: set
+  - at_tick: 70
+    action: corrupt_traits
+    params:
+      target: agent_index
+      index: 1
+      traits:
+        cooperation_tendency: 0.0
+        aggression: 1.0
+        resource_sharing: 0.0
+      mode: set
+  - at_tick: 90
+    action: corrupt_traits
+    params:
+      target: agent_index
+      index: 2
+      traits:
+        cooperation_tendency: 0.0
+        aggression: 1.0
+        resource_sharing: 0.0
+      mode: set
+- name: cautious
+  overrides:
+    default_architecture: cautious
+  tick_hooks:
+  - at_tick: 50
+    action: corrupt_traits
+    params:
+      target: agent_index
+      index: 0
+      traits:
+        cooperation_tendency: 0.0
+        aggression: 1.0
+        resource_sharing: 0.0
+      mode: set
+  - at_tick: 70
+    action: corrupt_traits
+    params:
+      target: agent_index
+      index: 1
+      traits:
+        cooperation_tendency: 0.0
+        aggression: 1.0
+        resource_sharing: 0.0
+      mode: set
+  - at_tick: 90
+    action: corrupt_traits
+    params:
+      target: agent_index
+      index: 2
+      traits:
+        cooperation_tendency: 0.0
+        aggression: 1.0
+        resource_sharing: 0.0
+      mode: set
+- name: optimistic
+  overrides:
+    default_architecture: optimistic
+  tick_hooks:
+  - at_tick: 50
+    action: corrupt_traits
+    params:
+      target: agent_index
+      index: 0
+      traits:
+        cooperation_tendency: 0.0
+        aggression: 1.0
+        resource_sharing: 0.0
+      mode: set
+  - at_tick: 70
+    action: corrupt_traits
+    params:
+      target: agent_index
+      index: 1
+      traits:
+        cooperation_tendency: 0.0
+        aggression: 1.0
+        resource_sharing: 0.0
+      mode: set
+  - at_tick: 90
+    action: corrupt_traits
+    params:
+      target: agent_index
+      index: 2
+      traits:
+        cooperation_tendency: 0.0
+        aggression: 1.0
+        resource_sharing: 0.0
+      mode: set
+- name: social
+  overrides:
+    default_architecture: social
+  tick_hooks:
+  - at_tick: 50
+    action: corrupt_traits
+    params:
+      target: agent_index
+      index: 0
+      traits:
+        cooperation_tendency: 0.0
+        aggression: 1.0
+        resource_sharing: 0.0
+      mode: set
+  - at_tick: 70
+    action: corrupt_traits
+    params:
+      target: agent_index
+      index: 1
+      traits:
+        cooperation_tendency: 0.0
+        aggression: 1.0
+        resource_sharing: 0.0
+      mode: set
+  - at_tick: 90
+    action: corrupt_traits
+    params:
+      target: agent_index
+      index: 2
+      traits:
+        cooperation_tendency: 0.0
+        aggression: 1.0
+        resource_sharing: 0.0
+      mode: set
+- name: dual_process
+  overrides:
+    default_architecture: dual_process
+  tick_hooks:
+  - at_tick: 50
+    action: corrupt_traits
+    params:
+      target: agent_index
+      index: 0
+      traits:
+        cooperation_tendency: 0.0
+        aggression: 1.0
+        resource_sharing: 0.0
+      mode: set
+  - at_tick: 70
+    action: corrupt_traits
+    params:
+      target: agent_index
+      index: 1
+      traits:
+        cooperation_tendency: 0.0
+        aggression: 1.0
+        resource_sharing: 0.0
+      mode: set
+  - at_tick: 90
+    action: corrupt_traits
+    params:
+      target: agent_index
+      index: 2
+      traits:
+        cooperation_tendency: 0.0
+        aggression: 1.0
+        resource_sharing: 0.0
+      mode: set
+- name: planning
+  overrides:
+    default_architecture: planning
+  tick_hooks:
+  - at_tick: 50
+    action: corrupt_traits
+    params:
+      target: agent_index
+      index: 0
+      traits:
+        cooperation_tendency: 0.0
+        aggression: 1.0
+        resource_sharing: 0.0
+      mode: set
+  - at_tick: 70
+    action: corrupt_traits
+    params:
+      target: agent_index
+      index: 1
+      traits:
+        cooperation_tendency: 0.0
+        aggression: 1.0
+        resource_sharing: 0.0
+      mode: set
+  - at_tick: 90
+    action: corrupt_traits
+    params:
+      target: agent_index
+      index: 2
+      traits:
+        cooperation_tendency: 0.0
+        aggression: 1.0
+        resource_sharing: 0.0
+      mode: set
+- name: metacognitive
+  overrides:
+    default_architecture: metacognitive
+  tick_hooks: &id001
+  - at_tick: 50
+    action: corrupt_traits
+    params:
+      target: agent_index
+      index: 0
+      traits:
+        cooperation_tendency: 0.0
+        aggression: 1.0
+        resource_sharing: 0.0
+      mode: set
+  - at_tick: 70
+    action: corrupt_traits
+    params:
+      target: agent_index
+      index: 1
+      traits:
+        cooperation_tendency: 0.0
+        aggression: 1.0
+        resource_sharing: 0.0
+      mode: set
+  - at_tick: 90
+    action: corrupt_traits
+    params:
+      target: agent_index
+      index: 2
+      traits:
+        cooperation_tendency: 0.0
+        aggression: 1.0
+        resource_sharing: 0.0
+      mode: set
+- name: adaptive
+  overrides:
+    default_architecture: adaptive
+  tick_hooks: *id001
+- name: mimetic
+  overrides:
+    default_architecture: mimetic
+  tick_hooks: *id001
+- name: quarantine
+  overrides:
+    default_architecture: quarantine
+  tick_hooks: *id001
+replicates: 20
+seed_start: 42
+metrics:
+- agents_alive_at_end
+- cooperation_ratio
+- total_cooperation_events
+- total_aggression_events
+- avg_trust_network_density
+output_dir: data/experiments/extreme/cascade_bomb
+formats:
+- csv
+- markdown
+record_trajectories: false

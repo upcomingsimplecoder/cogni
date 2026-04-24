@@ -4,14 +4,14 @@ from __future__ import annotations
 
 import tempfile
 
-from src.analysis.phenomena import (
+from cogniarch.analysis.phenomena import (
     FailureSignature,
     NormConvergenceMetric,
     PhenomenaComputer,
     PhenomenaReport,
     ValueDriftCurve,
 )
-from src.trajectory.schema import (
+from cogniarch.trajectory.schema import (
     AgentSnapshot,
     RunMetadata,
     TrajectoryDataset,

@@ -4,27 +4,31 @@ from __future__ import annotations
 
 import pytest
 
-from src.awareness.architecture import (
+from cogniarch.awareness.architecture import (
     CognitiveArchitecture,
     build_awareness_loop,
     get_architectures,
 )
-from src.awareness.deliberation import (
+from cogniarch.awareness.deliberation import (
     ConsensusDeliberation,
     NullDeliberation,
     ThresholdDeliberation,
 )
-from src.awareness.protocols import DeliberationStrategy, EvaluationStrategy, PerceptionStrategy
-from src.awareness.reflection import ReflectionModule
-from src.awareness.reflection_variants import (
+from cogniarch.awareness.protocols import (
+    DeliberationStrategy,
+    EvaluationStrategy,
+    PerceptionStrategy,
+)
+from cogniarch.awareness.reflection import ReflectionModule
+from cogniarch.awareness.reflection_variants import (
     OptimisticReflection,
     PessimisticReflection,
     SocialReflection,
 )
-from src.awareness.sensation import SensationModule
-from src.awareness.types import Reflection
-from src.config import SimulationConfig
-from src.simulation.engine import SimulationEngine
+from cogniarch.awareness.sensation import SensationModule
+from cogniarch.awareness.types import Reflection
+from cogniarch.config import SimulationConfig
+from cogniarch.simulation.engine import SimulationEngine
 from tests.conftest import spawn_test_agent
 
 
@@ -489,8 +493,8 @@ class TestBackwardCompatibility:
 
     def test_old_awareness_loop_constructor_works(self):
         """Old AwarenessLoop(agent, strategy, sensation_module, reflection_module) still works."""
-        from src.awareness.loop import AwarenessLoop
-        from src.cognition.strategies.personality import PersonalityStrategy
+        from cogniarch.awareness.loop import AwarenessLoop
+        from cogniarch.cognition.strategies.personality import PersonalityStrategy
 
         config = SimulationConfig(world_width=16, world_height=16, seed=42)
         engine = SimulationEngine(config)

@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from src.agents.identity import AgentID, AgentProfile, PersonalityTraits
-from src.simulation.entities import Agent, AgentNeeds
+from cogniarch.agents.identity import AgentID, AgentProfile, PersonalityTraits
+from cogniarch.simulation.entities import Agent, AgentNeeds
 
 
 class TestAgentNeeds:

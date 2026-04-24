@@ -5,10 +5,10 @@ from pathlib import Path
 
 # Test imports
 try:
-    from src.experiments.analysis import ResultAnalyzer  # noqa: F401
-    from src.experiments.benchmark import BenchmarkRunner
-    from src.experiments.hf_push import HuggingFacePublisher
-    from src.experiments.report import ReportGenerator
+    from cogniarch.experiments.analysis import ResultAnalyzer  # noqa: F401
+    from cogniarch.experiments.benchmark import BenchmarkRunner
+    from cogniarch.experiments.hf_push import HuggingFacePublisher
+    from cogniarch.experiments.report import ReportGenerator
 
     print("✓ All imports successful")
 except ImportError as e:

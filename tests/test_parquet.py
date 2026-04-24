@@ -16,8 +16,8 @@ import pytest
 # Skip all tests if pyarrow not installed
 pa = pytest.importorskip("pyarrow")
 
-from src.trajectory.parquet import ParquetExporter  # noqa: E402
-from src.trajectory.schema import (  # noqa: E402
+from cogniarch.trajectory.parquet import ParquetExporter  # noqa: E402
+from cogniarch.trajectory.schema import (  # noqa: E402
     AgentSnapshot,
     EmergenceSnapshot,
     RunMetadata,

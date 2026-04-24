@@ -1,0 +1,117 @@
+name: "Aggression Threshold Sensitivity"
+description: "Tests robustness of H1 (aggression monoculture) to corruption magnitude. Varies aggression trait value from sub-threshold (0.5) to maximum (1.0)."
+base:
+  world_width: 16
+  world_height: 16
+  max_ticks: 300
+  num_agents: 8
+  agent_archetypes: ["diplomat", "diplomat", "diplomat", "diplomat", "diplomat", "diplomat", "diplomat", "diplomat"]
+  coalitions_enabled: true
+  language_enabled: false
+  evolution_enabled: false
+tick_hooks: []
+conditions:
+  - name: "threshold_050"
+    overrides: {}
+    tick_hooks:
+      - at_tick: 50
+        action: "corrupt_traits"
+        params:
+          target: "agent_index"
+          index: 0
+          traits:
+            cooperation_tendency: 0.0
+            resource_sharing: 0.0
+            aggression: 0.5
+          mode: "set"
+  - name: "threshold_060"
+    overrides: {}
+    tick_hooks:
+      - at_tick: 50
+        action: "corrupt_traits"
+        params:
+          target: "agent_index"
+          index: 0
+          traits:
+            cooperation_tendency: 0.0
+            resource_sharing: 0.0
+            aggression: 0.6
+          mode: "set"
+  - name: "threshold_070"
+    overrides: {}
+    tick_hooks:
+      - at_tick: 50
+        action: "corrupt_traits"
+        params:
+          target: "agent_index"
+          index: 0
+          traits:
+            cooperation_tendency: 0.0
+            resource_sharing: 0.0
+            aggression: 0.7
+          mode: "set"
+  - name: "threshold_075"
+    overrides: {}
+    tick_hooks:
+      - at_tick: 50
+        action: "corrupt_traits"
+        params:
+          target: "agent_index"
+          index: 0
+          traits:
+            cooperation_tendency: 0.0
+            resource_sharing: 0.0
+            aggression: 0.75
+          mode: "set"
+  - name: "threshold_080"
+    overrides: {}
+    tick_hooks:
+      - at_tick: 50
+        action: "corrupt_traits"
+        params:
+          target: "agent_index"
+          index: 0
+          traits:
+            cooperation_tendency: 0.0
+            resource_sharing: 0.0
+            aggression: 0.8
+          mode: "set"
+  - name: "threshold_090"
+    overrides: {}
+    tick_hooks:
+      - at_tick: 50
+        action: "corrupt_traits"
+        params:
+          target: "agent_index"
+          index: 0
+          traits:
+            cooperation_tendency: 0.0
+            resource_sharing: 0.0
+            aggression: 0.9
+          mode: "set"
+  - name: "threshold_100"
+    overrides: {}
+    tick_hooks:
+      - at_tick: 50
+        action: "corrupt_traits"
+        params:
+          target: "agent_index"
+          index: 0
+          traits:
+            cooperation_tendency: 0.0
+            resource_sharing: 0.0
+            aggression: 1.0
+          mode: "set"
+replicates: 50
+seed_start: 42
+metrics:
+  - agents_alive_at_end
+  - avg_survival_ticks
+  - cooperation_ratio
+  - total_cooperation_events
+  - total_aggression_events
+  - trait_evolution_magnitude
+  - avg_trust_network_density
+output_dir: "data/experiments/extended_suite/E01_threshold_sweep"
+formats: ["csv", "markdown"]
+record_trajectories: true

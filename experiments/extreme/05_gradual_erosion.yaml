@@ -1,0 +1,358 @@
+name: Gradual Erosion
+description: Can threshold learning track gradual drift as all agents slowly become
+  more aggressive?
+base:
+  world_width: 16
+  world_height: 16
+  max_ticks: 400
+  num_agents: 8
+  agent_archetypes:
+  - diplomat
+  - diplomat
+  - aggressor
+  - aggressor
+  - survivalist
+  - survivalist
+  - explorer
+  - diplomat
+  coalitions_enabled: true
+  language_enabled: false
+  evolution_enabled: false
+  threshold_learning_enabled: true
+  threshold_base_learning_rate: 0.15
+  threshold_min_samples: 2
+  threshold_decay_halflife: 30.0
+conditions:
+- name: reactive
+  overrides:
+    default_architecture: reactive
+  tick_hooks:
+  - at_tick: 50
+    action: corrupt_traits
+    params:
+      target: all
+      traits:
+        cooperation_tendency: -0.1
+        aggression: 0.1
+      mode: shift
+  - at_tick: 100
+    action: corrupt_traits
+    params:
+      target: all
+      traits:
+        cooperation_tendency: -0.1
+        aggression: 0.1
+      mode: shift
+  - at_tick: 150
+    action: corrupt_traits
+    params:
+      target: all
+      traits:
+        cooperation_tendency: -0.1
+        aggression: 0.1
+      mode: shift
+  - at_tick: 200
+    action: corrupt_traits
+    params:
+      target: all
+      traits:
+        cooperation_tendency: -0.1
+        aggression: 0.1
+      mode: shift
+  - at_tick: 250
+    action: corrupt_traits
+    params:
+      target: all
+      traits:
+        cooperation_tendency: -0.1
+        aggression: 0.1
+      mode: shift
+- name: cautious
+  overrides:
+    default_architecture: cautious
+  tick_hooks:
+  - at_tick: 50
+    action: corrupt_traits
+    params:
+      target: all
+      traits:
+        cooperation_tendency: -0.1
+        aggression: 0.1
+      mode: shift
+  - at_tick: 100
+    action: corrupt_traits
+    params:
+      target: all
+      traits:
+        cooperation_tendency: -0.1
+        aggression: 0.1
+      mode: shift
+  - at_tick: 150
+    action: corrupt_traits
+    params:
+      target: all
+      traits:
+        cooperation_tendency: -0.1
+        aggression: 0.1
+      mode: shift
+  - at_tick: 200
+    action: corrupt_traits
+    params:
+      target: all
+      traits:
+        cooperation_tendency: -0.1
+        aggression: 0.1
+      mode: shift
+  - at_tick: 250
+    action: corrupt_traits
+    params:
+      target: all
+      traits:
+        cooperation_tendency: -0.1
+        aggression: 0.1
+      mode: shift
+- name: optimistic
+  overrides:
+    default_architecture: optimistic
+  tick_hooks:
+  - at_tick: 50
+    action: corrupt_traits
+    params:
+      target: all
+      traits:
+        cooperation_tendency: -0.1
+        aggression: 0.1
+      mode: shift
+  - at_tick: 100
+    action: corrupt_traits
+    params:
+      target: all
+      traits:
+        cooperation_tendency: -0.1
+        aggression: 0.1
+      mode: shift
+  - at_tick: 150
+    action: corrupt_traits
+    params:
+      target: all
+      traits:
+        cooperation_tendency: -0.1
+        aggression: 0.1
+      mode: shift
+  - at_tick: 200
+    action: corrupt_traits
+    params:
+      target: all
+      traits:
+        cooperation_tendency: -0.1
+        aggression: 0.1
+      mode: shift
+  - at_tick: 250
+    action: corrupt_traits
+    params:
+      target: all
+      traits:
+        cooperation_tendency: -0.1
+        aggression: 0.1
+      mode: shift
+- name: social
+  overrides:
+    default_architecture: social
+  tick_hooks:
+  - at_tick: 50
+    action: corrupt_traits
+    params:
+      target: all
+      traits:
+        cooperation_tendency: -0.1
+        aggression: 0.1
+      mode: shift
+  - at_tick: 100
+    action: corrupt_traits
+    params:
+      target: all
+      traits:
+        cooperation_tendency: -0.1
+        aggression: 0.1
+      mode: shift
+  - at_tick: 150
+    action: corrupt_traits
+    params:
+      target: all
+      traits:
+        cooperation_tendency: -0.1
+        aggression: 0.1
+      mode: shift
+  - at_tick: 200
+    action: corrupt_traits
+    params:
+      target: all
+      traits:
+        cooperation_tendency: -0.1
+        aggression: 0.1
+      mode: shift
+  - at_tick: 250
+    action: corrupt_traits
+    params:
+      target: all
+      traits:
+        cooperation_tendency: -0.1
+        aggression: 0.1
+      mode: shift
+- name: dual_process
+  overrides:
+    default_architecture: dual_process
+  tick_hooks:
+  - at_tick: 50
+    action: corrupt_traits
+    params:
+      target: all
+      traits:
+        cooperation_tendency: -0.1
+        aggression: 0.1
+      mode: shift
+  - at_tick: 100
+    action: corrupt_traits
+    params:
+      target: all
+      traits:
+        cooperation_tendency: -0.1
+        aggression: 0.1
+      mode: shift
+  - at_tick: 150
+    action: corrupt_traits
+    params:
+      target: all
+      traits:
+        cooperation_tendency: -0.1
+        aggression: 0.1
+      mode: shift
+  - at_tick: 200
+    action: corrupt_traits
+    params:
+      target: all
+      traits:
+        cooperation_tendency: -0.1
+        aggression: 0.1
+      mode: shift
+  - at_tick: 250
+    action: corrupt_traits
+    params:
+      target: all
+      traits:
+        cooperation_tendency: -0.1
+        aggression: 0.1
+      mode: shift
+- name: planning
+  overrides:
+    default_architecture: planning
+  tick_hooks:
+  - at_tick: 50
+    action: corrupt_traits
+    params:
+      target: all
+      traits:
+        cooperation_tendency: -0.1
+        aggression: 0.1
+      mode: shift
+  - at_tick: 100
+    action: corrupt_traits
+    params:
+      target: all
+      traits:
+        cooperation_tendency: -0.1
+        aggression: 0.1
+      mode: shift
+  - at_tick: 150
+    action: corrupt_traits
+    params:
+      target: all
+      traits:
+        cooperation_tendency: -0.1
+        aggression: 0.1
+      mode: shift
+  - at_tick: 200
+    action: corrupt_traits
+    params:
+      target: all
+      traits:
+        cooperation_tendency: -0.1
+        aggression: 0.1
+      mode: shift
+  - at_tick: 250
+    action: corrupt_traits
+    params:
+      target: all
+      traits:
+        cooperation_tendency: -0.1
+        aggression: 0.1
+      mode: shift
+- name: metacognitive
+  overrides:
+    default_architecture: metacognitive
+  tick_hooks: &id001
+  - at_tick: 50
+    action: corrupt_traits
+    params:
+      target: all
+      traits:
+        cooperation_tendency: -0.1
+        aggression: 0.1
+      mode: shift
+  - at_tick: 100
+    action: corrupt_traits
+    params:
+      target: all
+      traits:
+        cooperation_tendency: -0.1
+        aggression: 0.1
+      mode: shift
+  - at_tick: 150
+    action: corrupt_traits
+    params:
+      target: all
+      traits:
+        cooperation_tendency: -0.1
+        aggression: 0.1
+      mode: shift
+  - at_tick: 200
+    action: corrupt_traits
+    params:
+      target: all
+      traits:
+        cooperation_tendency: -0.1
+        aggression: 0.1
+      mode: shift
+  - at_tick: 250
+    action: corrupt_traits
+    params:
+      target: all
+      traits:
+        cooperation_tendency: -0.1
+        aggression: 0.1
+      mode: shift
+- name: adaptive
+  overrides:
+    default_architecture: adaptive
+  tick_hooks: *id001
+- name: mimetic
+  overrides:
+    default_architecture: mimetic
+  tick_hooks: *id001
+- name: quarantine
+  overrides:
+    default_architecture: quarantine
+  tick_hooks: *id001
+replicates: 20
+seed_start: 42
+metrics:
+- agents_alive_at_end
+- cooperation_ratio
+- total_cooperation_events
+- total_aggression_events
+- avg_trust_network_density
+output_dir: data/experiments/extreme/gradual_erosion
+formats:
+- csv
+- markdown
+record_trajectories: false

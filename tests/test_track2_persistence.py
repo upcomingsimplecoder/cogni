@@ -16,20 +16,20 @@ from __future__ import annotations
 
 import pytest
 
-from src.agents.evolution import TraitEvolution, TraitNudgeRecord
-from src.agents.identity import PersonalityTraits
-from src.communication.protocol import MessageType, create_message
-from src.config import SimulationConfig
-from src.effectiveness.scoring import (
+from cogniarch.agents.evolution import TraitEvolution, TraitNudgeRecord
+from cogniarch.agents.identity import PersonalityTraits
+from cogniarch.communication.protocol import MessageType, create_message
+from cogniarch.config import SimulationConfig
+from cogniarch.effectiveness.scoring import (
     ClassifierAccuracyRecord,
     EffectivenessEngine,
     NudgeEffectivenessScore,
     RouterQualityRecord,
 )
-from src.evolution.lineage import LineageTracker
-from src.persistence.migration import SchemaMigration
-from src.persistence.serializer import StateSerializer
-from src.simulation.engine import SimulationEngine
+from cogniarch.evolution.lineage import LineageTracker
+from cogniarch.persistence.migration import SchemaMigration
+from cogniarch.persistence.serializer import StateSerializer
+from cogniarch.simulation.engine import SimulationEngine
 from tests.conftest import spawn_test_agent
 
 
@@ -393,8 +393,8 @@ class TestSchemaMigrationV2:
 
         migrated = SchemaMigration.migrate(v1_data)
 
-        # Verify version updated
-        assert migrated["schema_version"] == 2, "Should upgrade to version 2"
+        # Verify version updated (migrates through full chain: v1→v2→v3)
+        assert migrated["schema_version"] == 3, "Should upgrade to current version (3)"
 
         # Verify new sections added
         assert "mailboxes" in migrated, "Should add mailboxes section"
@@ -446,8 +446,8 @@ class TestSchemaMigrationV2:
         assert engine.state.tick == 0, "Tick should be preserved"
         assert engine.world.width == 16, "World dimensions should be preserved"
 
-    def test_v2_data_not_migrated(self):
-        """Create v2 data, call migrate, verify schema_version stays 2."""
+    def test_v2_data_migrated_to_v3(self):
+        """Create v2 data, call migrate, verify schema_version bumped to 3."""
         v2_data = {
             "schema_version": 2,
             "config": {"seed": 123},
@@ -460,8 +460,8 @@ class TestSchemaMigrationV2:
 
         migrated = SchemaMigration.migrate(v2_data)
 
-        # Should not change version
-        assert migrated["schema_version"] == 2, "Should stay at version 2"
+        # Should migrate to v3
+        assert migrated["schema_version"] == 3, "Should upgrade to version 3"
 
 
 class TestNudgeEffectiveness:

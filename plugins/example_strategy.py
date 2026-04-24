@@ -11,12 +11,12 @@ automatically discovered and loaded.
 from __future__ import annotations
 from typing import TYPE_CHECKING
 
-from src.plugins import PluginRegistry
-from src.awareness.types import Intention, Expression
-from src.simulation.actions import Action, ActionType, Direction
+from cogniarch.plugins import PluginRegistry
+from cogniarch.awareness.types import Intention, Expression
+from cogniarch.simulation.actions import Action, ActionType, Direction
 
 if TYPE_CHECKING:
-    from src.awareness.types import Sensation, Reflection
+    from cogniarch.awareness.types import Sensation, Reflection
 
 
 @PluginRegistry.register_strategy("cautious_gatherer")

@@ -4,14 +4,14 @@ from __future__ import annotations
 
 import pytest
 
-from src.simulation.actions import (
+from cogniarch.simulation.actions import (
     Action,
     ActionType,
     Direction,
     execute_action,
 )
-from src.simulation.entities import Agent, AgentNeeds
-from src.simulation.world import TileType, World
+from cogniarch.simulation.entities import Agent, AgentNeeds
+from cogniarch.simulation.world import TileType, World
 
 
 class MockRegistry:

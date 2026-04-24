@@ -10,13 +10,13 @@ Tests Plan 11: Dynamic Team Formation including:
 
 from __future__ import annotations
 
-from src.agents.identity import AgentID, PersonalityTraits
-from src.awareness.types import AgentSummary, Sensation
-from src.memory.social import SocialMemory
-from src.social.coalition import Coalition, CoalitionManager
-from src.social.coordination import CoalitionCoordinator
-from src.social.dissolution import DissolutionDetector
-from src.social.formation import CoalitionFormation
+from cogniarch.agents.identity import AgentID, PersonalityTraits
+from cogniarch.awareness.types import AgentSummary, Sensation
+from cogniarch.memory.social import SocialMemory
+from cogniarch.social.coalition import Coalition, CoalitionManager
+from cogniarch.social.coordination import CoalitionCoordinator
+from cogniarch.social.dissolution import DissolutionDetector
+from cogniarch.social.formation import CoalitionFormation
 
 
 class TestCoalition:

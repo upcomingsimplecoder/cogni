@@ -6,9 +6,9 @@ import json
 import sys
 sys.path.insert(0, '.')
 
-from src.config import SimulationConfig
-from src.simulation.engine import SimulationEngine
-from src.visualization.realtime import tick_to_json
+from cogniarch.config import SimulationConfig
+from cogniarch.simulation.engine import SimulationEngine
+from cogniarch.visualization.realtime import tick_to_json
 
 # Enable EVERYTHING
 config = SimulationConfig(

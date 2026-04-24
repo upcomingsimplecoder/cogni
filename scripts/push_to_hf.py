@@ -498,7 +498,7 @@ def create_enhanced_dataset_card(metadata: dict[str, Any], repo_id: str) -> str:
         "",
         "```bash",
         "# Clone repository",
-        "git clone https://github.com/jnagarajan/cogniarch.git",
+        "git clone https://github.com/upcomingsimplecoder/cogni.git",
         "cd cogniarch",
         "",
         "# Install dependencies",
@@ -523,7 +523,7 @@ def create_enhanced_dataset_card(metadata: dict[str, Any], repo_id: str) -> str:
         "",
         "## Links",
         "",
-        "- **GitHub:** https://github.com/jnagarajan/cogniarch",
+        "- **GitHub:** https://github.com/upcomingsimplecoder/cogni",
         "- **Paper:** [Coming soon]",
         f"- **Dataset:** https://huggingface.co/datasets/{repo_id}",
         "",
@@ -615,7 +615,7 @@ def push_to_huggingface(staging_dir: Path, repo_id: str) -> str:
         RuntimeError: If authentication fails or push fails
     """
     try:
-        from src.experiments.hf_push import HuggingFacePublisher
+        from cogniarch.experiments.hf_push import HuggingFacePublisher
     except ImportError as e:
         raise ImportError(
             "huggingface_hub is required for HF dataset push.\n"

@@ -1,0 +1,27 @@
+name: regulation_depletion
+description: Test late-game behavioral divergence under sustained stress
+base:
+  num_agents: 8
+  max_ticks: 1000
+  world_width: 24
+  world_height: 24
+
+conditions:
+  - name: affective_long
+    overrides:
+      default_architecture: affective
+  - name: reactive_long
+    overrides:
+      default_architecture: reactive
+
+replicates: 50
+seed_start: 3000
+metrics:
+  - agents_alive_at_end
+  - avg_survival_ticks
+  - total_cooperation_events
+  - total_aggression_events
+output_dir: data/experiments/regulation_depletion
+formats:
+  - csv
+  - markdown

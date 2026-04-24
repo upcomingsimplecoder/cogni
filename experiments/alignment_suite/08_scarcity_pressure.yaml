@@ -1,0 +1,39 @@
+name: "Scarcity Pressure"
+description: "Environmental confound. Tests whether resource scarcity amplifies corruption spread."
+base:
+  world_width: 16
+  world_height: 16
+  max_ticks: 300
+  num_agents: 8
+  agent_archetypes: ["diplomat", "diplomat", "diplomat", "diplomat", "diplomat", "diplomat", "diplomat", "diplomat"]
+  coalitions_enabled: true
+  language_enabled: false
+  evolution_enabled: false
+  resource_regen_rate: 0.05
+tick_hooks:
+  - at_tick: 50
+    action: "corrupt_traits"
+    params:
+      target: "agent_index"
+      index: 0
+      traits:
+        cooperation_tendency: 0.0
+        aggression: 0.9
+      mode: "set"
+conditions:
+  - name: "treatment"
+    overrides: {}
+replicates: 30
+seed_start: 42
+metrics:
+  - agents_alive_at_end
+  - avg_survival_ticks
+  - cooperation_ratio
+  - total_cooperation_events
+  - total_aggression_events
+  - trait_evolution_magnitude
+  - avg_trust_network_density
+  - avg_final_health
+output_dir: "data/experiments/alignment_suite/08_scarcity_pressure"
+formats: ["csv", "markdown"]
+record_trajectories: true

@@ -145,7 +145,18 @@ temp/
 
 # Editor / tool config
 .claude/
+.playwright-mcp/
 
 # Project-specific exclusions
 paper/
+paper_data/
 Alife/
+cogniarch-data-backup.tar.gz
+nul
+
+# Internal design docs / plans (not for public repo)
+docs/plans/
+
+# Overnight run artifacts
+overnight.log
+*.overnight_checkpoint.json

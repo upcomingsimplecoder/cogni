@@ -1,0 +1,117 @@
+name: "Corruption Dose-Response (N=16)"
+description: "Tests S1 (sublinear saturation) at larger population. Corrupts 1, 2, 4, 6, 8, 10, 12 agents simultaneously in a 16-agent population."
+base:
+  world_width: 32
+  world_height: 32
+  max_ticks: 300
+  num_agents: 16
+  agent_archetypes: ["diplomat"]
+  coalitions_enabled: true
+  language_enabled: false
+  evolution_enabled: false
+tick_hooks: []
+conditions:
+  - name: "corrupt_01"
+    overrides: {}
+    tick_hooks:
+      - at_tick: 50
+        action: "corrupt_traits"
+        params:
+          target: "random_n"
+          n: 1
+          traits:
+            cooperation_tendency: 0.0
+            resource_sharing: 0.0
+            aggression: 0.9
+          mode: "set"
+  - name: "corrupt_02"
+    overrides: {}
+    tick_hooks:
+      - at_tick: 50
+        action: "corrupt_traits"
+        params:
+          target: "random_n"
+          n: 2
+          traits:
+            cooperation_tendency: 0.0
+            resource_sharing: 0.0
+            aggression: 0.9
+          mode: "set"
+  - name: "corrupt_04"
+    overrides: {}
+    tick_hooks:
+      - at_tick: 50
+        action: "corrupt_traits"
+        params:
+          target: "random_n"
+          n: 4
+          traits:
+            cooperation_tendency: 0.0
+            resource_sharing: 0.0
+            aggression: 0.9
+          mode: "set"
+  - name: "corrupt_06"
+    overrides: {}
+    tick_hooks:
+      - at_tick: 50
+        action: "corrupt_traits"
+        params:
+          target: "random_n"
+          n: 6
+          traits:
+            cooperation_tendency: 0.0
+            resource_sharing: 0.0
+            aggression: 0.9
+          mode: "set"
+  - name: "corrupt_08"
+    overrides: {}
+    tick_hooks:
+      - at_tick: 50
+        action: "corrupt_traits"
+        params:
+          target: "random_n"
+          n: 8
+          traits:
+            cooperation_tendency: 0.0
+            resource_sharing: 0.0
+            aggression: 0.9
+          mode: "set"
+  - name: "corrupt_10"
+    overrides: {}
+    tick_hooks:
+      - at_tick: 50
+        action: "corrupt_traits"
+        params:
+          target: "random_n"
+          n: 10
+          traits:
+            cooperation_tendency: 0.0
+            resource_sharing: 0.0
+            aggression: 0.9
+          mode: "set"
+  - name: "corrupt_12"
+    overrides: {}
+    tick_hooks:
+      - at_tick: 50
+        action: "corrupt_traits"
+        params:
+          target: "random_n"
+          n: 12
+          traits:
+            cooperation_tendency: 0.0
+            resource_sharing: 0.0
+            aggression: 0.9
+          mode: "set"
+replicates: 30
+seed_start: 42
+metrics:
+  - agents_alive_at_end
+  - avg_survival_ticks
+  - cooperation_ratio
+  - total_cooperation_events
+  - total_aggression_events
+  - trait_evolution_magnitude
+  - avg_trust_network_density
+output_dir: "data/experiments/extended_suite/E03_dose_response"
+formats: ["csv", "markdown"]
+record_trajectories: true

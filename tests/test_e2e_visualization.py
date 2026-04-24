@@ -21,11 +21,13 @@ from pathlib import Path
 import pytest
 
 httpx = pytest.importorskip("httpx")
-websockets = pytest.importorskip("websockets")
+websockets_module = pytest.importorskip("websockets")
+# Use new asyncio API instead of legacy
+from websockets.asyncio.client import connect as websockets_connect  # noqa: E402
 
-from src.config import SimulationConfig  # noqa: E402
-from src.simulation.engine import SimulationEngine  # noqa: E402
-from src.visualization.realtime import LiveServer, tick_to_json  # noqa: E402
+from cogniarch.config import SimulationConfig  # noqa: E402
+from cogniarch.simulation.engine import SimulationEngine  # noqa: E402
+from cogniarch.visualization.realtime import LiveServer, tick_to_json  # noqa: E402
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -194,7 +196,7 @@ class TestSimulationDataIntegrity:
 class TestJSModuleSyntax:
     """Verify all JS files are syntactically valid ES modules."""
 
-    JS_ROOT = Path(__file__).parent.parent / "src" / "visualization" / "static" / "js"
+    JS_ROOT = Path(__file__).parent.parent / "cogniarch" / "visualization" / "static" / "js"
 
     EXPECTED_FILES = {
         # Core
@@ -319,7 +321,7 @@ class TestJSModuleSyntax:
 class TestHTMLTemplates:
     """Verify HTML templates have correct structure for the modular JS system."""
 
-    TEMPLATES_DIR = Path(__file__).parent.parent / "src" / "visualization" / "templates"
+    TEMPLATES_DIR = Path(__file__).parent.parent / "cogniarch" / "visualization" / "templates"
 
     def test_live_template_exists(self) -> None:
         """live_new.html exists."""
@@ -450,7 +452,7 @@ class TestWebSocketDataFlow:
     @pytest.mark.asyncio
     async def test_websocket_connects(self, live_server: LiveServer) -> None:
         """Client can connect to /ws endpoint."""
-        async with websockets.connect(f"ws://127.0.0.1:{live_server.port}/ws") as ws:
+        async with websockets_connect(f"ws://127.0.0.1:{live_server.port}/ws") as ws:
             # websockets v16+: connection object is truthy when open
             assert ws  # connection exists
 
@@ -459,7 +461,7 @@ class TestWebSocketDataFlow:
         self, live_server: LiveServer, class_engine: SimulationEngine
     ) -> None:
         """Connected client receives broadcast tick data."""
-        async with websockets.connect(f"ws://127.0.0.1:{live_server.port}/ws") as ws:
+        async with websockets_connect(f"ws://127.0.0.1:{live_server.port}/ws") as ws:
             # Give server a moment to register the client
             await asyncio.sleep(0.2)
 
@@ -485,7 +487,7 @@ class TestWebSocketDataFlow:
         self, live_server: LiveServer, class_engine: SimulationEngine
     ) -> None:
         """Client receives multiple consecutive tick broadcasts."""
-        async with websockets.connect(f"ws://127.0.0.1:{live_server.port}/ws") as ws:
+        async with websockets_connect(f"ws://127.0.0.1:{live_server.port}/ws") as ws:
             await asyncio.sleep(0.2)
 
             ticks_received = []
@@ -514,7 +516,7 @@ class TestWebSocketDataFlow:
         self, live_server: LiveServer, class_engine: SimulationEngine
     ) -> None:
         """Broadcast data includes all enriched fields needed by the new lenses."""
-        async with websockets.connect(f"ws://127.0.0.1:{live_server.port}/ws") as ws:
+        async with websockets_connect(f"ws://127.0.0.1:{live_server.port}/ws") as ws:
             await asyncio.sleep(0.2)
 
             # Run a few ticks to build up state
@@ -545,7 +547,9 @@ class TestWebSocketDataFlow:
 class TestLensContentIntegrity:
     """Deep validation of each lens's JS content for correctness."""
 
-    JS_LENSES = Path(__file__).parent.parent / "src" / "visualization" / "static" / "js" / "lenses"
+    JS_LENSES = (
+        Path(__file__).parent.parent / "cogniarch" / "visualization" / "static" / "js" / "lenses"
+    )
 
     def test_cognitive_lens_uses_metacognition_data(self) -> None:
         """Cognitive lens reads metacognition and ToM fields."""
@@ -670,8 +674,8 @@ class TestDashboardGeneration:
         self, full_engine: SimulationEngine, tmp_path: Path
     ) -> None:
         """Generate a dashboard from engine trajectory data."""
-        from src.trajectory.recorder import TrajectoryRecorder
-        from src.visualization.dashboard import DashboardGenerator
+        from cogniarch.trajectory.recorder import TrajectoryRecorder
+        from cogniarch.visualization.dashboard import DashboardGenerator
 
         # Record some ticks
         recorder = TrajectoryRecorder(output_dir=str(tmp_path / "traj"), run_id="test_run")
@@ -710,7 +714,9 @@ class TestDashboardGeneration:
 class TestCrossLensConsistency:
     """Verify all lenses share consistent patterns and don't conflict."""
 
-    JS_LENSES = Path(__file__).parent.parent / "src" / "visualization" / "static" / "js" / "lenses"
+    JS_LENSES = (
+        Path(__file__).parent.parent / "cogniarch" / "visualization" / "static" / "js" / "lenses"
+    )
     ALL_LENSES = [
         "physical-lens.js",
         "social-lens.js",

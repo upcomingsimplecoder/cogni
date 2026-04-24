@@ -16,10 +16,10 @@ import random
 
 import pytest
 
-from src.agents.archetypes import ARCHETYPES, find_valid_spawn, spawn_archetype
-from src.agents.evolution import SIGNAL_MAP, TraitEvolution
-from src.agents.identity import AgentID, AgentProfile, PersonalityTraits
-from src.simulation.world import TileType
+from cogniarch.agents.archetypes import ARCHETYPES, find_valid_spawn, spawn_archetype
+from cogniarch.agents.evolution import SIGNAL_MAP, TraitEvolution
+from cogniarch.agents.identity import AgentID, AgentProfile, PersonalityTraits
+from cogniarch.simulation.world import TileType
 
 # ==============================================================================
 # AgentID Tests
@@ -461,7 +461,7 @@ class TestFindValidSpawn:
     def test_raises_if_no_valid_position(self):
         """find_valid_spawn raises RuntimeError if no valid position exists."""
         # Create a tiny all-water world (must be at least 12x12 for margins [5, width-6])
-        from src.simulation.world import World
+        from cogniarch.simulation.world import World
 
         world = World(12, 12, seed=42)
         # Manually make all tiles water

@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import pytest
 
-from src.config import SimulationConfig
-from src.simulation.actions import Action, ActionType
-from src.simulation.engine import SimulationEngine, TickRecord
+from cogniarch.config import SimulationConfig
+from cogniarch.simulation.actions import Action, ActionType
+from cogniarch.simulation.engine import SimulationEngine, TickRecord
 
 
 class TestEngineConstruction:
@@ -29,12 +29,12 @@ class TestEngineConstruction:
 
 
 class TestLegacyMode:
-    """Test single-agent backward compatibility mode."""
+    """Test single-agent backward compatibility mode (deprecated)."""
 
     def test_setup_legacy_mode_creates_single_agent_at_center(self, config: SimulationConfig):
-        """setup_legacy_mode() should create single agent at center."""
+        """setup_legacy_mode() should create single agent at center (deprecated)."""
         engine = SimulationEngine(config)
-        engine.setup_legacy_mode()
+        engine.setup_legacy_mode()  # Using deprecated method intentionally for testing
 
         assert engine.agent is not None
         assert engine.agent.x == config.world_width // 2
@@ -43,9 +43,9 @@ class TestLegacyMode:
         assert engine.agent.profile.name == "agent"
 
     def test_step_single_agent_mode_executes_action(self, config: SimulationConfig):
-        """step() single-agent mode should execute action."""
+        """step() single-agent mode should execute action (deprecated)."""
         engine = SimulationEngine(config)
-        engine.setup_legacy_mode()
+        engine.setup_legacy_mode()  # Using deprecated method intentionally for testing
 
         initial_tick = engine.state.tick
         action = Action(type=ActionType.WAIT)
@@ -58,9 +58,9 @@ class TestLegacyMode:
         assert record.agent_records[0].action == action
 
     def test_step_applies_needs_delta_from_action_result(self, config: SimulationConfig):
-        """step() should apply needs_delta from action result."""
+        """step() should apply needs_delta from action result (deprecated)."""
         engine = SimulationEngine(config)
-        engine.setup_legacy_mode()
+        engine.setup_legacy_mode()  # Using deprecated method intentionally for testing
 
         agent = engine.agent
         initial_energy = agent.needs.energy
@@ -75,9 +75,9 @@ class TestLegacyMode:
         assert abs(agent.needs.energy - expected_energy) < 0.01
 
     def test_step_increments_tick(self, config: SimulationConfig):
-        """step() should increment tick."""
+        """step() should increment tick (deprecated)."""
         engine = SimulationEngine(config)
-        engine.setup_legacy_mode()
+        engine.setup_legacy_mode()  # Using deprecated method intentionally for testing
 
         initial_tick = engine.state.tick
         engine.step(Action(type=ActionType.WAIT))
@@ -245,7 +245,7 @@ class TestTickRecordBackwardCompat:
     def test_tick_record_backward_compat_properties(self, config: SimulationConfig):
         """TickRecord should provide backward compat properties."""
         engine = SimulationEngine(config)
-        engine.setup_legacy_mode()
+        engine.setup_legacy_mode()  # Using deprecated method intentionally for testing
 
         action = Action(type=ActionType.REST)
         record = engine.step(action)
@@ -287,7 +287,7 @@ class TestTraitEvolution:
         initial_cooperation = giver.profile.traits.cooperation_tendency
 
         # Manually create awareness loop to force GIVE action
-        from src.awareness.types import Expression
+        from cogniarch.awareness.types import Expression
 
         # Directly manipulate the giver's awareness loop to force a GIVE action
         loop = engine.registry.get_awareness_loop(giver.agent_id)

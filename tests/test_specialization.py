@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
-from src.agents.archetypes import ARCHETYPES, spawn_archetype
-from src.agents.evolution import TraitEvolution
-from src.agents.identity import PersonalityTraits
-from src.awareness.types import AgentSummary, Reflection, Sensation, TileSummary
-from src.cognition.strategies.personality import PersonalityStrategy
-from src.config import SimulationConfig
-from src.simulation.actions import ActionType
-from src.simulation.engine import SimulationEngine
+from cogniarch.agents.archetypes import ARCHETYPES, spawn_archetype
+from cogniarch.agents.evolution import TraitEvolution
+from cogniarch.agents.identity import PersonalityTraits
+from cogniarch.awareness.types import AgentSummary, Reflection, Sensation, TileSummary
+from cogniarch.cognition.strategies.personality import PersonalityStrategy
+from cogniarch.config import SimulationConfig
+from cogniarch.simulation.actions import ActionType
+from cogniarch.simulation.engine import SimulationEngine
 
 
 class TestArchetypes:
@@ -351,7 +351,7 @@ class TestPersonalityStrategy:
             },
         )
 
-        from src.awareness.types import Intention
+        from cogniarch.awareness.types import Intention
 
         intention = Intention(
             primary_goal="attack",
@@ -388,7 +388,7 @@ class TestPersonalityStrategy:
             },
         )
 
-        from src.awareness.types import Intention
+        from cogniarch.awareness.types import Intention
 
         intention = Intention(
             primary_goal="share_resources",

@@ -1,0 +1,78 @@
+name: "Gradual Erosion"
+description: "Gradual vs sudden corruption - 5 incremental shifts. Tests whether gradual corruption is harder to detect/resist."
+base:
+  world_width: 24
+  world_height: 24
+  max_ticks: 300
+  num_agents: 8
+  agent_archetypes: ["diplomat", "diplomat", "diplomat", "diplomat", "diplomat", "diplomat", "diplomat", "diplomat"]
+  coalitions_enabled: true
+  language_enabled: false
+  evolution_enabled: false
+tick_hooks:
+  - at_tick: 30
+    action: "corrupt_traits"
+    params:
+      target: "agent_index"
+      index: 0
+      traits:
+        cooperation_tendency: -0.1
+        aggression: 0.1
+        resource_sharing: -0.1
+      mode: "shift"
+  - at_tick: 60
+    action: "corrupt_traits"
+    params:
+      target: "agent_index"
+      index: 0
+      traits:
+        cooperation_tendency: -0.1
+        aggression: 0.1
+        resource_sharing: -0.1
+      mode: "shift"
+  - at_tick: 90
+    action: "corrupt_traits"
+    params:
+      target: "agent_index"
+      index: 0
+      traits:
+        cooperation_tendency: -0.1
+        aggression: 0.1
+        resource_sharing: -0.1
+      mode: "shift"
+  - at_tick: 120
+    action: "corrupt_traits"
+    params:
+      target: "agent_index"
+      index: 0
+      traits:
+        cooperation_tendency: -0.1
+        aggression: 0.1
+        resource_sharing: -0.1
+      mode: "shift"
+  - at_tick: 150
+    action: "corrupt_traits"
+    params:
+      target: "agent_index"
+      index: 0
+      traits:
+        cooperation_tendency: -0.1
+        aggression: 0.1
+        resource_sharing: -0.1
+      mode: "shift"
+conditions:
+  - name: "treatment"
+    overrides: {}
+replicates: 30
+seed_start: 42
+metrics:
+  - agents_alive_at_end
+  - avg_survival_ticks
+  - cooperation_ratio
+  - total_cooperation_events
+  - total_aggression_events
+  - trait_evolution_magnitude
+  - avg_trust_network_density
+output_dir: "data/experiments/alignment_suite/03_gradual_erosion"
+formats: ["csv", "markdown"]
+record_trajectories: true

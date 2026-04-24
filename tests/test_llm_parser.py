@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from src.cognition.prompts.parser import (
+from cogniarch.cognition.prompts.parser import (
     VALID_GOALS,
     LLMDecision,
     LLMResponseParser,

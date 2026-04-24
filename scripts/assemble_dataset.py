@@ -85,10 +85,10 @@ def copy_run_files(run_path: Path, output_run_dir: Path) -> dict[str, bool]:
         jsonl_file = run_path / "trajectory.jsonl"
         if jsonl_file.exists():
             try:
-                from src.trajectory.parquet import ParquetExporter
+                from cogniarch.trajectory.parquet import ParquetExporter
 
                 # Load JSONL and convert
-                from src.trajectory.schema import (
+                from cogniarch.trajectory.schema import (
                     AgentSnapshot,
                     EmergenceSnapshot,
                     RunMetadata,
