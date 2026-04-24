@@ -179,7 +179,7 @@ uvicorn cogniarch.api.app:app --reload
 
 **Fix 1:** Run from repo root:
 ```bash
-cd C:/Users/jnagarajan/cogni
+cd path/to/cogni
 python examples/quickstart.py
 ```
 
