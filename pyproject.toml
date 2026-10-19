@@ -4,7 +4,7 @@ version = "0.1.1"
 description = "Pluggable cognitive architecture framework for multi-agent simulation and alignment research"
 readme = "README.md"
 license = "MIT"
-authors = [{name = "Jeyasri Nagarajan"}]
+authors = [{name = "Jedidiah Nagarajan"}]
 keywords = ["cognitive-architecture", "multi-agent", "simulation", "alignment", "SRIE"]
 requires-python = ">=3.12"
 classifiers = [
